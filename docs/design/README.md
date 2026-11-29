@@ -10,7 +10,7 @@ Repository-scoped design documents live in each implementation repository:
 
 | Document | Status | Summary |
 | --- | --- | --- |
-| [agent-swarm.md](./agent-swarm.md) | Proposal (2026-11) | The agent swarm as it applies to tensor4all. The design moved to [shinaoka/agent-swarm](https://github.com/shinaoka/agent-swarm), which covers several projects |
+| [agent-swarm.md](./agent-swarm.md) | Moved | Pointer only. The current design is [docs/design.md in shinaoka/agent-swarm](https://github.com/shinaoka/agent-swarm/blob/main/docs/design.md) |
 | [core-boundary-and-execution-ownership.md](./core-boundary-and-execution-ownership.md) | Proposed (2026-10) | What the tenferro core contains, and why the caller owns CPU threads and GPU streams while every layer borrows them |
 | [cpu-placement-token.md](./cpu-placement-token.md) | Explainer (2026-10) | The CPU placement token (`strided_exec::Exec`) with figures: what it is, how it is split, how the rules are checked |
 | [distributed-eigensolver.md](./distributed-eigensolver.md) | Proposal (2026-11) | Distributed colmat starts with a distributed Hermitian eigensolver for sphaira-rs: requirements (generalized problem via the eigendecomposition of S, partial spectrum, k groups, bitwise reproducibility, a shared communicator trait), BSD-licensed port sources with their LICENSE files read (DLA-Future main, ScaLAPACK start and oracle, ChASE later; ELPA's LGPL code not ported), stages, determinism and open questions |
