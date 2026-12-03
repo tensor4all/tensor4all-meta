@@ -45,7 +45,7 @@ So whether placement matters depends on **how big the data is relative to the ca
 | data | size | where it is during the computation | does the DRAM home matter? |
 | --- | --- | --- | --- |
 | member scratch: packed A, accumulator tile, staging | fits L1/L2 | the member's private L2 | **little in steady state**. It matters for the first fill, for refills when other work evicted the lines between calls, and for dirty write-backs |
-| shared panel: packed B | fits L3 | the L3 of each socket that reads it | at the first fill. If readers sit on several sockets, each socket fetches and keeps its own copy |
+| domain panel: GEMM's packed B | fits L3 | the L3 of the domain that packed it | at the first fill. One panel per L3 domain keeps it local (section 4) |
 | work matrices, tensors | larger than L3 | streamed from DRAM on every pass | **yes, on every pass**. This is where a remote home costs bandwidth |
 
 That is why the design cares most about the large, shared data (section 6 below), and why member
@@ -78,31 +78,36 @@ local without any NUMA logic. Placement still needs care in three cases:
 - **Several L3 domains in one node** (EPYC). DRAM is local, but members on different CCXs share no L3.
   That is a cache-locality question, not a first-touch one.
 
-## 3. Three kinds of memory, three owners
+## 3. Four kinds of memory, three owners
 
-A numerical call touches three kinds of memory. Each has exactly one owner.
+A numerical call touches four kinds of memory. Each has exactly one owner.
 
-![Tensors, shared work memory and member scratch, with their owners](figures/numa_owners.svg)
+![Tensors, shared work memory, domain panels and member scratch, with their owners](figures/numa_owners.svg)
 
 | kind | example | owner | in the Team budget? |
 | --- | --- | --- | --- |
 | **tensors** | the matrix you pass in, the result you get back | the caller, or the tenferro engine through `BufferPool` | no |
 | **shared work memory** | `eigh`'s work matrix, LAPACK's `WORK`, a packed B panel read by all members | the **numerical driver**: colmat-next's driver, tcontract-exec's `TeamLease` | no |
-| **member scratch** | packed A, an accumulator tile, row-major staging for one participant | **threadteam's `Team`** | yes (100 MiB default) |
+| **domain panel** | GEMM's packed B, shared by the members of one L3 domain | **threadteam's `Team`**, one per L3 domain per invocation | yes |
+| **member scratch** | the packed A block, an accumulator tile, row-major staging for one participant | **threadteam's `Team`** | yes (100 MiB default, panels included) |
 
 Two consequences:
 
 - **A large work matrix never fails because of the Team budget.** A 256 MiB `eigh` work matrix belongs
   to the driver and costs the Team nothing.
-- **threadteam owns only what is per participant.** That is the memory whose right place depends on
-  where a member is pinned, and threadteam is the component that pins members.
+- **threadteam owns only what follows placement:** per participant, or per L3 domain. That is the
+  memory whose right place depends on where members are pinned, and threadteam is the component that
+  pins them.
 
-## 4. How member scratch is allocated
+## 4. How the Team's memory is allocated
 
-![The Team keeps one arena per node; each member grows its own slot](figures/numa_member_scratch.svg)
+![The Team keeps one arena per node: a slot per member and a panel per L3 domain](figures/numa_member_scratch.svg)
 
 The `Team` keeps one **arena per NUMA node**. Each arena has one **slot per member position** on that
-node, and each slot is a grow-only, aligned, uninitialised buffer.
+node and one **panel per L3 domain** in that node. Both are grow-only, aligned, uninitialised buffers.
+A slot holds what one member alone uses: the packed A block and accumulator tile of a GEMM, TRSM's
+staged right-hand side, a Cholesky or LU leaf staged in another layout, and tcontract-exec's packed A,
+tile and scatter indices. Within one call the kernel cuts it into these pieces with a `MemStack`.
 
 The steps:
 
@@ -129,6 +134,34 @@ to a node never moves.
 Even with this rule, threadteam makes **no promise about pages recycled by the allocator**. A member's
 own heap arena can hand back a page it touched while pinned elsewhere. What the design guarantees is
 the ownership and the order of writes, not the physical residency.
+
+### Why GEMM's packed B is shared per L3 domain
+
+A blocked GEMM packs two operands: a block of A that fits a core's L2, and a panel of B that fits L3.
+Every member uses its own A block, but all members of a domain read the same B panel. BLIS therefore
+packs B once per L3 and lets the members of that L3 share it.
+
+Today colmat-next splits the output into one tile per member and runs a single-threaded GEMM on each,
+so every member packs its own B. On x86-64, `t4a-private-gemm-x86` 0.1.30 sizes that request at one L3
+for A plus one L3 for B per call, whatever the shape (`pack_pages`). A 24-member team retains
+24 × 2 × L3 of scratch, gigabytes on a Xeon of the 9242 class, and the 24 copies of B fight over the one
+L3 they share.
+
+The decision (design document, section 5.1):
+
+- **One panel per L3 domain.** The domain's members pack it together, each packing a slice, and a
+  barrier publishes it. Each member then packs its own A block into its slot and computes its share.
+- **First writes land locally.** The panel's pages are first written by the members that pack it, so
+  they land on the domain's node. A domain is cut at node boundaries, so the panel is always local to
+  its readers.
+- **Shapes.** Under A on a Xeon, one domain is the whole team. On EPYC there is one per CCX. Under B
+  there is at least one per socket, which is BLIS's split across sockets.
+- **Precedents.** tcontract-exec already shares one packed B per team (`TeamSet`), and
+  `t4a-private-gemm-x86` already packs cooperatively inside its own threaded `gemm`
+  (`millikernel_par`). What is missing is an entry that a team's members can drive with the shared
+  panel passed in.
+- **Until then,** the x86 path stays on its allocating entry, the documented exception: its
+  per-member request cannot fit the cap.
 
 ## 5. One call, cold and warm
 
@@ -166,7 +199,8 @@ from its own stack. The sizes are the same.
   on every node, so no single node is right for it.
   - The initial recipe is to interleave its pages (`numactl --interleave`), as MKL users do.
   - A driver may also supply separate shared buffers for operations running on different nodes.
-  - Node-aware reuse or per-socket packing is decided only after measurement on a multi-node host.
+  - Node-aware reuse of large shared data is decided only after measurement on a multi-node host.
+    GEMM's packed B is already handled by the per-domain panel.
 
 ## 7. Nested and concurrent work
 
@@ -183,7 +217,8 @@ factorizations side by side:
 ## 8. What this does not do
 
 - No page sweeps, and no zero-fill of scratch that is written before it is read.
-- No replication of shared data, and no per-socket packed B in v1.
+- No replication of large shared data. GEMM's packed B is shared per L3 domain (section 4), not
+  copied per member.
 - No promise of physical residency. The OS memory policy (for example `numactl`) still applies.
 - `t4a-gemm`'s thread-local packing buffer used by the allocating GEMM entry stays a documented
   exception, moved later outside colmat-next-rs#79.
@@ -198,4 +233,5 @@ factorizations side by side:
 | explicit CPU sets and the node → CPUs query, for one engine per node | tensor4all/threadteam-rs#76 |
 | per-region placement (`[Auto, Close]`) | tensor4all/threadteam-rs#88 |
 | `shared` and `per_member` sizes in four colmat-next primitives | tensor4all/colmat-next-rs#79 |
+| GEMM's packed B per L3 domain: team-driven entries in `t4a-private-gemm-x86` and `t4a-gemm`, cooperative packing in colmat-next and tcontract-exec | not filed yet; decision in section 5.1 of the design |
 | the whole question | tensor4all/tensor4all-meta#169 |

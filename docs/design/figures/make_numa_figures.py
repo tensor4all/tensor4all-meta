@@ -71,58 +71,71 @@ def first_touch():
 
 def owners():
     f = Figure(900, 345)
-    f.box(30, 20, 270, 265, "Tensors", [
-        "inputs and outputs", "",
-        "owner: the caller or", "the engine (BufferPool)", "",
-        "size: any", "lives across calls",
-    ], style="neutral", title_at="top")
-    f.box(315, 20, 270, 265, "Shared work memory", [
-        "one per running invocation", "",
-        "owner: the numerical driver", "(colmat-next driver,",
-        "tcontract TeamLease)", "",
-        "e.g. eigh work matrix,", "packed B panel", "",
-        "size: up to O(n²)", "not in the Team budget",
-    ], style="amber", title_at="top")
-    f.box(600, 20, 270, 265, "Member scratch", [
-        "one per participant", "",
-        "owner: threadteam Team", "",
-        "e.g. packed A, accumulator", "tile, row-major staging", "",
-        "size: about L2 per member", "allocated by the member", "",
-        "100 MiB cap per Team",
-    ], style="green", title_at="top")
-    f.box(30, 297, 840, 40, lines=[
-        "All three are lent to the kernels for one call. "
-        "Nothing is allocated inside the numerical loop.",
+    cols = [
+        ("Tensors", "neutral", [
+            "inputs and outputs", "",
+            "owner: the caller or", "the engine (BufferPool)", "",
+            "size: any", "lives across calls",
+        ]),
+        ("Shared work memory", "amber", [
+            "one per invocation", "",
+            "owner: the numerical", "driver", "",
+            "e.g. eigh work matrix,", "LAPACK WORK", "",
+            "size: up to O(n²)", "not in the Team budget",
+        ]),
+        ("Domain panel", "purple", [
+            "one per L3 domain", "per invocation", "",
+            "owner: threadteam Team", "",
+            "e.g. GEMM packed B,", "packed by the domain's", "members together", "",
+            "size: about one L3",
+        ]),
+        ("Member scratch", "green", [
+            "one per participant", "",
+            "owner: threadteam Team", "",
+            "e.g. packed A block,", "accumulator tile,", "row-major staging", "",
+            "size: about L2", "allocated by the member",
+        ]),
+    ]
+    for i, (title, style, lines) in enumerate(cols):
+        f.box(20 + i * 217, 20, 207, 265, title, lines, style=style,
+              title_at="top")
+    f.box(20, 297, 858, 40, lines=[
+        "All are lent to the kernels for one call. Nothing is allocated "
+        "inside the numerical loop. The Team's 100 MiB cap covers the "
+        "panels and the slots.",
     ], style="plain")
     f.save("numa_owners.svg")
 
 
 def member_scratch():
-    f = Figure(900, 480)
-    f.box(30, 20, 540, 380, "Team (threadteam)", style="green",
+    f = Figure(900, 540)
+    f.box(30, 20, 540, 440, "Team (threadteam)", style="green",
           title_at="top")
-    for row, (y, node) in enumerate([(60, 0), (220, 1)]):
-        f.box(50, y, 500, 140, f"node {node} arena", style="plain",
+    for y, node in [(60, 0), (250, 1)]:
+        f.box(50, y, 500, 175, f"node {node} arena", style="plain",
               title_at="top", r=8)
         for i in range(4):
-            f.box(70 + i * 118, y + 42, 104, 80, f"slot {i}",
-                  ["grow-only", "buffer"], style="plain", r=6)
-    f.text(300, 385, "cap 100 MiB retained per Team  ·  clear()  ·  "
+            f.box(70 + i * 118, y + 40, 104, 74, f"slot {i}",
+                  ["grow-only", "A block, tile"], style="plain", r=6)
+        f.box(70, y + 124, 458, 40, lines=[
+            "L3 domain panel: packed B, shared by the domain's members"],
+            style="purple", r=6)
+    f.text(300, 447, "cap 100 MiB per Team (slots + panels)  ·  clear()  ·  "
            "retained bytes", size=12.5, color="#1F5A3F")
 
-    f.box(620, 60, 250, 140, "node 0 cores", style="neutral",
+    f.box(620, 60, 250, 175, "node 0 cores", style="neutral",
           title_at="top", r=8)
-    cores(f, 665, 140, 4, 54, GREEN, ["m0", "m1", "m2", "m3"])
-    f.box(620, 220, 250, 140, "node 1 cores", style="neutral",
+    cores(f, 665, 150, 4, 54, GREEN, ["m0", "m1", "m2", "m3"])
+    f.box(620, 250, 250, 175, "node 1 cores", style="neutral",
           title_at="top", r=8)
-    cores(f, 665, 300, 4, 54, PURPLE, ["m4", "m5", "m6", "m7"])
+    cores(f, 665, 340, 4, 54, PURPLE, ["m4", "m5", "m6", "m7"])
 
     f.arrow([(618, 140), (553, 140)])
-    f.arrow([(618, 300), (553, 300)])
+    f.arrow([(618, 330), (553, 330)])
 
-    f.box(30, 415, 840, 52, lines=[
-        "Each member allocates and first-writes its own slot, on its own "
-        "thread, after it is pinned.",
+    f.box(30, 475, 840, 52, lines=[
+        "Each member allocates and first-writes its own slot on its own "
+        "thread, and first-writes its slice of the domain panel.",
         "The leader never allocates for the workers: malloc may return "
         "pages already touched on the leader's node.",
     ], style="amber")
