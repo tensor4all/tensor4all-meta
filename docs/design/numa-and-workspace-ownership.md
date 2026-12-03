@@ -1,6 +1,6 @@
 # NUMA placement and the ownership of working memory
 
-**Status:** Proposal (2026-12-03; section 6 amended the same day). Nothing here is implemented. Placement on a 4-node host has been measured downstream (section 2.1). The working-memory proposals have not been measured.
+**Status:** Proposal (2026-12-03; section 6 amended the same day; section 5.1 added 2026-12-04). Nothing here is implemented. Placement on a 4-node host has been measured downstream (section 2.1). The working-memory proposals have not been measured.
 **Scope:** [threadteam-rs](https://github.com/tensor4all/threadteam-rs), [colmat-next-rs](https://github.com/tensor4all/colmat-next-rs), [tenferro-rs](https://github.com/tensor4all/tenferro-rs) and the providers under it (tcontract-exec, cpueinsum, tlinalg).
 **Checked against:** threadteam-rs `main` `618e08b`, colmat-next-rs `main` `03d90c5`, tenferro-rs `main` `d3c2672`, tcontract-exec 0.13.0, tlinalg 0.12.0, t4a-gemm rev `745c4a7`, t4a-private-gemm-x86 0.1.30 (all on 2026-12-03).
 **Explainer with figures:** [numa-memory-explainer.md](./numa-memory-explainer.md), which also reflects the revised v1 scope on tensor4all/tensor4all-meta#169.
@@ -74,7 +74,7 @@ Numerical libraries and runtimes divide working memory by hardware level. In eac
 | level | what | owner (proposed) |
 | --- | --- | --- |
 | **caller** (shared) | a driver's work matrices; LAPACK's `WORK` | the caller, through `MemStack` or the engine's workspace, as today |
-| **domain** (node or L3) | a team-shared packed B panel | later, and only for B (section 7) |
+| **domain** (L3) | a packed B panel shared by the members of one L3 domain | **threadteam**, one panel per L3 domain per invocation (section 5.1, decided 2026-12-04) |
 | **member** (L2) | packed A, accumulator tiles, staging, leaf buffers | **threadteam**, keyed by node (section 5) |
 
 How others do it (from the maintainers' knowledge unless marked):
@@ -110,6 +110,48 @@ How others do it (from the maintainers' knowledge unless marked):
 | colmat-next-rs | plan scratch cut from the caller's `MemStack`, one part per tile or member (`NativeBackend::gemm_run`, TRSM's `part · jobs`); `gemm_run_alloc` uses `t4a-gemm`'s and `t4a-private-gemm-x86`'s thread-locals | colmat-next-rs#79: plans report `shared` and `per_member` scratch separately; on a team, the per-member part comes from threadteam's workspace. This also removes the "largest part × parts" pre-sizing behind colmat-next-rs#72. The thread-local exception goes last |
 | tcontract-exec `ArenaProvider` | worker buffers allocated by the worker (first touch correct), page-aligned, grow-only, `trim`; keyed by `ThreadId`; one shared B panel per team | moves onto threadteam's workspace, or re-keys by node |
 | tlinalg | caller-owned bytes cut into "one lane × lanes" (`src/workspace.rs`) | as colmat-next: shared and per-lane parts, per-lane from the workspace |
+
+### 5.1 Decision (2026-12-04): GEMM's packed B is shared per L3 domain
+
+**The problem.** Every member packs its own B today.
+
+- **Where it comes from.**
+  - colmat-next splits the output into one tile per member and runs a single-threaded packed GEMM on each.
+  - `t4a-private-gemm-x86` 0.1.30 asks every such call for one L3 for the packed A and one L3 for the packed B, whatever the shape: `pack_pages` and `gemm_stack_bytes`, sized from `CACHE_INFO[2]`.
+- **Memory.** A 24-member team on one node retains 24 × 2 × L3 of member scratch: gigabytes on a Xeon of the 9242 class. That is far beyond the 100 MiB cap of the revised v1 scope on #169.
+- **Cache.** The 24 copies of B also compete for the one L3 they share, so each member effectively gets 1/24 of it.
+
+**The decision.** A packed B panel is shared by the members of one L3 domain, as BLIS does.
+
+- **Packing is cooperative.** The members of a domain pack it together, each packing a slice. A barrier publishes it. Then each member packs its own A block (L2, in its slot) and runs its share of the macro-kernel.
+- **Sizes.**
+  - Member scratch shrinks to the A block and the accumulator: about L2 per member, as section 4 assumed.
+  - The panel is one L3-sized region per domain.
+- **Owner.** threadteam's `Team`: the L3 domain is a placement unit, and only threadteam knows which members share one. The panel counts against the Team's cap.
+- **Placement of the panel.**
+  - It is grow-only and uninitialised, like a slot.
+  - Its pages are first written by the domain's members while they pack, so they land on the domain's node.
+  - A domain is cut at node boundaries: where the reported L3 spans several nodes (SNC on Xeon), the domain is the intersection with one node. The panel is therefore always local to its readers ([numa-memory-explainer.md](./numa-memory-explainer.md), section 2).
+- **Domains by deployment shape.**
+  - **A, on a Xeon without SNC:** one domain is the whole team.
+  - **A, on EPYC:** one domain per CCX.
+  - **B:** at least one domain per socket, which is BLIS's `jc` split across sockets.
+
+**Precedents in our own stack:**
+
+- tcontract-exec 0.13.0 already shares one packed B per team (`TeamSet`: panel, scatter and one barrier per column group). Under this decision its panel becomes per L3 domain.
+- `t4a-private-gemm-x86` already packs cooperatively inside its own threaded `gemm` (`millikernel_par`, with per-block claim flags for the packed A and B). What is missing is an entry that lets a team's members drive it, with the shared panel and each member's A block passed in, instead of one single-threaded call per tile.
+
+**What changes:**
+
+- **threadteam-rs#103:** the workspace holds per-domain panels next to per-member slots. #88's topology gives the L3 domains.
+- **colmat-next-rs#79:**
+  - GEMM's requirement becomes three classes: `shared` (driver), `per_domain` (panel) and `per_member` (A block, accumulator).
+  - `split_product`'s one-independent-tile-per-member scheme gives way to cooperative packing inside each domain.
+- **The kernels:**
+  - `t4a-private-gemm-x86` and `t4a-gemm` need a team-driven entry, with packing split from the macro-kernel.
+  - `gemm_stack_bytes` should stop asking for L3-sized buffers per thread.
+- **Until those entries exist,** the x86 per-member request cannot fit the cap. That path stays on the allocating entry, the documented exception.
 
 ## 6. Decision: tenferro runs A by default, and supports one engine across nodes (B)
 
@@ -159,7 +201,7 @@ What stays as it is under B: the engine still owns its `BufferPool` and workspac
 
 **After measurement on a multi-node host.** These are only for B.
 
-- **A packed B per socket** for GEMM (BLIS's `jc` split). Today each tile packs its own B: NUMA-safe, but with no L3 sharing.
+- **A packed B per L3 domain** for GEMM is no longer deferred: it is decided in section 5.1 and applies under A as well. What remains for B is to measure the cost of the per-domain barrier across sockets.
 - **A node-count dimension** in the selection tables (colmat-next-rs#52). threadteam's cost model already prices multi-node sections separately.
 - **Whether cross-node synchronisation pays** in bandwidth-bound phases such as tridiagonal reduction. If it does not, A + distributed is the answer for one large `eigh`, not B.
 
@@ -170,7 +212,7 @@ What stays as it is under B: the engine still owns its `BufferPool` and workspac
 
 ## 9. Open questions
 
-1. **Key granularity.** NUMA node, or the cache domain of the planned "one pool per cache domain" (core-boundary, "Planned work")? A Zen 2 node holds several L3 domains.
+1. **Key granularity.** Partly answered by section 5.1: member slots are keyed by NUMA node, and GEMM's packed B panel by L3 domain. It is still open whether the planned "one pool per cache domain" (core-boundary, "Planned work") changes that. A Zen 2 node holds several L3 domains.
 2. **Owner.** `Team` (proposed) or `Pool`? A plain `Pool` without a `Team` mints tokens per call. It is open whether such tokens get a workspace at all, or whether the caller's stack serves.
 3. **The `reserve` API.** Its shape, and whether a section may grow the arena at all, given threadteam's "nothing is allocated per dispatch".
 4. **A in one process or per process.**
