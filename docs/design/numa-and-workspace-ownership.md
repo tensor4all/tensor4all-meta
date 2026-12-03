@@ -1,6 +1,6 @@
 # NUMA placement and the ownership of working memory
 
-**Status:** Proposal (2026-12-03). Nothing here is implemented. Placement on a 4-node host has been measured downstream (section 2.1). The working-memory proposals have not been measured.
+**Status:** Proposal (2026-12-03; section 6 amended the same day). Nothing here is implemented. Placement on a 4-node host has been measured downstream (section 2.1). The working-memory proposals have not been measured.
 **Scope:** [threadteam-rs](https://github.com/tensor4all/threadteam-rs), [colmat-next-rs](https://github.com/tensor4all/colmat-next-rs), [tenferro-rs](https://github.com/tensor4all/tenferro-rs) and the providers under it (tcontract-exec, cpueinsum, tlinalg).
 **Checked against:** threadteam-rs `main` `618e08b`, colmat-next-rs `main` `03d90c5`, tenferro-rs `main` `d3c2672`, tcontract-exec 0.13.0, tlinalg 0.12.0, t4a-gemm rev `745c4a7`, t4a-private-gemm-x86 0.1.30 (all on 2026-12-03).
 **Reads first:** [core-boundary-and-execution-ownership.md](./core-boundary-and-execution-ownership.md) (the caller owns pools, an engine owns its workspace) and [threading-substrate.md](./threading-substrate.md).
@@ -8,7 +8,7 @@
 
 ## 1. Proposal in one paragraph
 
-**Deployment.** tenferro runs by default with each team confined to one NUMA node (**A**). Concretely, the caller builds one pool, and so one engine, per node.
+**Deployment.** tenferro runs by default with each team confined to one NUMA node (**A**). Concretely, the caller builds one pool, and so one engine, per node. One engine whose team spans several nodes (**B**) is also a supported configuration, not merely tolerated, once the conditions of section 6 hold: placement per region in threadteam, per-member working memory, partitions aligned to node boundaries in the providers, and a stated rule for shared data.
 
 **Working memory.** A buffer that one team member writes is owned by **threadteam**. It is kept per NUMA node, and each member allocates and first-touches its part itself. This is the one place in the stack where such memory lives. colmat-next, tcontract-exec and tlinalg take their per-member scratch from it.
 
@@ -110,25 +110,32 @@ How others do it (from the maintainers' knowledge unless marked):
 | tcontract-exec `ArenaProvider` | worker buffers allocated by the worker (first touch correct), page-aligned, grow-only, `trim`; keyed by `ThreadId`; one shared B panel per team | moves onto threadteam's workspace, or re-keys by node |
 | tlinalg | caller-owned bytes cut into "one lane × lanes" (`src/workspace.rs`) | as colmat-next: shared and per-lane parts, per-lane from the workspace |
 
-## 6. Decision: tenferro runs A by default
+## 6. Decision: tenferro runs A by default, and supports one engine across nodes (B)
 
 - **Shape.** One engine per NUMA node, each built from a pool confined to that node's CPUs. This is already allowed by [core-boundary-and-execution-ownership.md](./core-boundary-and-execution-ownership.md) ("Several engines": tenferro never subdivides a pool; parallelism above one operation is more engines). [threading-substrate.md](./threading-substrate.md) already calls one pool per NUMA domain "the closest shape" to OpenMP `teams`.
 - **Placement strategy.** For A in separate processes, threadteam needs no change: on a one-node mask, `PinStrategy::Spread` places exactly as `Pack`. For A inside one process, two pieces are missing:
   - **Disjoint CPU sets for several pools built from one thread.** Today they all take `S[1..B]`. Decided in threadteam-rs#76 but not implemented: `PoolBuilder::cpus(&[CoreId])`, plus a helper that slices the caller's mask into `p` disjoint, locality-ordered slices.
   - **A per-region default that keeps a narrow region on the leader's node and spreads a wide one.** Proposed in threadteam-rs#88: OpenMP places and `proc_bind`, with a default `[Auto, Close]`, where `Auto` resolves to `close` when the region fits in the leader's NUMA domain and to `spread` otherwise. That is A inside one team for every narrow region, and B only where #57 shows B pays.
-- **Work above one node.** Cross-node parallelism is expressed above the engine: either several engines driven by the caller's own threads, or one rank per node through tenferro-mpi.
+- **Work above one node, under A.** Cross-node parallelism is expressed above the engine: either several engines driven by the caller's own threads, or one rank per node through tenferro-mpi.
 - **Buffer pool.** `BufferPool` stays engine-owned. Under A, reuse never leaves the engine and so never leaves the node. A process-global allocator could hand node 1's freed pages to node 0's engine.
 - **What tenferro adds:**
   - a documented recipe, the analogue of PyTorch's launcher: `numactl`/`taskset` per process, or per-node pools in one process;
   - possibly a helper that builds one engine per node.
 
-**Shared tensor data under B** (pooled outputs, work matrices read by every member) has no single owner, so per-member memory does not solve it. Under B the options are:
+**Shared tensor data under B** (pooled outputs, work matrices read by every member) has no single owner, so per-member memory does not solve it. The options are:
 
 - the same partition across consecutive operations (owner computes);
 - page interleaving (`numactl --interleave`);
 - node-aware reuse.
 
-None is planned. A tenferro user who builds a B engine is told to interleave.
+**One engine across nodes (B) is supported, under four conditions.** A is the default because it needs nothing beyond what exists today. B is not ruled out: a caller may build one engine on a pool whose mask spans several nodes, and tenferro treats that as a supported configuration once the following hold. Until then such an engine runs, but it is not recommended, and the documentation says to interleave.
+
+1. **Placement per region in threadteam (threadteam-rs#88).** With the default `[Auto, Close]`, a region that fits in the leader's node is placed on that node (`close`), and only a region wider than a node is spread. Children of `fork_sized` and `split` pack inside the subpartition they inherit. So one engine across nodes behaves as A for every narrow operation, and as B only for the wide, bandwidth-bound operations where #57 shows spreading pays.
+2. **Per-member working memory on the member's node (threadteam-rs#103, section 5).**
+3. **Partitions aligned to node boundaries in the providers.** tcontract-exec and tlinalg assign partitions so that participants sharing a panel or a block share a node, using the read-only boundary query of #88. The evidence is the GEMM row of section 2.1 (threadteam-rs#101): at p = 96, on the same 96 CPUs, `Spread` is 4–6.7× slower than `Pack`. Whether that comes from threadteam's order or from tcontract's mapping of partitions onto participant indices is not yet established; if it is the latter, this condition is what fixes it.
+4. **A stated rule for shared data.** The first rule is interleaving (`numactl --interleave`), as for MKL. Node-aware reuse in `BufferPool`, or keeping the same partition across consecutive operations, is decided only after measurement on a multi-node host.
+
+What stays as it is under B: the engine still owns its `BufferPool` and workspaces, and tenferro still never subdivides a pool.
 
 ## 7. Decision: colmat-next-rs is usable under B, and optimised for it only after measurement
 
