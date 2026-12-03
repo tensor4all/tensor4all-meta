@@ -28,7 +28,9 @@ Point your agent at the repository's `AGENTS.md`. It links everything else.
 3. **Get a review from a different provider.** Before merge, a model from a different provider than the author's
    reviews the head commit. Two models from the same provider do not count. The reviewer names its model and the
    SHA it read, then adds `xreview:done`. A later push voids the review. If you have only one provider, add
-   `xreview:requested`, and a maintainer's agent will review it.
+   `xreview:requested`, and a maintainer's agent will review it. A person with write access who wants to review
+   and merge a PR without waiting for that queue adds `merge:maintainer`; agents then leave the PR alone, and the
+   maintainer still gets the different-provider review and adds `xreview:done` before merging.
 4. **Merge only after `xreview:done`.** Enable auto-merge only after `xreview:done` is present.
 5. **To stop a merge, convert the PR to draft.** Do this with `gh pr ready <n> --undo` and a one-line `hold:` reason.
    On GitHub, converting a PR to draft disables auto-merge, and a change request alone does not. Only whoever set the
@@ -46,6 +48,7 @@ These labels exist in every tensor4all repository.
 | `human-approve-required` | Needs an explicit human decision, such as public API, design, release or a new dependency. Agents do not dispatch or merge it, and do not remove the label. | Anyone who sees the need; only a human removes it |
 | `xreview:requested` | Asks for a review by a different AI provider | The PR author |
 | `xreview:done` | A different provider reviewed the current head | The reviewing agent |
+| `merge:maintainer` | A maintainer reviews and merges this PR themselves. Agents do not review, merge or push to it. | People with write access only |
 
 Issues without `ai-ready` are not picked up by agents.
 

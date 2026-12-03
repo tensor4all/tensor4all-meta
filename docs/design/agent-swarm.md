@@ -10,8 +10,9 @@ was replaced and is no longer current.
 
 What it means for tensor4all today:
 
-- Nothing changes yet. The swarm is tried first on another project, and
-  tensor4all moves only after it runs well there.
-- Until then, the rules tensor4all agents follow stay in
-  [tensor4all-agent-rules](https://github.com/tensor4all/tensor4all-agent-rules),
-  and the fleet described there stays authoritative.
+- The swarm reviews and merges tensor4all pull requests, including those
+  labelled `xreview:requested`. A pull request labelled `merge:maintainer` is
+  left to the maintainer who labelled it; see
+  [`contributing/README.md`](../contributing/README.md#labels).
+- The rules tensor4all agents follow, the swarm included, stay in
+  [tensor4all-agent-rules](https://github.com/tensor4all/tensor4all-agent-rules).
