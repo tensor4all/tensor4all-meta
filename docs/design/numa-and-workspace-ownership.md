@@ -1,6 +1,6 @@
 # NUMA placement and the ownership of working memory
 
-**Status:** Proposal (2026-12-03). Nothing here is implemented or measured.
+**Status:** Proposal (2026-12-03). Nothing here is implemented. Placement on a 4-node host has been measured downstream (section 2.1). The working-memory proposals have not been measured.
 **Scope:** [threadteam-rs](https://github.com/tensor4all/threadteam-rs), [colmat-next-rs](https://github.com/tensor4all/colmat-next-rs), [tenferro-rs](https://github.com/tensor4all/tenferro-rs) and the providers under it (tcontract-exec, cpueinsum, tlinalg).
 **Checked against:** threadteam-rs `main` `618e08b`, colmat-next-rs `main` `03d90c5`, tenferro-rs `main` `d3c2672`, tcontract-exec 0.13.0, tlinalg 0.12.0, t4a-gemm rev `745c4a7`, t4a-private-gemm-x86 0.1.30 (all on 2026-12-03).
 **Reads first:** [core-boundary-and-execution-ownership.md](./core-boundary-and-execution-ownership.md) (the caller owns pools, an engine owns its workspace) and [threading-substrate.md](./threading-substrate.md).
@@ -30,7 +30,27 @@ How much a remote page costs depends on how the buffer is used:
 | row-major staging of LU, QR, `Llt`; TRSM staging; panel copies | proportional to the row count | large: streamed and bandwidth-bound |
 | tensors and work matrices read by every member | any | depends on the next operation's partition (section 6) |
 
-None of this has been measured in the stack: every project host has one NUMA node (threadteam `src/pin.rs`). The only multi-node data point is threadteam-rs#57: a Xeon Platinum 9242, 2 × 48 cores in 4 nodes, measured by the reporter.
+The project's own hosts have one NUMA node each (threadteam `src/pin.rs`). A downstream maintainer (Ryo-wtnb11) has measured placement on a multi-node host. The working-memory costs above have not been measured anywhere.
+
+### 2.1 Measured placement on a 4-node Xeon
+
+All rows below come from one host class, measured by the reporter of each issue: 2 × Xeon Platinum 9242, 96 cores in 4 nodes of 24, an exclusive node, threadteam 0.6.0 or 0.6.1.
+
+| issue | what was measured | result |
+| --- | --- | --- |
+| threadteam-rs#57 (closed) | wide root scopes (48, 96) writing a fresh destination | spreading over nodes wins, because first touch uses every memory controller. This is the reason `Spread` is the default since 0.6.0 |
+| threadteam-rs#84 | narrow tokens (2–8) of a 96-wide `Team` under `Spread` | each participant sits on its own node; empty sections and 64³ GEMM are 2–4× slower than `Pack`. A node-major order fixes them but regresses #57's warm `c64_96` row from 2035 to 12269 µs: automatic NUMA balancing migrates pages once the order is node-compact (`/proc/vmstat`). **One participant order cannot serve both cases.** |
+| threadteam-rs#101 | tlinalg factorizations (svd, eigh, qr) at p = 8; a block-sparse permute and contract at p = 1–16; one c128 GEMM through tcontract's packed driver | inside one node (`numactl --cpunodebind=0 --membind=0`), speedups are 1.4–2.1× against 0.85–1.3× under `Spread`. A small permute under `Spread` is slower at every width than serially. **At p = 96, on the same 96 CPUs, `Spread` is 4–6.7× slower than `Pack` for GEMM**. `numactl --interleave=all` recovers part of it. End to end, 95 threads take 2.24 s against 0.51 s at 48 |
+| tlinalg-rs#119 (via #84) | colmat factorizations at forced width | under `Spread` the best width of `lu f64 512` and `eig c64 133` is 1; under `Pack` it is 8. A share of warm leader-cached data runs 2–4× slower on another node, and the serial code between regions slows too |
+| threadteam-rs#68 | dispatch cost against width and node count | the first node crossing costs 1.7–1.8×, and the step is close to flat after that. An installable node term landed (#70), with default 0 until a second topology confirms it |
+| threadteam-rs#27 | splitting work whose data sit in the caller's caches | moving caller-resident lines to workers can cost more than it saves. A transfer rate of 43 ns/KiB within a die and about 70 ns/KiB across dies entered the width model (#73) |
+
+What this means for this document:
+
+- **The data support A** for teams up to one node wide, including latency-bound and warm-data work. That covers every factorization measured.
+- **The data support spreading** only for wide, bandwidth-bound work on fresh destinations (#57; #101's largest contraction from 16 threads).
+- **Participant order matters as much as the CPU set.** That is the B problem of section 7: adjacent participants that share a panel should share a node. Whether the GEMM row of #101 comes from threadteam's order or from how tcontract maps partitions onto participant indices is not yet established.
+- **Automatic NUMA balancing interacts with node-compact placement** (#84). A per-node workspace keyed by the member's node (section 5) is the shape the balancer leaves alone. Shared pages touched from one node are the shape it migrates.
 
 ## 3. Three deployment shapes
 
@@ -93,7 +113,9 @@ How others do it (from the maintainers' knowledge unless marked):
 ## 6. Decision: tenferro runs A by default
 
 - **Shape.** One engine per NUMA node, each built from a pool confined to that node's CPUs. This is already allowed by [core-boundary-and-execution-ownership.md](./core-boundary-and-execution-ownership.md) ("Several engines": tenferro never subdivides a pool; parallelism above one operation is more engines). [threading-substrate.md](./threading-substrate.md) already calls one pool per NUMA domain "the closest shape" to OpenMP `teams`.
-- **Placement strategy.** No change in threadteam is needed for A: on a one-node mask, `PinStrategy::Spread` places exactly as `Pack`.
+- **Placement strategy.** For A in separate processes, threadteam needs no change: on a one-node mask, `PinStrategy::Spread` places exactly as `Pack`. For A inside one process, two pieces are missing:
+  - **Disjoint CPU sets for several pools built from one thread.** Today they all take `S[1..B]`. Decided in threadteam-rs#76 but not implemented: `PoolBuilder::cpus(&[CoreId])`, plus a helper that slices the caller's mask into `p` disjoint, locality-ordered slices.
+  - **A per-region default that keeps a narrow region on the leader's node and spreads a wide one.** Proposed in threadteam-rs#88: OpenMP places and `proc_bind`, with a default `[Auto, Close]`, where `Auto` resolves to `close` when the region fits in the leader's NUMA domain and to `spread` otherwise. That is A inside one team for every narrow region, and B only where #57 shows B pays.
 - **Work above one node.** Cross-node parallelism is expressed above the engine: either several engines driven by the caller's own threads, or one rank per node through tenferro-mpi.
 - **Buffer pool.** `BufferPool` stays engine-owned. Under A, reuse never leaves the engine and so never leaves the node. A process-global allocator could hand node 1's freed pages to node 0's engine.
 - **What tenferro adds:**
@@ -143,7 +165,10 @@ None is planned. A tenferro user who builds a B engine is told to interleave.
 1. **Key granularity.** NUMA node, or the cache domain of the planned "one pool per cache domain" (core-boundary, "Planned work")? A Zen 2 node holds several L3 domains.
 2. **Owner.** `Team` (proposed) or `Pool`? A plain `Pool` without a `Team` mints tokens per call. It is open whether such tokens get a workspace at all, or whether the caller's stack serves.
 3. **The `reserve` API.** Its shape, and whether a section may grow the arena at all, given threadteam's "nothing is allocated per dispatch".
-4. **A in one process or per process.** Several engines in one process need the caller to distribute work across them. tenferro-mpi gives one rank per node with existing tools.
+4. **A in one process or per process.**
+   - **In one process:** several engines need disjoint pools (threadteam-rs#76) and a caller that distributes work across them.
+   - **Per process:** tenferro-mpi gives one rank per node with existing tools.
+   - **Inside one engine:** threadteam-rs#88's `Auto` would give A for every narrow region without the caller choosing.
 5. **The allocator.** `BufferPool` exists to avoid the page faults of fresh large outputs: glibc's `mmap` above its dynamic threshold. See tenferro-rs `PERFORMANCE_TIPS.md`, and the v0.8.0 release notes: 58,535 to 25,767 minor faults on 2048² matmul.
    - A replacement allocator may do the same. Rust libraries cannot choose the global allocator, but tenferro's own cdylibs can. The pool also keeps reuse inside one engine.
    - To decide: measure glibc, jemalloc and mimalloc, each with the pool on and off, on Linux.
@@ -151,6 +176,7 @@ None is planned. A tenferro user who builds a B engine is told to interleave.
 
 ## 10. Not verified
 
-- Every performance statement about remote pages in this document is reasoning, not measurement.
+- The placement rows of section 2.1 are the reporters' measurements on one host class. They were not re-run for this document.
+- Every statement about the cost of remote *working memory* is reasoning, not measurement.
 - The descriptions of BLIS, OpenBLAS, OpenMP 5, oneTBB and Kokkos are from the maintainers' knowledge. Only PyTorch's allocator and launcher, and oneMKL's buffer and affinity documentation, were read for this document.
 - Whether `t4a-gemm`'s `gemm_with_stack` at rev `745c4a7` never touches its `L2_SLAB` thread-local was taken from colmat-next-rs's `native.rs` documentation, not from the t4a-gemm source.
