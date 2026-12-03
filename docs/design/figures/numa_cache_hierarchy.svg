@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="490" viewBox="0 0 900 490">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#77756F" stroke-width="1.5"/></marker></defs>
+<rect width="900" height="490" fill="#FCFCFA"/>
+<rect x="30" y="20" width="400" height="365" rx="10" fill="#E3F4EC" stroke="#2F7A57" stroke-width="1.2"/>
+<text x="230.0" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1F5A3F" text-anchor="middle">socket 0 = NUMA node 0</text>
+<rect x="50" y="60" width="110" height="100" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="105.0" y="95.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">core 0</text>
+<text x="105.0" y="116.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">L1, L2</text>
+<text x="105.0" y="134.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">(private)</text>
+<rect x="175" y="60" width="110" height="100" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="230.0" y="95.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">core 1</text>
+<text x="230.0" y="116.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">L1, L2</text>
+<text x="230.0" y="134.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">(private)</text>
+<rect x="300" y="60" width="110" height="100" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="355.0" y="95.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">core 2</text>
+<text x="355.0" y="116.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">L1, L2</text>
+<text x="355.0" y="134.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">(private)</text>
+<rect x="50" y="215" width="360" height="60" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="230.0" y="240.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">L3</text>
+<text x="230.0" y="261.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">shared by the socket's cores</text>
+<rect x="50" y="290" width="360" height="80" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="230.0" y="314" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">DRAM</text>
+<text x="230.0" y="335" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">memory controller + DRAM of node 0</text>
+<rect x="470" y="20" width="400" height="365" rx="10" fill="#EEEDFD" stroke="#6A62D6" stroke-width="1.2"/>
+<text x="670.0" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#3A2F9A" text-anchor="middle">socket 1 = NUMA node 1</text>
+<rect x="490" y="60" width="110" height="100" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="545.0" y="95.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">core 0</text>
+<text x="545.0" y="116.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">L1, L2</text>
+<text x="545.0" y="134.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">(private)</text>
+<rect x="615" y="60" width="110" height="100" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="670.0" y="95.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">core 1</text>
+<text x="670.0" y="116.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">L1, L2</text>
+<text x="670.0" y="134.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">(private)</text>
+<rect x="740" y="60" width="110" height="100" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="795.0" y="95.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">core 2</text>
+<text x="795.0" y="116.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">L1, L2</text>
+<text x="795.0" y="134.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">(private)</text>
+<rect x="490" y="215" width="360" height="60" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="670.0" y="240.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">L3</text>
+<text x="670.0" y="261.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">shared by the socket's cores</text>
+<rect x="490" y="290" width="360" height="80" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="670.0" y="314" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">DRAM</text>
+<text x="670.0" y="335" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">memory controller + DRAM of node 1</text>
+<rect x="755" y="338" width="90" height="26" rx="4" fill="#FBEAE6" stroke="#C0563F" stroke-width="1.2"/>
+<text x="800" y="356" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#8A2E1C" text-anchor="middle">page P: home</text>
+<rect x="335" y="140" width="60" height="16" rx="3" fill="#FFFFFF" stroke="#C0563F" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="365" y="152" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8A2E1C" text-anchor="middle">copy</text>
+<rect x="340" y="246" width="60" height="16" rx="3" fill="#FFFFFF" stroke="#C0563F" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="370" y="258" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#8A2E1C" text-anchor="middle">copy</text>
+<path d="M 753 351 L 450 351 L 450 110 L 422 110" fill="none" stroke="#77756F" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#head)"/>
+<rect x="370.55" y="167.0" width="158.9" height="42" rx="4" fill="#FFFFFF"/>
+<text x="450" y="184.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#4A4844" text-anchor="middle">miss: lines fetched</text>
+<text x="450" y="202.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#4A4844" text-anchor="middle">over the interconnect</text>
+<rect x="30" y="400" width="840" height="75" rx="10" fill="#FDF3E1" stroke="#B7832F" stroke-width="1.2"/>
+<text x="450.0" y="422.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6B4A12" text-anchor="middle">First touch decides only the DRAM home of a page. Caches hold copies of lines, whatever their home.</text>
+<text x="450.0" y="440.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6B4A12" text-anchor="middle">The home matters each time lines must come from DRAM: the first fill, after an eviction,</text>
+<text x="450.0" y="458.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6B4A12" text-anchor="middle">and on every pass over data larger than the caches.</text>
+</svg>
