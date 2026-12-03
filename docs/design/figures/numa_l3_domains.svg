@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#77756F" stroke-width="1.5"/></marker></defs>
+<rect width="900" height="330" fill="#FCFCFA"/>
+<rect x="20" y="20" width="420" height="255" rx="10" fill="#E3F4EC" stroke="#2F7A57" stroke-width="1.2"/>
+<text x="230.0" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1F5A3F" text-anchor="middle">Xeon-like: socket = node = one L3</text>
+<circle cx="75" cy="80" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="119" cy="80" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="163" cy="80" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="207" cy="80" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="251" cy="80" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="295" cy="80" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="339" cy="80" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="383" cy="80" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="75" cy="120" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="119" cy="120" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="163" cy="120" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="207" cy="120" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="251" cy="120" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="295" cy="120" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="339" cy="120" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="383" cy="120" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<rect x="45" y="150" width="370" height="44" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="230.0" y="177.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">one L3, shared by every core</text>
+<rect x="45" y="210" width="370" height="44" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="230.0" y="237.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">DRAM of the node</text>
+<rect x="460" y="20" width="420" height="255" rx="10" fill="#EEEDFD" stroke="#6A62D6" stroke-width="1.2"/>
+<text x="670.0" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#3A2F9A" text-anchor="middle">EPYC-like (NPS1): one node, several L3</text>
+<rect x="478" y="60" width="90" height="135" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<circle cx="503" cy="82" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="543" cy="82" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="503" cy="116" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="543" cy="116" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<rect x="486" y="145" width="74" height="38" rx="4" fill="#EEEDFD" stroke="#6A62D6" stroke-width="1.2"/>
+<text x="523.0" y="169.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3A2F9A" text-anchor="middle">L3</text>
+<rect x="577" y="60" width="90" height="135" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<circle cx="602" cy="82" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="642" cy="82" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="602" cy="116" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="642" cy="116" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<rect x="585" y="145" width="74" height="38" rx="4" fill="#EEEDFD" stroke="#6A62D6" stroke-width="1.2"/>
+<text x="622.0" y="169.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3A2F9A" text-anchor="middle">L3</text>
+<rect x="676" y="60" width="90" height="135" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<circle cx="701" cy="82" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="741" cy="82" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="701" cy="116" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="741" cy="116" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<rect x="684" y="145" width="74" height="38" rx="4" fill="#EEEDFD" stroke="#6A62D6" stroke-width="1.2"/>
+<text x="721.0" y="169.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3A2F9A" text-anchor="middle">L3</text>
+<rect x="775" y="60" width="90" height="135" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<circle cx="800" cy="82" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="840" cy="82" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="800" cy="116" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="840" cy="116" r="11" fill="#6A62D6" fill-opacity="0.85"/>
+<rect x="783" y="145" width="74" height="38" rx="4" fill="#EEEDFD" stroke="#6A62D6" stroke-width="1.2"/>
+<text x="820.0" y="169.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#3A2F9A" text-anchor="middle">L3</text>
+<rect x="478" y="210" width="387" height="44" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="671.5" y="237.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">DRAM of the node (one home for all)</text>
+<text x="450" y="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#4A4844" text-anchor="middle">DRAM home is per node; cache sharing is per L3 domain. SNC or NPS2/4 split one socket into several nodes.</text>
+</svg>

@@ -25,7 +25,60 @@ mostly about making sure the right thread is the first writer.
 On the 4-node Xeon measured in tensor4all/threadteam-rs#84 and #101, getting this wrong costs 2–4× on
 small sections and up to 4–6.7× on a full-width GEMM ([section 2.1](./numa-and-workspace-ownership.md)).
 
-## 2. Three kinds of memory, three owners
+## 2. Caches, L3 and the DRAM home
+
+![First touch fixes the DRAM home; caches hold copies of lines from any home](figures/numa_cache_hierarchy.svg)
+
+First touch decides one thing only: **which node's DRAM is the home of a page**. Caches are not placed.
+L1, L2 and L3 hold copies of the 64-byte lines a core has used, whatever node those lines' home is on.
+A core on socket 0 that reads page P (home: node 1) misses, fetches the lines over the interconnect, and
+then keeps copies in its own L2 and its socket's L3. While those copies stay, the home is not consulted.
+The home is paid for each time lines must come from DRAM:
+
+- the first fill;
+- after an eviction (another operation used the cache in between, or the data did not fit);
+- on every pass over data larger than the caches;
+- when a dirty line is evicted, because it is written back to its home.
+
+So whether placement matters depends on **how big the data is relative to the caches**:
+
+| data | size | where it is during the computation | does the DRAM home matter? |
+| --- | --- | --- | --- |
+| member scratch: packed A, accumulator tile, staging | fits L1/L2 | the member's private L2 | **little in steady state**. It matters for the first fill, for refills when other work evicted the lines between calls, and for dirty write-backs |
+| shared panel: packed B | fits L3 | the L3 of each socket that reads it | at the first fill. If readers sit on several sockets, each socket fetches and keeps its own copy |
+| work matrices, tensors | larger than L3 | streamed from DRAM on every pass | **yes, on every pass**. This is where a remote home costs bandwidth |
+
+That is why the design cares most about the large, shared data (section 6 below), and why member
+scratch is keyed by node mainly because it is cheap to get right, not because L2-resident buffers are
+hot spots. The cost of a remote home for L2-resident scratch has not been measured.
+
+**An L3 domain is not always a NUMA node.**
+
+![On Xeon a node has one L3; on EPYC a node has several L3 domains](figures/numa_l3_domains.svg)
+
+- **Xeon without Sub-NUMA Clustering:** one socket is one NUMA node with one L3. The DRAM unit and the
+  cache-sharing unit coincide.
+- **EPYC with NPS1:** one socket is one NUMA node, but L3 is shared only within a CCX of about 8 cores.
+  All cores have the same DRAM home, yet two members on different CCXs do not share an L3: a packed B
+  read by both is fetched into each CCX's L3 separately.
+- **SNC on Xeon, NPS2/NPS4 on EPYC:** one socket is split into several NUMA nodes, so a "node" is
+  smaller than a socket.
+
+The DRAM home follows the **node**. Cache sharing follows the **L3 domain**. threadteam-rs#88 proposes reading both
+from sysfs; which of them a shared panel should be keyed by is open question 1 of the design.
+
+**What this means for one engine per node (A).** All members run on one node, so every first touch
+by a member lands on that node. The per-node arena degenerates to one arena, and member scratch is
+local without any NUMA logic. Placement still needs care in three cases:
+
+- **Data written outside the engine.** An input tensor first written by a thread on another node has
+  its home there. Every pass over it is remote.
+- **A node smaller than the engine** (SNC, NPS2/4). If the engine's CPU set is a socket but the socket
+  is two nodes, the engine is really B.
+- **Several L3 domains in one node** (EPYC). DRAM is local, but members on different CCXs share no L3.
+  That is a cache-locality question, not a first-touch one.
+
+## 3. Three kinds of memory, three owners
 
 A numerical call touches three kinds of memory. Each has exactly one owner.
 
@@ -44,7 +97,7 @@ Two consequences:
 - **threadteam owns only what is per participant.** That is the memory whose right place depends on
   where a member is pinned, and threadteam is the component that pins members.
 
-## 3. How member scratch is allocated
+## 4. How member scratch is allocated
 
 ![The Team keeps one arena per node; each member grows its own slot](figures/numa_member_scratch.svg)
 
@@ -77,7 +130,7 @@ Even with this rule, threadteam makes **no promise about pages recycled by the a
 own heap arena can hand back a page it touched while pinned elsewhere. What the design guarantees is
 the ownership and the order of writes, not the physical residency.
 
-## 4. One call, cold and warm
+## 5. One call, cold and warm
 
 ![First call reserves and grows; a warm call checks metadata and reuses](figures/numa_call_timeline.svg)
 
@@ -102,7 +155,7 @@ the ownership and the order of writes, not the physical residency.
 On the serial route, and on routes where the caller supplies the memory, the caller gives both classes
 from its own stack. The sizes are the same.
 
-## 5. Shared work memory when the team spans nodes
+## 6. Shared work memory when the team spans nodes
 
 ![Under A everything is local; under B the shared matrix has no single right node](figures/numa_shared_ab.svg)
 
@@ -115,7 +168,7 @@ from its own stack. The sizes are the same.
   - A driver may also supply separate shared buffers for operations running on different nodes.
   - Node-aware reuse or per-socket packing is decided only after measurement on a multi-node host.
 
-## 6. Nested and concurrent work
+## 7. Nested and concurrent work
 
 When a driver runs two child operations at once on disjoint parts of the team, for example two
 factorizations side by side:
@@ -127,7 +180,7 @@ factorizations side by side:
 - tlinalg, which runs several factorizations at once, keeps its current caller-buffer scheme until it
   moves to colmat-next.
 
-## 7. What this does not do
+## 8. What this does not do
 
 - No page sweeps, and no zero-fill of scratch that is written before it is read.
 - No replication of shared data, and no per-socket packed B in v1.

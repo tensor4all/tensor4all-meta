@@ -196,8 +196,76 @@ def shared_ab():
     f.save("numa_shared_ab.svg")
 
 
+def cache_hierarchy():
+    f = Figure(900, 490)
+    for x0, node, style in [(30, 0, "green"), (470, 1, "purple")]:
+        f.box(x0, 20, 400, 365, f"socket {node} = NUMA node {node}",
+              style=style, title_at="top")
+        for i in range(3):
+            f.box(x0 + 20 + i * 125, 60, 110, 100, f"core {i}",
+                  ["L1, L2", "(private)"], style="plain", r=8)
+        f.box(x0 + 20, 215, 360, 60, "L3",
+              ["shared by the socket's cores"], style="plain", r=8)
+        f.box(x0 + 20, 290, 360, 80, "DRAM",
+              [f"memory controller + DRAM of node {node}"], style="plain",
+              title_at="top", r=8)
+
+    raw(f, '<rect x="755" y="338" width="90" height="26" rx="4" '
+           'fill="#FBEAE6" stroke="#C0563F" stroke-width="1.2"/>')
+    f.text(800, 356, "page P: home", size=11.5, weight=600, color="#8A2E1C")
+    for x, y in [(335, 140), (340, 246)]:
+        raw(f, f'<rect x="{x}" y="{y}" width="60" height="16" rx="3" '
+               f'fill="#FFFFFF" stroke="#C0563F" stroke-width="1.2" '
+               f'stroke-dasharray="4 3"/>')
+        f.text(x + 30, y + 12, "copy", size=11, color="#8A2E1C")
+
+    f.arrow([(753, 351), (450, 351), (450, 110), (422, 110)], dashed=True,
+            label_lines=["miss: lines fetched", "over the interconnect"],
+            label_at=(450, 188))
+
+    f.box(30, 400, 840, 75, lines=[
+        "First touch decides only the DRAM home of a page. "
+        "Caches hold copies of lines, whatever their home.",
+        "The home matters each time lines must come from DRAM: "
+        "the first fill, after an eviction,",
+        "and on every pass over data larger than the caches.",
+    ], style="amber")
+    f.save("numa_cache_hierarchy.svg")
+
+
+def l3_domains():
+    f = Figure(900, 330)
+    f.box(20, 20, 420, 255, "Xeon-like: socket = node = one L3",
+          style="green", title_at="top")
+    cores(f, 75, 80, 8, 44, GREEN)
+    cores(f, 75, 120, 8, 44, GREEN)
+    f.box(45, 150, 370, 44, lines=["one L3, shared by every core"],
+          style="plain", r=6)
+    f.box(45, 210, 370, 44, lines=["DRAM of the node"], style="plain", r=6)
+
+    f.box(460, 20, 420, 255, "EPYC-like (NPS1): one node, several L3",
+          style="purple", title_at="top")
+    for i in range(4):
+        x = 478 + i * 99
+        f.box(x, 60, 90, 135, style="plain", r=6)
+        for j in range(4):
+            cx, cy = x + 25 + (j % 2) * 40, 82 + (j // 2) * 34
+            raw(f, f'<circle cx="{cx}" cy="{cy}" r="11" fill="#6A62D6" '
+                   f'fill-opacity="0.85"/>')
+        f.box(x + 8, 145, 74, 38, lines=["L3"], style="purple", r=4)
+    f.box(478, 210, 387, 44, lines=["DRAM of the node (one home for all)"],
+          style="plain", r=6)
+
+    f.text(450, 300, "DRAM home is per node; cache sharing is per L3 domain. "
+           "SNC or NPS2/4 split one socket into several nodes.",
+           size=12.5, color="#4A4844")
+    f.save("numa_l3_domains.svg")
+
+
 if __name__ == "__main__":
     first_touch()
+    cache_hierarchy()
+    l3_domains()
     owners()
     member_scratch()
     call_timeline()
