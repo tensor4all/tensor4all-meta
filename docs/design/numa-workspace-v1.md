@@ -3,7 +3,7 @@
 **Status:** Detailed design, proposed (2026-12-04). Nothing here is implemented. Nothing here has been measured; verification on a multi-node host comes later and does not block this specification.
 **Implements:** [numa-and-workspace-ownership.md](./numa-and-workspace-ownership.md) (the decisions and their reasons). Explained with figures in [numa-memory-explainer.md](./numa-memory-explainer.md).
 **Supersedes:** where this page and the earlier records on tensor4all/tensor4all-meta#169, tensor4all/threadteam-rs#103 and tensor4all/colmat-next-rs#79 differ, this page wins. Section 10 lists the replaced statements.
-**Tracking:** tensor4all/tensor4all-meta#169.
+**Tracking:** tensor4all/tensor4all-meta#169 (decisions). **Implementation instructions:** tensor4all/tensor4all-meta#178.
 
 The aim is a specification precise enough that each repository's part can be implemented and reviewed on its own. Names are proposals: an implementation may rename them, but not change what they mean.
 
