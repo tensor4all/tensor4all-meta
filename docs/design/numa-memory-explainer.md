@@ -131,6 +131,9 @@ Why per node and not per thread: threadteam re-pins workers at each root scope, 
 serve the next pool. A buffer tied to a thread could outlive the node it was placed on. A buffer tied
 to a node never moves.
 
+The v1 specification ([numa-workspace-v1.md](./numa-workspace-v1.md), section 4.1) goes one step further: slots and panels
+are fresh pages from the OS (`mmap`), not from `malloc`, so the first write always decides the placement.
+
 Even with this rule, threadteam makes **no promise about pages recycled by the allocator**. A member's
 own heap arena can hand back a page it touched while pinned elsewhere. What the design guarantees is
 the ownership and the order of writes, not the physical residency.

@@ -3,6 +3,7 @@
 **Status:** Proposal (2026-12-03; section 6 amended the same day; section 5.1 added 2026-12-04). Nothing here is implemented. Placement on a 4-node host has been measured downstream (section 2.1). The working-memory proposals have not been measured.
 **Scope:** [threadteam-rs](https://github.com/tensor4all/threadteam-rs), [colmat-next-rs](https://github.com/tensor4all/colmat-next-rs), [tenferro-rs](https://github.com/tensor4all/tenferro-rs) and the providers under it (tcontract-exec, cpueinsum, tlinalg).
 **Checked against:** threadteam-rs `main` `618e08b`, colmat-next-rs `main` `03d90c5`, tenferro-rs `main` `d3c2672`, tcontract-exec 0.13.0, tlinalg 0.12.0, t4a-gemm rev `745c4a7`, t4a-private-gemm-x86 0.1.30 (all on 2026-12-03).
+**v1 interface specification:** [numa-workspace-v1.md](./numa-workspace-v1.md).
 **Explainer with figures:** [numa-memory-explainer.md](./numa-memory-explainer.md), which also reflects the revised v1 scope on tensor4all/tensor4all-meta#169.
 **Reads first:** [core-boundary-and-execution-ownership.md](./core-boundary-and-execution-ownership.md) (the caller owns pools, an engine owns its workspace) and [threading-substrate.md](./threading-substrate.md).
 **Issues:** tensor4all/threadteam-rs#103, tensor4all/colmat-next-rs#79 (filed before this document, with a narrower framing; see section 8).
