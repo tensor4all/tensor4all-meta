@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#77756F" stroke-width="1.5"/></marker></defs>
+<rect width="900" height="480" fill="#FCFCFA"/>
+<rect x="30" y="20" width="540" height="380" rx="10" fill="#E3F4EC" stroke="#2F7A57" stroke-width="1.2"/>
+<text x="300.0" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1F5A3F" text-anchor="middle">Team (threadteam)</text>
+<rect x="50" y="60" width="500" height="140" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="300.0" y="84" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">node 0 arena</text>
+<rect x="70" y="102" width="104" height="80" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="122.0" y="127.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">slot 0</text>
+<text x="122.0" y="148.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">grow-only</text>
+<text x="122.0" y="166.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">buffer</text>
+<rect x="188" y="102" width="104" height="80" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="240.0" y="127.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">slot 1</text>
+<text x="240.0" y="148.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">grow-only</text>
+<text x="240.0" y="166.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">buffer</text>
+<rect x="306" y="102" width="104" height="80" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="358.0" y="127.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">slot 2</text>
+<text x="358.0" y="148.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">grow-only</text>
+<text x="358.0" y="166.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">buffer</text>
+<rect x="424" y="102" width="104" height="80" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="476.0" y="127.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">slot 3</text>
+<text x="476.0" y="148.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">grow-only</text>
+<text x="476.0" y="166.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">buffer</text>
+<rect x="50" y="220" width="500" height="140" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="300.0" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">node 1 arena</text>
+<rect x="70" y="262" width="104" height="80" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="122.0" y="287.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">slot 0</text>
+<text x="122.0" y="308.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">grow-only</text>
+<text x="122.0" y="326.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">buffer</text>
+<rect x="188" y="262" width="104" height="80" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="240.0" y="287.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">slot 1</text>
+<text x="240.0" y="308.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">grow-only</text>
+<text x="240.0" y="326.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">buffer</text>
+<rect x="306" y="262" width="104" height="80" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="358.0" y="287.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">slot 2</text>
+<text x="358.0" y="308.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">grow-only</text>
+<text x="358.0" y="326.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">buffer</text>
+<rect x="424" y="262" width="104" height="80" rx="6" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="476.0" y="287.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">slot 3</text>
+<text x="476.0" y="308.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">grow-only</text>
+<text x="476.0" y="326.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">buffer</text>
+<text x="300" y="385" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#1F5A3F" text-anchor="middle">cap 100 MiB retained per Team  ·  clear()  ·  retained bytes</text>
+<rect x="620" y="60" width="250" height="140" rx="8" fill="#F1EFEA" stroke="#8A8780" stroke-width="1.2"/>
+<text x="745.0" y="84" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">node 0 cores</text>
+<circle cx="665" cy="140" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<text x="665" y="144" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">m0</text>
+<circle cx="719" cy="140" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<text x="719" y="144" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">m1</text>
+<circle cx="773" cy="140" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<text x="773" y="144" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">m2</text>
+<circle cx="827" cy="140" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<text x="827" y="144" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">m3</text>
+<rect x="620" y="220" width="250" height="140" rx="8" fill="#F1EFEA" stroke="#8A8780" stroke-width="1.2"/>
+<text x="745.0" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">node 1 cores</text>
+<circle cx="665" cy="300" r="14" fill="#6A62D6" fill-opacity="0.85"/>
+<text x="665" y="304" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">m4</text>
+<circle cx="719" cy="300" r="14" fill="#6A62D6" fill-opacity="0.85"/>
+<text x="719" y="304" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">m5</text>
+<circle cx="773" cy="300" r="14" fill="#6A62D6" fill-opacity="0.85"/>
+<text x="773" y="304" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">m6</text>
+<circle cx="827" cy="300" r="14" fill="#6A62D6" fill-opacity="0.85"/>
+<text x="827" y="304" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">m7</text>
+<path d="M 618 140 L 553 140" fill="none" stroke="#77756F" stroke-width="1.5" marker-end="url(#head)"/>
+<path d="M 618 300 L 553 300" fill="none" stroke="#77756F" stroke-width="1.5" marker-end="url(#head)"/>
+<rect x="30" y="415" width="840" height="52" rx="10" fill="#FDF3E1" stroke="#B7832F" stroke-width="1.2"/>
+<text x="450.0" y="436.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6B4A12" text-anchor="middle">Each member allocates and first-writes its own slot, on its own thread, after it is pinned.</text>
+<text x="450.0" y="454.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6B4A12" text-anchor="middle">The leader never allocates for the workers: malloc may return pages already touched on the leader's node.</text>
+</svg>

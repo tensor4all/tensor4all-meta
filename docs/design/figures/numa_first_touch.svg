@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="370" viewBox="0 0 900 370">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#77756F" stroke-width="1.5"/></marker></defs>
+<rect width="900" height="370" fill="#FCFCFA"/>
+<rect x="30" y="20" width="840" height="62" rx="10" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="450.0" y="46.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">1. malloc(n) returns an address. No physical page exists yet.</text>
+<text x="450.0" y="64.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">2. The first write to a page places it in the DRAM of the writing core's node. It stays there.</text>
+<rect x="30" y="110" width="380" height="215" rx="10" fill="#E3F4EC" stroke="#2F7A57" stroke-width="1.2"/>
+<text x="220.0" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#1F5A3F" text-anchor="middle">NUMA node 0</text>
+<rect x="490" y="110" width="380" height="215" rx="10" fill="#EEEDFD" stroke="#6A62D6" stroke-width="1.2"/>
+<text x="680.0" y="134" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#3A2F9A" text-anchor="middle">NUMA node 1</text>
+<circle cx="80" cy="165" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="130" cy="165" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="180" cy="165" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="230" cy="165" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="280" cy="165" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="330" cy="165" r="14" fill="#2F7A57" fill-opacity="0.85"/>
+<circle cx="540" cy="165" r="14" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="590" cy="165" r="14" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="640" cy="165" r="14" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="690" cy="165" r="14" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="740" cy="165" r="14" fill="#6A62D6" fill-opacity="0.85"/>
+<circle cx="790" cy="165" r="14" fill="#6A62D6" fill-opacity="0.85"/>
+<rect x="50" y="210" width="340" height="100" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="220.0" y="234" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">DRAM</text>
+<text x="220.0" y="255" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">memory controller of node 0</text>
+<rect x="510" y="210" width="340" height="100" rx="8" fill="#FFFFFF" stroke="#B8B5AE" stroke-width="1.2"/>
+<text x="680.0" y="234" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#2C2C2A" text-anchor="middle">DRAM</text>
+<text x="680.0" y="255" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2C2C2A" text-anchor="middle">memory controller of node 1</text>
+<rect x="770" y="272" width="64" height="28" rx="4" fill="#FBEAE6" stroke="#C0563F" stroke-width="1.2"/>
+<text x="802" y="291" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#8A2E1C" text-anchor="middle">page P</text>
+<path d="M 790 180 L 806 270" fill="none" stroke="#77756F" stroke-width="1.5" marker-end="url(#head)"/>
+<rect x="793.05" y="184.0" width="89.9" height="24" rx="4" fill="#FFFFFF"/>
+<text x="838" y="201.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#4A4844" text-anchor="middle">first write</text>
+<path d="M 330 180 L 450 180 L 450 286 L 768 286" fill="none" stroke="#77756F" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#head)"/>
+<rect x="499.5" y="274.0" width="221.0" height="24" rx="4" fill="#FFFFFF"/>
+<text x="610" y="291.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#4A4844" text-anchor="middle">later read from node 0: remote</text>
+<text x="450" y="352" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#4A4844" text-anchor="middle">a remote access crosses the socket interconnect: lower bandwidth, higher latency</text>
+</svg>
