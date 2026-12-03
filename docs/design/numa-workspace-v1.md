@@ -30,8 +30,8 @@ Each step depends only on the steps above it.
 3. **threadteam: workspace.** threadteam-rs#103 (section 4).
 4. **Kernels: team-driven GEMM entries.** tensor4all/t4a-private-gemm-x86#37 and tensor4all/t4a-gemm#31 (section 5). These can proceed in parallel with steps 1–3, against a test fork and test topology.
 5. **colmat-next: three-class scratch contract.** colmat-next-rs#79 (section 6).
-6. **tcontract-exec: per-domain panel and member slots** (section 7).
-7. **tenferro: per-node engines and the recipe** (section 8).
+6. **tcontract-exec: per-domain panel and member slots.** tensor4all/tcontract-rs#239 (section 7).
+7. **tenferro: per-node engines and the recipe.** tensor4all/tenferro-rs#2900 (section 8).
 
 tlinalg keeps its current colmat dependency and caller-buffer scheme until it migrates to colmat-next. That migration is not part of v1.
 
@@ -240,14 +240,14 @@ The sizes are the same as on the team route.
 - **Concurrent children.** Two children running at once are two invocations, each with its own `shared` region and its own reservation.
 - **The allocating entries (`*_alloc`)** remain the documented exception until section 5's entries exist.
 
-## 7. tcontract-exec
+## 7. tcontract-exec (tensor4all/tcontract-rs#239)
 
 - **`TeamSet`.** Its packed B panel moves to the Team's per-domain storage. Its column groups become domains: the panel is packed per domain, and each domain's members read only their own.
 - **`WorkerSlot`.** `a`, `tile` and `scatter` move to `per_member`. The `ThreadId`-keyed `ArenaProvider` is removed on the persistent-Team path.
 - **Shared scatter vectors and barriers** stay in `TeamLease`, owned by tcontract-exec (D2, D7).
 - **No allocation on a warm call.** Repeated prepared execution creates no `WorkerSlot` and grows nothing.
 
-## 8. tenferro
+## 8. tenferro (tensor4all/tenferro-rs#2900)
 
 - **Helper.** `CpuEngine::per_numa_node(options) -> Result<Vec<(NodeKey, CpuEngine)>>`.
   - It builds one engine per node from `Topology::nodes()` and `PoolBuilder::cpus`.
