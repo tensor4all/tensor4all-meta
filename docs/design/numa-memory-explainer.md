@@ -233,5 +233,5 @@ factorizations side by side:
 | explicit CPU sets and the node → CPUs query, for one engine per node | tensor4all/threadteam-rs#76 |
 | per-region placement (`[Auto, Close]`) | tensor4all/threadteam-rs#88 |
 | `shared` and `per_member` sizes in four colmat-next primitives | tensor4all/colmat-next-rs#79 |
-| GEMM's packed B per L3 domain: team-driven entries in `t4a-private-gemm-x86` and `t4a-gemm`, cooperative packing in colmat-next and tcontract-exec | not filed yet; decision in section 5.1 of the design |
+| GEMM's packed B per L3 domain: team-driven entries in `t4a-private-gemm-x86` and `t4a-gemm`, cooperative packing in colmat-next and tcontract-exec | tensor4all/t4a-private-gemm-x86#37, tensor4all/t4a-gemm#31 |
 | the whole question | tensor4all/tensor4all-meta#169 |
