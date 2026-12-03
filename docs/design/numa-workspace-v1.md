@@ -19,7 +19,7 @@ The aim is a specification precise enough that each repository's part can be imp
 | D6 | Kernels receive the domain structure as a **per-participant map** `(domain, rank in domain, domain width)`, never as contiguous index ranges. No participant order is imposed | 2026-12-04, Hiroshi |
 | D7 | Synchronisation inside a domain (waiting for a packed block) is the kernel's own. It uses flags it keeps in the per-domain storage the caller supplies. threadteam adds no barrier API | 2026-12-04, Hiroshi |
 | D8 | The standard A recipe for tenferro is one process with one engine per node, built from explicit CPU sets (threadteam-rs#76). One rank per node through tenferro-mpi is documented as the alternative | 2026-12-04, Hiroshi |
-| D9 | The Team's default cap follows the topology, not a fixed 100 MiB (section 4.5) | proposed here |
+| D9 | The Team's default cap follows the topology, with a 100 MiB floor (section 4.5) | 2026-12-04, Hiroshi |
 
 ## 2. Order of work
 
@@ -290,7 +290,7 @@ Every item below runs on one host with injected topologies and a recording test 
 | earlier statement | where | now |
 | --- | --- | --- |
 | Team owns shared storage; cross-node shared storage on the leader's node | #169 first record, #79, #103 (2026-12-03 14:07) | driver owns it (D2); withdrawn in the #169 revision |
-| Team cap of a fixed 100 MiB | #169 revision, #103 revision | topology-derived default with a 100 MiB floor (D9) |
+| Team cap of a fixed 100 MiB | #169 revision, #103 revision | topology-derived default with a 100 MiB floor (D9, decided 2026-12-04) |
 | GEMM scratch has two classes, `shared` and `per_member` | #169 revision, #79 revision | three classes with `per_domain` (D4) |
 | Kernels receive domains as contiguous participant-index ranges | t4a-private-gemm-x86#37, t4a-gemm#31 | a per-participant map (D6) |
 | #88's default change belongs to a later B stage | discussion of 2026-12-04 | #88 is in v1 in full (D5) |
