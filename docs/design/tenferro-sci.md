@@ -1,6 +1,6 @@
 # tenferro-sci: an algorithm collection on top of tenferro
 
-**Status:** Proposed (2026-11; special functions added 2026-11-21; optimizers added 2026-11-25; optimizer core named `minimize` 2026-11-27). The repository [tensor4all/tenferro-sci-rs](https://github.com/tensor4all/tenferro-sci-rs) exists with its rules and CI (created 2026-11-21). The first crate, the special-function core `specials` (gamma family, `f64` and double-double), is in review in [tenferro-sci-rs#6](https://github.com/tensor4all/tenferro-sci-rs/pull/6).
+**Status:** Proposed (2026-11; special functions added 2026-11-21; optimizers added 2026-11-25; independent core package names decided in tenferro-sci-rs#70 on 2026-12-05). The repository [tensor4all/tenferro-sci-rs](https://github.com/tensor4all/tenferro-sci-rs) exists with its rules and CI (created 2026-11-21). Its first independent core, `tsci-specials` (gamma family, `f64` and double-double), is implemented.
 **Scope:** a new repository `tensor4all/tenferro-sci-rs`, the existing `krylov` crate (Ryo-wtnb11/krylov-rs), and the reference data used to validate it.
 
 NumPy became the base of Python's scientific computing partly because SciPy
@@ -23,9 +23,9 @@ named, released and validated.
 - **Checked against SciPy.** Reference values and derivatives are generated
   with SciPy, in the same way tensor-ad-oracles is generated with PyTorch, and
   compared numerically, not only for finiteness.
-- **Easy for agents.** The crate names follow SciPy's modules, and the
-  documentation carries a SciPy-to-tenferro-sci mapping table, so an agent that
-  knows SciPy finds the right function.
+- **Easy for agents.** Tensor-facing crate names follow SciPy's modules;
+  independent core packages use the `tsci-<module>` prefix. Both layers carry
+  SciPy mapping tables, so an agent that knows SciPy finds the right function.
 
 Non-goals: a full SciPy port. Large ports exist (for example SciRS2, over four
 million lines of Rust across 33 crates); breadth is not our goal. We add a
@@ -40,8 +40,9 @@ validated numerically.
   (Krylov methods, scalar special functions, quadrature nodes and weights,
   interpolation weights) live in pure Rust crates that do not depend on
   tenferro: krylov already exists, the special-function core is a pure
-  Rust port of SciPy's xsf (see Special functions), and the quasi-Newton
-  iterations (line search, BFGS, L-BFGS) form a core too, `minimize` (see Optimizers). They
+  Rust port of SciPy's xsf, `tsci-specials` (see Special functions), and the
+  quasi-Newton iterations (line search, BFGS, L-BFGS) form `tsci-optimize`
+  (see Optimizers). They
   are generic over traits such as `Vector` and `LinearMap`, so symtn, mdarray
   or ndarray users can use them too. A wider user base brings more
   contributors, as with threadteam-rs and tcontract-rs.
@@ -82,11 +83,11 @@ The other modules follow the same split when they have an independent core.
 | Crate | SciPy counterpart | Contents | Core | AD | GPU |
 | --- | --- | --- | --- | --- | --- |
 | `tenferro-krylov` | `sparse.linalg` (iterative part) | eigsolve, linsolve, exponentiate, svdsolve, Davidson | `krylov` | implicit differentiation | large matvecs |
-| `tenferro-optimize` | `optimize` | L-BFGS, Levenberg–Marquardt, trust region, root finding | `minimize`, own pure Rust core (see Optimizers) | gradients by AD; the solution by implicit differentiation | batched problems |
-| `tenferro-special` | `special` | gamma, Bessel, error functions, orthogonal polynomials | pure Rust port of SciPy's xsf | known derivative rules | xsf headers in NVRTC kernels |
-| `tenferro-integrate` | `integrate` (quadrature part) | adaptive quadrature, integration of samples, Gauss nodes and weights | own | through the integrand | many integrals at once |
+| `tenferro-optimize` | `optimize` | L-BFGS, Levenberg–Marquardt, trust region, root finding | `tsci-optimize` (see Optimizers) | gradients by AD; the solution by implicit differentiation | batched problems |
+| `tenferro-special` | `special` | gamma, Bessel, error functions, orthogonal polynomials | `tsci-specials`, a pure Rust port of SciPy's xsf | known derivative rules | xsf headers in NVRTC kernels |
+| `tenferro-integrate` | `integrate` (quadrature part) | adaptive quadrature, integration of samples, Gauss nodes and weights | `tsci-integrate` (see Integrators) | through the integrand | many integrals at once |
 | `tenferro-diffsol` (deferred, see below) | `integrate` (`solve_ivp`, `odeint`) | ODE and DAE solvers, stiff and non-stiff | [diffsol](https://github.com/martinjrobins/diffsol) | adjoint (VJP), forward sensitivities (JVP) | many initial values or parameters |
-| `tenferro-interpolate` | `interpolate` | splines, grid interpolation, Chebyshev | own | direct | many evaluation points |
+| `tenferro-interpolate` | `interpolate` | splines, grid interpolation, Chebyshev | `tsci-interpolate` | direct | many evaluation points |
 | `tenferro-fft` (moves here from tenferro-rs, see below) | `fft` | FFT, real FFT, DCT/DST | RustFFT, RealFFT; cuFFT on GPU | linear (transpose rules) | cuFFT |
 | `tenferro-einsum` (moves here from tenferro-rs, see below) | — (NumPy's `einsum`) | einsum, tensordot, contraction-order planning | `dot_general` of tenferro | linear in each operand | through `dot_general` |
 | `tenferro-ext-tropical` (moves here from tenferro-rs) | — | tropical semiring tensors and einsum | own kernels | tropical AD rules | none |
@@ -236,16 +237,16 @@ both host and CUDA device (CuPy uses it).
   (GPL) and Numerical Recipes (restrictive license).
 * **Reference values.** mpmath (BSD-3-Clause, arbitrary precision) as the
   ground truth, and SciPy for parity.
-* **Name.** The crate is `specials`, a neutral name that does not read as a
-  SciPy project ("xsf-rs" would). It lives in tenferro-sci-rs as a
-  tenferro-free crate (`crates/specials`) and shares the workspace's single
+* **Core name.** The independent crate is `tsci-specials`, with Rust library
+  identifier `tsci_specials`, at `crates/tsci-specials`. The tensor-facing
+  wrapper is `tenferro-special`; both packages share the workspace's single
   version and reference-data machinery.
 
 ### Double-double: two strategies chosen by the scalar type
 
 Cephes' rational approximations are fitted to `f64`: their coefficients are
 good to about 1e-16 and no further, so making the ported code generic does not
-give double-double accuracy. `specials` therefore has one public API,
+give double-double accuracy. `tsci-specials` therefore has one public API,
 `fn f<T: Real>(x: T) -> T`, and two implementations, selected at compile time
 by `Real::STRATEGY`:
 
@@ -279,16 +280,16 @@ Fresnel, Voigt and the parabolic cylinder functions. The two crates stay
 independent and `tenferro-special` depends on both:
 
 * **No edge between the two libraries.** The target: `few_special_functions`
-  stays independent, and the `specials` core does not depend on it. Each crate
-  is then usable on its own, and no core -> few edge blocks the other
+  stays independent, and the `tsci-specials` core does not depend on it. Each
+  crate is then usable on its own, and no core -> few edge blocks the other
   direction: few_special_functions can reuse the core's gamma, digamma, zeta
   and Kummer functions, which it carries as `pub(crate)` copies today. Until
-  `tenferro-special` exists, `specials` re-exports the few_special_functions
-  families itself (tenferro-sci-rs#22); `specials` drops that dependency when
-  `tenferro-special` lands.
+  `tenferro-special` exists, `tsci-specials` re-exports the
+  few_special_functions families itself (tenferro-sci-rs#22);
+  `tsci-specials` drops that dependency when `tenferro-special` lands.
 * **One name per function.** For an overlapping function, `tenferro-special`
   picks one implementation after an mpmath comparison and exposes one name.
-  The other stays available in its own crate. (While `specials` carries the
+  The other stays available in its own crate. (While `tsci-specials` carries the
   re-export, the few_special_functions copy is reachable there too; the one
   name rule applies from `tenferro-special` on.)
 * **The pin.** `few_special_functions = "=0.2.1"` in `[workspace.dependencies]`,
@@ -339,19 +340,19 @@ core that does not depend on tenferro, like krylov. It is generic over a
 takes a caller-held execution context on every call. Workspace is allocated
 when the state is created; an iteration allocates nothing.
 
-The core is `minimize` (decided 2026-11-27), a tenferro-free crate in this
-workspace (`crates/minimize`), as `specials` is. The name follows
-`scipy.optimize.minimize`: the core covers unconstrained minimization, and
-`tenferro-optimize` covers the rest of `scipy.optimize`. The convenience driver
-is then `minimize::minimize`, as in SciPy.
+The core is `tsci-optimize` (decided in tenferro-sci-rs#70 on 2026-12-05), a
+tenferro-free crate in this workspace (`crates/tsci-optimize`), as
+`tsci-specials` is. Its Rust library identifier is `tsci_optimize`; the
+convenience driver remains `tsci_optimize::minimize`, matching
+`scipy.optimize.minimize`.
 
-* **The line search is a module, not a crate.** `minimize::linesearch` works on
-  the scalar φ(α) and φ'(α) only and does not use the `Vector` trait, so it
-  lands first ([tenferro-sci-rs#38](https://github.com/tensor4all/tenferro-sci-rs/issues/38),
+* **The line search is a module, not a crate.** `tsci_optimize::linesearch`
+  works on the scalar φ(α) and φ'(α) only and does not use the `Vector` trait,
+  so it lands first ([tenferro-sci-rs#38](https://github.com/tensor4all/tenferro-sci-rs/issues/38),
   a port of SciPy's Moré–Thuente `DCSRCH`) before the trait is settled.
 * **No crate of its own for the line search.** Few users want a line search
   without the optimizer around it, and its value (parity with SciPy's
-  `DCSRCH`, and the committed reference data) reaches them through `minimize`
+  `DCSRCH`, and the committed reference data) reaches them through `tsci-optimize`
   just as well. A module with no dependencies splits out cheaply if that demand
   appears.
 
@@ -510,9 +511,12 @@ lands after the move.
 * **Separate from tenferro-rs.** tenferro-rs CI is heavy and includes the paid
   GPU gate. tenferro-sci-rs runs its own CI against released tenferro crates,
   and daily against tenferro-rs `main`, as tenferro-examples does.
-* **Naming.** `tenferro-<module>`, matching `tenferro-linalg` and
-  `tenferro-einsum`; `tenferro-fft`, `tenferro-einsum` and
-  `tenferro-ext-tropical` keep their names when they move here. The repository is `tenferro-sci-rs`.
+* **Naming.** Tensor-facing crates use `tenferro-<module>`, matching
+  `tenferro-linalg` and `tenferro-einsum`. Independent core packages use
+  `tsci-<module>` and the corresponding `tsci_<module>` Rust identifiers;
+  `tsci-specials`, `tsci-optimize` and `tsci-interpolate` are the decided
+  names. `tenferro-fft`, `tenferro-einsum` and `tenferro-ext-tropical` keep
+  their names when they move here. The repository is `tenferro-sci-rs`.
 
 ## Validation
 
@@ -577,8 +581,10 @@ ready, both inside tenferro-sci-rs and in the layers below it.
    Rust xsf port can start earlier, tests first, because it does not depend on
    tenferro. Martin Mikkelsen's existing special-function code (Rust and Julia)
    is a candidate to merge or port (tenferro-sci-rs#2).
-4. **`tenferro-integrate`.** Quadrature. Gauss quadrature nodes come from an
-   eigenproblem (Golub–Welsch), which `tenferro-linalg` already provides.
+4. **`tenferro-integrate`.** Its independent quadrature core is
+   `tsci-integrate` (`tsci_integrate`; planned at `crates/tsci-integrate`). It
+   depends on `tsci-specials` for Gauss quadrature rules. Gauss nodes come from
+   an eigenproblem (Golub–Welsch), which `tenferro-linalg` already provides.
    The ODE solvers are not in this step: `tenferro-diffsol` is deferred (see
    "ODE solvers: tenferro-diffsol, deferred").
 5. **`tenferro-interpolate`.** Splines need only banded solves from
@@ -704,16 +710,19 @@ because their contexts hold a `Copy` `Par` or an `Arc` stream. So:
 2. The capability API that lets an `ExtensionOp` take part in fusion (scalar
    body, decomposition, properties), and whether `SemanticTransform` returns
    with it.
-3. ~~Where the independent cores other than krylov and `specials` (for example
-   the optimizer core) live: in tenferro-sci-rs as tenferro-free crates (as
-   `specials` does), or in their own repositories; and what they are called.~~
-   Decided 2026-11-27 for the optimizer core: `minimize`, a tenferro-free crate
-   in tenferro-sci-rs, with the line search as a module (see Optimizers). The
-   other cores (quadrature rules, interpolation weights) stay open until they
-   start.
-4. Whether the xsf maintainers want to be involved in the port (the name is
-   settled: `specials`).
-5. Reference data: `specials` generates it with a committed script
+3. ~~Where the independent cores other than krylov live and what they are called.~~
+   Decided 2026-12-05 in tenferro-sci-rs#70: the package names are
+   `tsci-specials`, `tsci-optimize`, `tsci-interpolate` and `tsci-integrate`,
+   with Rust library identifiers `tsci_specials`, `tsci_optimize`,
+   `tsci_interpolate` and `tsci_integrate`. Existing cores use matching
+   `crates/tsci-*` workspace paths; `tsci-integrate` will use
+   `crates/tsci-integrate`. The optimizer's convenience function remains
+   `minimize`; its line search is a module (see Optimizers). The quadrature
+   core depends on `tsci-specials` for the Gauss rules. Placement of other
+   future cores is decided when their issues start.
+4. Whether the xsf maintainers want to be involved in the port (the core name
+   is `tsci-specials`).
+5. Reference data: `tsci-specials` generates it with a committed script
    (`scripts/gen_specials_reference.py`, mpmath and SciPy) into a directory of
    the crate. Whether other crates share that machinery or a separate
    repository like tensor-ad-oracles is still open.
