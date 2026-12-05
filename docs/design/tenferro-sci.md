@@ -140,22 +140,33 @@ SciPy-to-tenferro-sci table points `solve_ivp` to `tenferro-diffsol`.
 
 ### Where they live
 
-* **A few common functions in the tenferro core.** The core catalog already has
-  `expm1`, `log1p` and `erf`. Candidates to join them are the functions PyTorch
-  and JAX also treat as primitives, such as `erfc`, `lgamma`, `digamma` and
-  `xlogy`. They follow tenferro's rule for new core ops
-  (tenferro-rs `docs/design/algebra.md`, "When To Add A Core Op"): repeatedly
-  useful, costly as a composition, and kept AD-closed in the catalog. In
-  return they fuse with other elementwise ops and get GPU kernels in
-  t4a-gpu-kernels. Their CPU kernels come from elem-simd-math (next
-  subsection).
-* **The long tail in `tenferro-special`.** Bessel, Airy, hypergeometric,
-  elliptic, zeta and orthogonal polynomials are an operation family
-  registered through `ExtensionOp`, like linalg and FFT, with their AD rules
-  in the same crate. Derivatives are mostly in the same family (for example
-  J'ₙ = (Jₙ₋₁ − Jₙ₊₁)/2), so higher-order AD composes.
-* This mirrors JAX: `jax.lax` has erf, lgamma, digamma, igamma and a few Bessel
-  functions as primitives, and `jax.scipy.special` builds the rest.
+* **A few cheap functions in the tenferro core.** The core catalog already has
+  `expm1`, `log1p` and `erf`. Only **`erfc`** and **`xlogy`** join them
+  (tenferro-rs#2692). Both meet tenferro's rule for new core ops
+  (tenferro-rs `docs/design/algebra.md`, "When To Add A Core Op"). They are
+  repeatedly useful, and their derivatives stay inside the catalog:
+  `erfc' = −(2/√π)·exp(−x²)`, `∂ₓ xlogy = log y`, `∂ᵧ xlogy = x / y`. They are
+  also cheap, so fusing them with neighbouring elementwise ops is worth it.
+  `xlogy` must be a primitive rather than the composition
+  `where(x == 0, 0, x·log y)`, because that composition gives a NaN gradient
+  at `x = y = 0`.
+* **Everything else in `tenferro-special`, including the gamma and Bessel
+  families.** `lgamma`, `digamma` and `polygamma`, the exponentially scaled
+  Bessel functions `i0e` and `i1e`, and the long tail (Bessel of general
+  order, Airy, hypergeometric, elliptic, zeta, orthogonal polynomials) form
+  operation families registered through `ExtensionOp`, like linalg and FFT.
+  Their AD rules live in the same crate. Within a family the derivatives
+  close: `lgamma' = ψ`, `ψ⁽ⁿ⁾' = ψ⁽ⁿ⁺¹⁾`, `i0e' = i1e − sign(x)·i0e`,
+  `J'ₙ = (Jₙ₋₁ − Jₙ₊₁)/2`. So higher-order AD composes there. In the core it
+  would not: `lgamma` would pull in `digamma`, then `trigamma`, and so on.
+  These functions also cost much more per element than a multiply, so an
+  opaque `ExtensionOp` in a fused chain costs comparatively little (see
+  "Fusion" below). The scalar kernels already exist in `tsci-specials`
+  (digamma, trigamma, lgamma, i0e, i1e); `tenferro-special` adds tensors, AD
+  rules and GPU kernels on top of them.
+* This departs from JAX on purpose. `jax.lax` has lgamma, digamma, igamma and
+  the scaled Bessel functions as primitives. tenferro keeps its core
+  AD-closed and puts each whole family in one extension instead.
 
 **Fusion.** An `ExtensionOp` is opaque to the elementwise fuser today, so a
 chain like `bessel_j0(x) * exp(-x²) + 1` runs as two steps with one extra
@@ -173,7 +184,7 @@ together with that capability design.
 ### The common functions: elem-simd-math
 
 [elem-simd-math](https://github.com/tensor4all/elem-simd-math-rs) (`elem-simd-math`
-0.1.2 on crates.io) is tensor4all's vectorized elementary-function library: a
+0.1.3 on crates.io) is tensor4all's vectorized elementary-function library: a
 port of SLEEF (through sleef-rs) to stable-Rust SIMD (`fearless_simd`), for
 `f64` and `f32`, with the SLEEF license and provenance shipped. Every kernel
 carries its SLEEF accuracy tier (0.5 to 3.5 ULP), asserted against MPFR in its
@@ -184,10 +195,14 @@ logarithmic, trigonometric, hyperbolic and power functions and fused
 activations. So the common functions of the core list live there, not in the
 xsf port:
 
-* **Add to elem-simd-math:** `digamma`, the exponentially scaled Bessel
-  functions `i0e` and `i1e` (JAX primitives), and `xlogy`. They are used
-  elementwise and often, have few branches, so they vectorize, and the MPFR ULP
-  harness already exists. Their source can be xsf's Cephes code, recorded as a
+* **Vectorized kernels in elem-simd-math:** `erfc` and `xlogy` for the core
+  ops, and `lgamma`, `i0e` and `i1e` for `tenferro-special`'s CPU fast path
+  (all in 0.1.3). `digamma` is not shipped yet. xsf's algorithm has no ULP
+  bound on the negative axis, so its accuracy statement needs a decision
+  first (elem-simd-math-rs#18). Until then, `tenferro-special` uses the
+  scalar `tsci-specials` kernel for it. These functions are used elementwise
+  and often and have few branches, so they vectorize, and the MPFR ULP
+  harness already exists. Their source is xsf's Cephes code, recorded as a
   port.
 * **Keep out of elem-simd-math:** the long tail (Bessel functions of general
   order, hypergeometric, elliptic, Mathieu). They take parameters such as the
@@ -537,8 +552,8 @@ ready, both inside tenferro-sci-rs and in the layers below it.
 | --- | --- | --- | --- |
 | Sub-programs in traced graphs: recorded programs, extension ops that run a sub-program, AD through them, then `cond` / `scan` / `while_loop` | [tenferro-rs#2691](https://github.com/tensor4all/tenferro-rs/issues/2691) (its order: F5 recording API; F1–F3 with extension ops as first consumer; F4 AD; then `scan`, `cond`, `while_loop`) | `tenferro-krylov` from its second step on ([tenferro-sci-rs#3](https://github.com/tensor4all/tenferro-sci-rs/issues/3)): recording needs F5, solve ops F1–F3, AD rules F4; then optimize and integrate | a solver calls a user-supplied operator many times; that operator is a recorded tenferro program the solver op must carry, run on the caller's engine, and differentiate |
 | The CPU stack on colmat 0.34 and threadteam 0.6 | [tenferro-rs#2597](https://github.com/tensor4all/tenferro-rs/issues/2597): publish tcontract 0.13, move tlinalg, then tenferro-rs | the first release of `tenferro-krylov` and everything after (development can start before it) | krylov already uses colmat 0.34 while tenferro-rs still pins `t4a-faer` 0.33 and threadteam 0.5.1. Two copies would build, but the stack is meant to have one faer and one threadteam, and threadteam 0.5.1 also pins every worker of a second engine on one CPU. |
-| `digamma`, `i0e`, `i1e`, `xlogy` in elem-simd-math | [elem-simd-math-rs#17](https://github.com/tensor4all/elem-simd-math-rs/issues/17), then a release | tenferro core ops | the CPU kernels of the core ops |
-| Core ops `erfc`, `lgamma`, `digamma`, `i0e`, `i1e`, `xlogy` | [tenferro-rs#2692](https://github.com/tensor4all/tenferro-rs/issues/2692) (`erfc` and `lgamma` can go first) | `tenferro-special` | the AD rules of the long tail are written with these functions, and losses and distributions use them directly |
+| `i0e`, `i1e`, `xlogy` in elem-simd-math (done, 0.1.3); `digamma` | [elem-simd-math-rs#17](https://github.com/tensor4all/elem-simd-math-rs/issues/17) (done); `digamma`: [elem-simd-math-rs#18](https://github.com/tensor4all/elem-simd-math-rs/issues/18) (accuracy statement on the negative axis) | the `xlogy` core op; the CPU fast path of `tenferro-special` | vectorized CPU kernels; `tenferro-special` falls back to the scalar `tsci-specials` kernels where none exists |
+| Core ops `erfc` and `xlogy` | [tenferro-rs#2692](https://github.com/tensor4all/tenferro-rs/issues/2692) | losses and distributions written on the core | cheap, AD-closed in the catalog, worth fusing; the gamma and Bessel families go to `tenferro-special` instead ([tenferro-sci-rs#118](https://github.com/tensor4all/tenferro-sci-rs/issues/118)) |
 | Extensions on the public API only; a public GPU window; then `tenferro-fft`, `tenferro-einsum` and `ext/tropical` move here | [tenferro-rs#2694](https://github.com/tensor4all/tenferro-rs/issues/2694) | every crate here (the ban), GPU paths of krylov and special (the GPU window), `tenferro-fft` and DCT/DST, `tenferro-einsum`, `tenferro-ext-tropical` | see "Public API only" |
 | DCT / DST in `tenferro-fft` | [tenferro-rs#2693](https://github.com/tensor4all/tenferro-rs/issues/2693), landing after the move | `tenferro-interpolate` (Chebyshev) | Chebyshev coefficients are a DCT of the samples; tenferro-fft has none today |
 
