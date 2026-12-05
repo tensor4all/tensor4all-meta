@@ -88,15 +88,27 @@ take a 64-bit key, so one representation serves both.
   identity, so a traced program compiled once runs with any key.
 - A convenience `Generator` holds a key and a counter and derives a fresh key
   per draw. It is an ordinary value the caller owns; there is no global RNG
-  state.
+  state. It never samples from its root key, under any algorithm (§4.3).
+- A random primitive takes **one** key: an `I32[2]` value of any strides. Key
+  `j` of a split is the view `[j, :]` of the `I32[n, 2]` result, whose two
+  words are `n` apart in column-major storage, so kernels read a key through
+  its word stride and never assume the words are adjacent. A batch
+  `[..., 2]` is a value the caller indexes; batched primitives are not in the
+  first release.
 
 ### 4.2 Samples
 
 A random operation fills the output so that element `i` (its **logical
-column-major index**, independent of the storage layout) is computed from the
-generator's block at counter `i / words_per_sample`. The result does not depend
-on the thread count, the launch configuration, the device or the storage
-layout.
+column-major index**, independent of the storage layout) is computed from a
+fixed slice of the key's **word stream**: the concatenation of the key's blocks
+at counters 0, 1, 2, …. Element `i` reads words `[k·i, k·i + k)`, where `k` is
+1 for raw bits, `w` for uniform (`w` = 1 for F32, 2 for F64), `2w` for complex
+uniform and complex normal, and 2 for integers. A real normal element `i`
+reads draw `⌊i/2⌋` with `k = 2w`; even `i` takes the cosine, odd `i` the sine.
+A draw may start in the middle of a block and span blocks (a 4-word draw on
+Threefry spans two). The table in `cbrng` `src/lib.rs` is normative. The
+result does not depend on the thread count, the launch configuration, the
+device or the storage layout.
 
 | Operation | Output dtypes | Transform |
 | --- | --- | --- |
@@ -141,6 +153,9 @@ pub trait CounterRng: Copy + Send + Sync + 'static {
   multiply (JAX chose it for TPUs). Its 128-bit counter also leaves room for
   key derivation: samples use counter words 0–1, `split` and `fold_in` set
   word 3 to 1 and 2, so derived keys never share a block with samples.
+  Threefry, matching JAX, has no such separation: `split(k)[i]` and
+  `fold_in(k, i)` are block `i` of `k`'s sample stream. A key that is split or
+  folded must not also be sampled from directly.
   Matching JAX would only have covered the block function, not whole arrays,
   because the sample layout differs (§5). Threefry stays available by name.
 - Each algorithm has a Rust reference implementation in tenferro-rs and a
@@ -170,7 +185,10 @@ no rounded `π` enters), each built only from `+`, `−`, `×`, `÷`, `sqrt` and
 explicit `fma`. These are correctly rounded on both backends, so the same
 operation sequence gives the same bits. The CUDA templates are compiled with
 `--fmad=false` and the Rust side uses `mul_add`, so no compiler contracts a
-multiply and an add differently. F32 samples use F32 arithmetic in the same
+multiply and an add differently. On CUDA the transforms are moreover written
+with the `_rn` intrinsics only (`__fadd_rn`, `__fmul_rn`, `__fma_rn`,
+`__fdiv_rn`, `__fsqrt_rn` and their `f` forms), whose result does not depend
+on `--fmad`; the module is never compiled with fast math. F32 samples use F32 arithmetic in the same
 way. The cost is negligible: generation is limited by memory bandwidth.
 
 The accuracy of these functions against the exact values is a separate,
@@ -194,6 +212,8 @@ issue):
   cotangent. Samples flow into later operations as ordinary primal values.
 - **Identity:** algorithm, dtype and shape are part of the program and cache
   identity; key values are not.
+- **Bounds:** the primitives reject `hi <= lo`, and non-finite bounds for
+  uniform on `[lo, hi)`, with a typed error. `cbrng` does not validate.
 - **Backends:** CPU is the reference and CUDA is required before release. XLA
   reports `Unsupported` at first, then lowers by expanding the block function
   into StableHLO `ui32` arithmetic. StableHLO `rng_bit_generator` is not used,
@@ -205,7 +225,8 @@ issue):
 
 ### 4.6 Crates
 
-- `tenferro-random-core` (tenferro-rs, no dependencies): `CounterRng`, the
+- `cbrng` (tenferro-rs, no dependencies; introduced as `tenferro-random-core`,
+  renamed in tenferro-rs#2733): `CounterRng`, the
   built-in algorithms and the bits-to-sample transforms as scalar Rust. The
   CPU kernels call it; any Rust code can use it.
 - t4a-cuda-kernels: the CUDA block functions and operation templates, with
@@ -241,7 +262,7 @@ Each step is one pull request unless noted.
 
 0. This document, and a feature issue in tenferro-rs that carries the API,
    the non-goals and the acceptance criteria.
-1. `tenferro-random-core`: `CounterRng`, Philox4x32-10, Threefry2x32-20, seed,
+1. `cbrng`: `CounterRng`, Philox4x32-10, Threefry2x32-20, seed,
    split, fold-in, the transforms with their own `log` and `sincospi`,
    known-answer tests.
 2. t4a-cuda-kernels: the CUDA block functions and operation templates, with
