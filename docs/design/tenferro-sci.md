@@ -85,7 +85,7 @@ The other modules follow the same split when they have an independent core.
 | `tenferro-krylov` | `sparse.linalg` (iterative part) | eigsolve, linsolve, exponentiate, svdsolve, Davidson | `krylov` | implicit differentiation | large matvecs |
 | `tenferro-optimize` | `optimize` | L-BFGS, Levenberg–Marquardt, trust region, root finding | `tsci-optimize` (see Optimizers) | gradients by AD; the solution by implicit differentiation | batched problems |
 | `tenferro-special` | `special` | gamma, Bessel, error functions, orthogonal polynomials | `tsci-specials`, a pure Rust port of SciPy's xsf | known derivative rules | xsf headers in NVRTC kernels |
-| `tenferro-integrate` | `integrate` (quadrature part) | adaptive quadrature, integration of samples, Gauss nodes and weights | own | through the integrand | many integrals at once |
+| `tenferro-integrate` | `integrate` (quadrature part) | adaptive quadrature, integration of samples, Gauss nodes and weights | `tsci-integrate` (see Integrators) | through the integrand | many integrals at once |
 | `tenferro-diffsol` (deferred, see below) | `integrate` (`solve_ivp`, `odeint`) | ODE and DAE solvers, stiff and non-stiff | [diffsol](https://github.com/martinjrobins/diffsol) | adjoint (VJP), forward sensitivities (JVP) | many initial values or parameters |
 | `tenferro-interpolate` | `interpolate` | splines, grid interpolation, Chebyshev | `tsci-interpolate` | direct | many evaluation points |
 | `tenferro-fft` (moves here from tenferro-rs, see below) | `fft` | FFT, real FFT, DCT/DST | RustFFT, RealFFT; cuFFT on GPU | linear (transpose rules) | cuFFT |
@@ -581,8 +581,10 @@ ready, both inside tenferro-sci-rs and in the layers below it.
    Rust xsf port can start earlier, tests first, because it does not depend on
    tenferro. Martin Mikkelsen's existing special-function code (Rust and Julia)
    is a candidate to merge or port (tenferro-sci-rs#2).
-4. **`tenferro-integrate`.** Quadrature. Gauss quadrature nodes come from an
-   eigenproblem (Golub–Welsch), which `tenferro-linalg` already provides.
+4. **`tenferro-integrate`.** Its independent quadrature core is
+   `tsci-integrate` (`tsci_integrate`; planned at `crates/tsci-integrate`). It
+   depends on `tsci-specials` for Gauss quadrature rules. Gauss nodes come from
+   an eigenproblem (Golub–Welsch), which `tenferro-linalg` already provides.
    The ODE solvers are not in this step: `tenferro-diffsol` is deferred (see
    "ODE solvers: tenferro-diffsol, deferred").
 5. **`tenferro-interpolate`.** Splines need only banded solves from
@@ -710,11 +712,14 @@ because their contexts hold a `Copy` `Par` or an `Arc` stream. So:
    with it.
 3. ~~Where the independent cores other than krylov live and what they are called.~~
    Decided 2026-12-05 in tenferro-sci-rs#70: the package names are
-   `tsci-specials`, `tsci-optimize` and `tsci-interpolate`, with Rust library
-   identifiers `tsci_specials`, `tsci_optimize` and `tsci_interpolate` and
-   matching `crates/tsci-*` workspace paths. The optimizer's convenience
-   function remains `minimize`; its line search is a module (see Optimizers).
-   Other cores (including quadrature rules) are decided when they start.
+   `tsci-specials`, `tsci-optimize`, `tsci-interpolate` and `tsci-integrate`,
+   with Rust library identifiers `tsci_specials`, `tsci_optimize`,
+   `tsci_interpolate` and `tsci_integrate`. Existing cores use matching
+   `crates/tsci-*` workspace paths; `tsci-integrate` will use
+   `crates/tsci-integrate`. The optimizer's convenience function remains
+   `minimize`; its line search is a module (see Optimizers). The quadrature
+   core depends on `tsci-specials` for the Gauss rules. Placement of other
+   future cores is decided when their issues start.
 4. Whether the xsf maintainers want to be involved in the port (the core name
    is `tsci-specials`).
 5. Reference data: `tsci-specials` generates it with a committed script
