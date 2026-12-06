@@ -30,7 +30,11 @@ named, released and validated.
 Non-goals: a full SciPy port. Large ports exist (for example SciRS2, over four
 million lines of Rust across 33 crates); breadth is not our goal. We add a
 module only when it is needed, wired to autodiff where that makes sense, and
-validated numerically.
+validated numerically. Within a module we already have (`special`, `optimize`,
+the quadrature part of `integrate`, `interpolate`), a function commonly used in
+SciPy is reason enough to add it, recorded with its measured usage; a new
+module still needs a user (decided on tenferro-sci-rs#71, which also lists what
+stays out of scope).
 
 ## Two kinds of algorithms
 
@@ -278,7 +282,10 @@ poles, signed zeros and infinities), and both are tested against the same
 mpmath points; `f64` also against SciPy. In the gamma family the double-double
 path reaches relative errors of 1e-29 to 1e-31. A new scalar type (f32, a
 dual number) picks a strategy: `F64Kernels` evaluates in `f64` and rounds,
-`Adaptive` needs only `num_traits::Float` and the tables.
+`Adaptive` needs only `num_traits::Float` and the tables. `f32` takes
+`F64Kernels`: every function evaluates its `f64` instantiation and rounds once.
+The optimize and interpolation cores stay `f64` (and `c64`); an `f32` vector
+implements `Vector` with `f64` scalars (decided on tenferro-sci-rs#72).
 
 Two properties of `xprec::Df64` shape the code: an infinite operand turns
 arithmetic into NaN (the error term computes inf − inf), so overflow and pole
