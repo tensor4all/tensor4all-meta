@@ -280,11 +280,12 @@ by `Real::STRATEGY`:
 Both strategies return the same non-finite values (SciPy's conventions at
 poles, signed zeros and infinities), and both are tested against the same
 mpmath points; `f64` also against SciPy. In the gamma family the double-double
-path reaches relative errors of 1e-29 to 1e-31. A new scalar type (f32, a
-dual number) picks a strategy: `F64Kernels` evaluates in `f64` and rounds,
-`Adaptive` needs only `num_traits::Float` and the tables. `f32` takes
-`F64Kernels`: every function evaluates its `f64` instantiation and rounds once.
-The optimize and interpolation cores stay `f64` (and `c64`); an `f32` vector
+path reaches relative errors of 1e-29 to 1e-31. A new scalar type (a dual
+number, for example) picks a strategy; `Adaptive` needs only
+`num_traits::Float` and the tables. `f32` is not a scalar type of any core: an
+`f32` impl could only convert to `f64` and round, which the caller does in one
+line, while `f32` speed comes from elem-simd-math and the GPU kernels. The
+optimize and interpolation cores stay `f64` (and `c64`); an `f32` vector
 implements `Vector` with `f64` scalars (decided on tenferro-sci-rs#72).
 
 Two properties of `xprec::Df64` shape the code: an infinite operand turns
