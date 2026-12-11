@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+#SBATCH --job-name=@@JOB_NAME@@
+#SBATCH --partition=@@PARTITION@@
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=@@CPUS_PER_TASK@@
+#SBATCH --time=@@TIME@@
+#SBATCH --output=@@RESULT_DIR@@/slurm-%j.out
+#SBATCH --error=@@RESULT_DIR@@/slurm-%j.err
+#
+# One short performance job on evo2's `perf` partition (tensor4all-meta#187).
+#
+# Rendered by skills/evo2-perf-job/perf-job.py. Edit the template and SKILL.md, never a rendered
+# copy: a hand-edited copy hides which value was assumed.
+#
+# The values below are the assumptions the template was written with. The one authoritative list
+# of every assumption is `## Assumptions` in skills/evo2-perf-job/SKILL.md; this line is what was
+# substituted into this job.
+@@ASSUMPTIONS@@
+#
+# What this job does: run a prebuilt binary through record.py, which writes ONE JSON row
+# (cgroup allocation, governor, cpufreq/boost, frequency min/median/max, wall time, binary sha256,
+# exit code, label). No build, no network, no package install, no benchmark suite, no publication.
+# The job claims nothing beyond that row.
+set -uo pipefail
+
+BIN=@@BINARY@@
+ARGS=(@@ARGS@@)
+RECORD=@@RECORD_PY@@
+RESULT_DIR=@@RESULT_DIR_Q@@
+LABEL=@@LABEL@@
+PYTHON=@@PYTHON@@
+
+mkdir -p "$RESULT_DIR" || { echo "perf-job: cannot create $RESULT_DIR" >&2; exit 3; }
+
+echo "perf-job: job ${SLURM_JOB_ID:-?} node ${SLURMD_NODENAME:-?} partition ${SLURM_JOB_PARTITION:-?}" >&2
+echo "perf-job: binary $BIN label $LABEL args ${ARGS[*]:-<none>}" >&2
+
+# `exec` makes the job's exit code the measured binary's (via record.py); the row says the same.
+exec "$PYTHON" "$RECORD" run \
+    --json-out "$RESULT_DIR/${SLURM_JOB_ID:-local}.json" \
+    --label "$LABEL" \
+    --binary "$BIN" \
+    -- "$BIN" "${ARGS[@]}"
