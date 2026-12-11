@@ -82,6 +82,19 @@ and trend from the raw runs. The site shows the latest week per pin; earlier wee
 | tenferro raw data tracking (2.5) | pending | `data/results/` is git-ignored; the pull request uses `git add -f` on the new run directories |
 | D4 narrow-core cases | not declared in the campaigns | `run narrow` records "skipped" until cases are declared |
 
+## Short `perf` jobs on evo2
+
+Performance work on the colmat / tlinalg / tenferro kernels is written on the evo and minisforum
+workers and measured only by a short Slurm job on evo2's `perf` partition: the worker builds the
+binary and copies it, with [`record.py`](../../skills/evo2-perf-job/record.py), to a path evo2 can
+read; the job runs it once and writes one row with its cgroup allocation, governor, boost, CPU
+frequency min/median/max and the binary's sha256
+([tensor4all-meta#187](https://github.com/tensor4all/tensor4all-meta/issues/187), procedure in
+[`skills/evo2-perf-job/SKILL.md`](../../skills/evo2-perf-job/SKILL.md)). A `perf` row is **not** a
+publication run and **not** a bench cell: it has no pin, suite, repetitions or guard set, it is one
+job on one node, nothing is rendered from it and no page or `result/` changes; the numbers the
+campaigns publish still come from the weekly run above.
+
 ## Recreating the monitoring cron
 
 The weekly schedule lives in the monitoring session, so it has to be recreated when that session restarts.
