@@ -34,9 +34,10 @@ DEFAULTS = {
 }
 
 PLACEHOLDER = re.compile(r"@@([A-Z0-9_]+)@@")
-TIME = re.compile(r"[0-9]{1,3}:[0-9]{2}:[0-9]{2}")
+TIME = re.compile(r"[0-9]{1,3}:[0-5][0-9]:[0-5][0-9]")
 PARTITION = re.compile(r"[A-Za-z0-9._-]{1,64}")
 JOB_NAME = re.compile(r"[A-Za-z0-9._-]{1,64}")
+LABEL = re.compile(r"[A-Za-z0-9._-]{1,64}")
 RESULT_DIR = re.compile(r"/[A-Za-z0-9._/+@:=-]+")
 
 
@@ -67,7 +68,7 @@ def render_values(args, command):
         "RECORD_PY": shlex.quote(args.record),
         "RESULT_DIR": check("--result-dir", args.result_dir, RESULT_DIR),
         "RESULT_DIR_Q": shlex.quote(args.result_dir),
-        "LABEL": shlex.quote(args.label),
+        "LABEL": shlex.quote(check("--label", args.label, LABEL)),
         "PYTHON": shlex.quote(args.python),
         "ASSUMPTIONS": (
             f"#   partition={args.partition} nodes=1 cpus-per-task={args.cpus_per_task} "
@@ -99,10 +100,13 @@ def build_parser():
         description="Render the evo2 perf sbatch job (no cluster, no submission).",
         epilog="Anything after `--` is the measured binary's argument vector, verbatim.",
     )
+    parser.add_argument("mode", nargs="?", choices=["render"],
+                        help="the literal `render` before --out (the form SKILL.md uses)")
     parser.add_argument("--dry-run", action="store_true", help="print the script to stdout")
     parser.add_argument("--out", help="write the script here instead (mode 0755)")
     parser.add_argument("--binary", required=True, help="absolute path of the prebuilt binary on the evo2 side")
-    parser.add_argument("--label", required=True, help="free-text label carried into the one result row")
+    parser.add_argument("--label", required=True,
+                        help="label, a filename token: letters, digits, '.', '_', '-' (1-64)")
     parser.add_argument("--result-dir", required=True,
                         help="absolute directory on the evo2 side for the row and the job log")
     parser.add_argument("--record", default=os.path.join(HERE, "record.py"),
@@ -129,16 +133,21 @@ def main(argv):
     args = parser.parse_args(options)
 
     try:
+        if args.mode == "render":
+            if args.dry_run:
+                raise Refused("`render` writes a file; give --out FILE and not --dry-run")
+            if not args.out:
+                raise Refused("`render` needs --out FILE")
+        elif bool(args.dry_run) == bool(args.out):
+            raise Refused("give exactly one of --dry-run and --out FILE")
         if args.cpus_per_task < 1:
             raise Refused("--cpus-per-task must be positive")
-        if bool(args.dry_run) == bool(args.out):
-            raise Refused("give exactly one of --dry-run and --out FILE")
         if not os.path.isabs(args.binary):
             raise Refused(f"--binary must be absolute: {args.binary!r}")
         if not os.path.isabs(args.record):
             raise Refused(f"--record must be absolute: {args.record!r}")
-        if "\n" in args.label or "\r" in args.label:
-            raise Refused("--label must not contain a newline")
+        if args.label in (".", ".."):
+            raise Refused(f"--label must not be {args.label!r}: it names a file")
         script = render(args, command)
     except Refused as exc:
         print(f"perf-job: {exc}", file=sys.stderr)

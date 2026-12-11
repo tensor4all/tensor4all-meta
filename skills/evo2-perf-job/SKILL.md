@@ -58,11 +58,15 @@ whole core (or L3 domain) requires. Nothing else should move.
   the effective cpuset, so the allocation is visible rather than assumed. No `--mem`, no
   `--exclusive`, no `--nodelist`, no `--constraint`, no `reservation`: none of them is known to
   exist or to be needed.
-- **cgroup.** Slurm constrains the job with cgroup v2, and the job's own cgroup carries
-  `cpuset.cpus.effective` and `cpu.max` under `/sys/fs/cgroup/<job cgroup>`. On cgroup v1 the
-  recorder falls back to `cpuset.cpus` and records `cpuset_source`, so the row says which file it
-  read. A `cpu.max` of `max 100000` means no bandwidth cap was visible in the job's cgroup; it
-  does not mean the node was uncapped.
+- **cgroup.** Slurm constrains the job with cgroup v2, and the job's own cgroup (the `0::` entry of
+  `/proc/self/cgroup`) carries `cpuset.cpus.effective` and `cpu.max` under
+  `/sys/fs/cgroup/<job cgroup>`. Within v2, a cgroup without `cpuset.cpus.effective` falls back to
+  `cpuset.effective_cpus` and then `cpuset.cpus`, and `cpuset_source` names the file that was read.
+  A cgroup v1 host has no `0::` entry: the recorder does not map v1 controller mounts and reads no
+  cgroup file at the hierarchy root (the node's values are not the job's), so it records
+  `cgroup: null`, `cpu_max: null` and `cpuset_source: "sched_getaffinity"` with a warning. That
+  row has no allocation: **STOP** instead of reporting it. A `cpu.max` of `max 100000` means no
+  bandwidth cap was visible in the job's cgroup; it does not mean the node was uncapped.
 - **cpufreq.** The compute node exposes `scaling_governor`, `scaling_cur_freq` and
   `cpufreq/boost` in sysfs for the CPUs in the allocation. If a file is absent the row says
   `null` and carries a warning; that is a recorded fact about the node, not a reason to rerun.
@@ -140,7 +144,10 @@ sha256sum "$EVO2_BIN"
 
 The second hash must equal the first, and the recorder must be readable on the evo2 side. If not,
 or the directory is not writable/readable on the evo2 side: **STOP**. Do not "fix" it by changing
-the path in the rendered script only.
+the path in the rendered script only. The renderer accepts `--label` only as
+`[A-Za-z0-9._-]{1,64}` (it becomes `$LABEL.sbatch`) and `--result-dir` only as
+`/[A-Za-z0-9._/+@:=-]+`: keep `$EVO2_ROOT` free of spaces and other punctuation, or step 3 refuses
+it with exit 2.
 
 ## Step 3. Render the job script (no cluster needed)
 
@@ -208,10 +215,12 @@ Apply the state:
 cat "$EVO2_RESULTS/$JOB.json"
 ```
 
-Expected: one line of JSON, `job_id` equal to `$JOB`, `label` equal to `$LABEL`, and
-`binary_sha256` equal to the hash from step 1. If any of these differs: **STOP** and say which
-(two binaries with one label is a measurement of something the lead did not name). If the file is
-missing: **STOP**, paste `"$EVO2_RESULTS/slurm-$JOB.out"` and `.err`.
+Expected: one line of JSON, `job_id` equal to `$JOB`, `label` equal to `$LABEL`,
+`binary_sha256` equal to the hash from step 1, and `cpuset_source` naming a cgroup file, not
+`sched_getaffinity` (that would mean the row has no allocation; see the cgroup assumption). If any
+of these differs — two binaries with one label is a measurement of something the lead did not
+name — **STOP** and say which. If the file is missing: **STOP**, paste
+`"$EVO2_RESULTS/slurm-$JOB.out"` and `.err`.
 
 Do not edit the row, reformat it into columns, average it with another row, or rerun to get a
 "better" one. It is one observation, and its `warnings` are part of it.

@@ -105,26 +105,36 @@ def cgroup_path(proc_cgroup_text):
 
 
 def read_allocation(cgroup_root, proc_cgroup):
-    """What the job's own cgroup says it got. Missing files are recorded, not fatal."""
+    """What the job's own cgroup says it got. Missing files are recorded, not fatal.
+
+    Without a cgroup v2 entry there is no job cgroup to read: the hierarchy root holds the node's
+    values, not this job's, so no cgroup file is read there and the affinity is the fallback.
+    """
     warnings = []
     relative = cgroup_path(read_text(proc_cgroup))
+    base = None
     if relative is None:
-        warnings.append(f"no cgroup v2 entry in {proc_cgroup}")
-    base = cgroup_root if relative is None else os.path.join(cgroup_root, relative.lstrip("/"))
+        warnings.append(
+            f"no cgroup v2 entry in {proc_cgroup}; not reading cgroup files at the hierarchy root"
+        )
+    else:
+        base = os.path.join(cgroup_root, relative.lstrip("/"))
 
-    cpu_max = read_text(os.path.join(base, "cpu.max"))
-    if cpu_max is None:
-        warnings.append(f"no cpu.max under {base}")
-
+    cpu_max = None
     cpuset = None
     cpuset_source = None
-    for name in ("cpuset.cpus.effective", "cpuset.effective_cpus", "cpuset.cpus"):
-        value = read_text(os.path.join(base, name))
-        if value:
-            cpuset, cpuset_source = value, name
-            break
-    if cpuset is None:
-        warnings.append(f"no cpuset file under {base}")
+    if base is not None:
+        cpu_max = read_text(os.path.join(base, "cpu.max"))
+        if cpu_max is None:
+            warnings.append(f"no cpu.max under {base}")
+
+        for name in ("cpuset.cpus.effective", "cpuset.effective_cpus", "cpuset.cpus"):
+            value = read_text(os.path.join(base, name))
+            if value:
+                cpuset, cpuset_source = value, name
+                break
+        if cpuset is None:
+            warnings.append(f"no cpuset file under {base}")
 
     cpus = []
     if cpuset:
@@ -200,6 +210,8 @@ class FreqSampler(threading.Thread):
             if cpu in self.missing:
                 continue
             value = read_freq(self.cpu_root, cpu)
+            if value is None:
+                value = read_freq(self.cpu_root, cpu)  # one retry, for a transient read
             if value is None:
                 self.missing.add(cpu)
             else:
@@ -282,6 +294,10 @@ def run(options, command):
     ended = utc_now()
 
     sampler.stop()
+    if sampler.missing:
+        warnings.append(
+            "no scaling_cur_freq for CPUs: " + format_cpu_list(sorted(sampler.missing))
+        )
 
     if exit_code is not None and exit_code < 0:
         signal_number = -exit_code

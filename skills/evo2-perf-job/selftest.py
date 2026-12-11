@@ -111,6 +111,7 @@ SLURM = {
 @check("record: parse_cpu_list handles ranges, singles and a set")
 def _():
     assert record.parse_cpu_list("0-3,8,10-11") == [0, 1, 2, 3, 8, 10, 11]
+    assert record.parse_cpu_list("0-3,2,3") == [0, 1, 2, 3]
     assert record.parse_cpu_list("") == []
     assert record.parse_cpu_list("4") == [4]
     try:
@@ -246,7 +247,30 @@ def _():
         assert row["governor"] == [] and row["cpufreq_boost"] is None
         joined = " ".join(row["warnings"])
         assert "no scaling_cur_freq samples" in joined, joined
+        assert "no scaling_cur_freq for CPUs: 0-3" in joined, joined
         assert "cpufreq/boost" in joined, joined
+
+
+@check("record: a cgroup v1 proc file is not read as an allocation")
+def _():
+    with tempfile.TemporaryDirectory() as name:
+        tmp = pathlib.Path(name)
+        # The hierarchy root carries the node's values; a v1 proc line must not pick them up.
+        write(tmp / "cgroup" / "cpuset.cpus.effective", "0-31")
+        write(tmp / "cgroup" / "cpu.max", "max 100000")
+        write(tmp / "proc" / "self" / "cgroup", "4:cpu,cpuacct:/x")
+        make_cpus(tmp / "cpu", range(2), 2000000)
+        out = tmp / "row.json"
+        result = run_record(base_record_args(tmp, out, ["true"]), SLURM)
+        assert result.returncode == 0, result.stderr
+        row = json.loads(out.read_text())
+        assert row["cgroup"] is None
+        assert row["cpu_max"] is None
+        assert row["cpuset_source"] == "sched_getaffinity"
+        assert row["cpus"] != "0-31", row["cpus"]
+        assert row["cpus_count"] == len(os.sched_getaffinity(0))
+        joined = " ".join(row["warnings"])
+        assert "no cgroup v2 entry" in joined, joined
 
 
 @check("record: a binary that cannot be started still gets a row (exit 127)")
@@ -277,7 +301,7 @@ DRY = [
     "--binary", "/opt/perf/bin/measured",
     "--record", str(RECORD),
     "--result-dir", "/scratch/results/perf",
-    "--label", "colmat's gemm 1T",
+    "--label", "colmat-s-gemm-1T",
     "--", "-n", "1",
 ]
 
@@ -318,6 +342,45 @@ def _():
         assert out.exists() and out.stat().st_mode & 0o100
         assert out.read_text().startswith("#!/usr/bin/env bash")
         assert "--partition=perf" in out.read_text()
+
+
+@check("renderer: the literal `render` command printed by SKILL.md works")
+def _():
+    text = SKILL.read_text()
+    blocks = re.findall(r"```sh\n(.*?)```", text, flags=re.S)
+    block = next(b for b in blocks if " render --out " in b)
+    lines = block.splitlines()
+    start = next(i for i, line in enumerate(lines) if " render --out " in line)
+    parts = []
+    for line in lines[start:]:
+        parts.append(line.rstrip().rstrip("\\").strip())
+        if not line.rstrip().endswith("\\"):
+            break
+    command = " ".join(parts)
+    with tempfile.TemporaryDirectory() as name:
+        tmp = pathlib.Path(name)
+        values = (
+            ("$EVO2_RECORD", str(RECORD)),
+            ("$EVO2_RESULTS", str(tmp / "results")),
+            ("$EVO2_BIN", str(tmp / "bin" / "measured")),
+            ("$SKILL", str(HERE)),
+            ("$LABEL", "selftest-render"),
+            ('"${BINARGS[@]}"', "-n 1"),
+        )
+        for key, value in values:
+            command = command.replace(key, value)
+        assert "$" not in command, command
+        (tmp / "bin").mkdir()
+        (tmp / "bin" / "measured").write_text("", encoding="utf-8")
+        (tmp / "results").mkdir()
+        result = subprocess.run(["bash", "-c", command], capture_output=True, text=True)
+        assert result.returncode == 0, (command, result.stderr)
+        assert "perf-job: wrote" in result.stderr, result.stderr
+        out = tmp / "results" / "selftest-render.sbatch"
+        assert out.exists() and out.stat().st_mode & 0o100, command
+        assert "--partition=perf" in out.read_text()
+        parsed = subprocess.run(["bash", "-n", str(out)], capture_output=True, text=True)
+        assert parsed.returncode == 0, parsed.stderr
 
 
 @check("template + recorder: the rendered script runs end to end on a fake tree")
@@ -366,6 +429,12 @@ def _():
     assert bad_time.returncode == 2 and "--time" in bad_time.stderr
     no_mode = subprocess.run([sys.executable, str(PERF_JOB), *common], capture_output=True, text=True)
     assert no_mode.returncode == 2 and "exactly one" in no_mode.stderr
+    bad_minute = subprocess.run([sys.executable, str(PERF_JOB), "--dry-run", *common,
+                                 "--time", "00:99:99"], capture_output=True, text=True)
+    assert bad_minute.returncode == 2 and "--time" in bad_minute.stderr
+    bad_label = subprocess.run([sys.executable, str(PERF_JOB), "--dry-run", *common,
+                                "--label", "../x"], capture_output=True, text=True)
+    assert bad_label.returncode == 2 and "--label" in bad_label.stderr
 
 
 @check("template: placeholders only, no build and no network command")
