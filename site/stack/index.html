@@ -35,6 +35,21 @@
   <h2 id="why">Why a whole stack</h2>
   <p>Rust scientific crates such as ndarray, nalgebra and faer each make their own assumptions about layout and threads, while C++ and Fortran codes share LAPACK and OpenMP as a common base. We therefore build the stack as one piece: threads (threadteam), linear algebra (colmat), tensors (tenferro) and, planned, numerical algorithms (tenferro-sci-rs). colmat already runs on par with MKL and AOCL on the hardware we have tested. What vendor libraries cannot offer is one owner of the threads through every layer, including nested calls. threadteam is usable on its own, so an outside crate that takes its threads from threadteam shares that owner with the stack. <a href="https://github.com/tensor4all/tensor4all-meta/blob/main/docs/why_pure_rust.md">Why pure Rust</a> gives the measurements.</p>
 
+  <h2 id="others">Where it fits among other Rust crates</h2>
+  <p>Many good Rust crates already exist, and for many tasks one of them is the right choice. The table says which, and how this stack relates to each. It reflects our understanding as of December 2026. If you maintain one of these projects and something here is wrong, please <a href="https://github.com/tensor4all/tensor4all-meta/issues">open an issue</a>.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>If you need</th><th>A good choice</th><th>How this stack relates</th></tr></thead>
+    <tbody>
+      <tr><td>Small fixed-size matrices, geometry, robotics</td><td><a href="https://nalgebra.rs/">nalgebra</a></td><td>A different use. This stack does not cover it.</td></tr>
+      <tr><td>A general N-dimensional array container</td><td><a href="https://github.com/rust-ndarray/ndarray">ndarray</a>, <a href="https://github.com/fre-hu/mdarray">mdarray</a></td><td>tenferro is a tensor runtime with autodiff and devices, not a container. <a href="https://github.com/Ryo-wtnb11/krylov-rs">krylov</a> works through traits, so it can be used with these containers. The other pure Rust cores planned in tenferro-sci-rs follow the same design.</td></tr>
+      <tr><td>Pure Rust dense linear algebra on a Rayon pool</td><td><a href="https://github.com/sarah-quinones/faer-rs">faer</a></td><td>colmat started as a fork of faer, the library by Sarah Quinones. It runs on a threadteam the caller passes in and is checked nightly against the LAPACK 3.12 test suites. Its API has diverged, so it is not a drop-in replacement for faer.</td></tr>
+      <tr><td>Neural network training and inference</td><td><a href="https://burn.dev/">Burn</a>, <a href="https://github.com/huggingface/candle">Candle</a></td><td>These focus on deep learning. tenferro focuses on scientific computing: complex numbers, column major layouts, LAPACK-style factorizations and running inside MPI programs.</td></tr>
+      <tr><td>A general task pool</td><td><a href="https://github.com/rayon-rs/rayon">Rayon</a></td><td>threadteam adds what HPC kernels need on top of Rayon: teams with barriers, stable thread indices and pinning. It runs its workers in a private Rayon pool, so it coexists with code that uses Rayon.</td></tr>
+      <tr><td>Compiler-level autodiff of scalar code</td><td><code>std::autodiff</code> (Enzyme, nightly only)</td><td>We expect the two to complement each other. tenferro differentiates at the tensor level, with rules for complex SVD and QR and with implicit differentiation of solvers.</td></tr>
+      <tr><td>Vendor BLAS and LAPACK, tensor contraction in C++</td><td>MKL, OpenBLAS, AOCL, TBLIS</td><td>colmat and tcontract are compared with them in public <a href="#bench">benchmarks</a>, including the cases where the vendor libraries are faster. tcontract can also be called from C through the TAPP C ABI.</td></tr>
+    </tbody>
+  </table></div>
+
   <h2 id="flagships"><span class="star">&#9733;</span> Flagship projects</h2>
   <p>Three projects carry the stack. Start with one of them; the rest of this page shows what they stand on.</p>
   <div class="cards">
