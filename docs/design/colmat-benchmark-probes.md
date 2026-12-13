@@ -84,12 +84,15 @@ would have caught. The letters are the `class` field of the record (§4).
 ### B. Cache blocking and layout
 
 - **B1 blocking:** `MC/KC/NC`, `kc` pin, packing on or off, staging. Fixed: one primitive, one
-  thread, one kernel. Candidates are builds in colmat-rs and forced parameters in colmat-next-rs.
+  thread, one kernel. Candidates are forced at run time (below), in colmat-rs and colmat-next-rs.
   History: colmat-next-rs#50 (kc depended on tile shape), colmat-rs#208. On x86 the packing is a
   shape rule, not an option: t4a-private-gemm-x86 `lib.rs` packs B only when `tall`
   (`pack_rhs = tall`) and A when `n > 3·nr·n_threads`, `n > 6·nr` and tall, or A is not unit
   stride. colmat-rs#253 E1 (always pack B, at n = 1024 against 1023/1025) is the planned B1 probe of
-  that rule and needs a candidate build.
+  that rule. Like the kernel choice (S2) and the driver constants (D), the packing rule and the
+  blocking parameters get a run-time override (pack A and pack B: auto, always, never; `MC/KC/NC`),
+  so a B1 probe is a forced value in one binary, not a candidate build. The default rule is
+  unchanged when no override is set.
 - **B2 stride sensitivity:** the same call at padded strides and at power-of-two strides
   (multiples of 1 KiB, ld 512 against 520). Layout is an axis of every K, S and B probe, but this
   probe exists to find aliasing on purpose. History: colmat-rs#234/#235 (trsm b = 16, 2.6x slower),
@@ -193,7 +196,7 @@ runner reuses campaign-toolkit's hostinfo, frequency, profiles and pins.
 | K1 | colmat-rs#278 probe (x86 f64, local TSV) | port to the runner and schema; E1 to E4 of colmat-rs#253; aarch64 |
 | K2, K3 | ad hoc ns comparisons in PRs | standing leaf and copy grids |
 | S | `trace-plans`; colmat-rs#274 route probe | `COLMAT_FORCE_KERNEL` (§5.6); generated tables |
-| B | tune runner (forced widths only, #152) | candidate builds (rejected today); stride grid |
+| B | tune runner (forced widths only, #152) | run-time override of packing and blocking (in t4a-private-gemm-x86, t4a-gemm, then colmat-rs and colmat-next-rs); stride grid |
 | F | sampling profile breakdown of #83 | counters feature; per-call grid; CI call-count gate |
 | T | forced-width GEMM sweep (#152) | sync probe; decomposition and width-choice grids; placement |
 | D | none (constants are compile-time) | run-time override of §11.11 constants; sweep grid |
@@ -212,12 +215,13 @@ runner reuses campaign-toolkit's hostinfo, frequency, profiles and pins.
 3. **T1 and T2:** sync probe and the colmat-rs#262 small-GEMM cells on the runner.
 4. **S2:** implement `COLMAT_FORCE_KERNEL` and the `tuning` feature.
 5. **K1:** move the colmat-rs#278 microkernel probe into colmat-benchmark with this schema.
-6. **D:** run-time override for the §11.11 constants, starting with the LLT block (#99).
+6. **B and D:** run-time override of the packing rule and blocking parameters (starting with
+   `pack_rhs` for colmat-rs#253 E1) and of the §11.11 constants (starting with the LLT block, #99).
 7. **O:** stage timers for LU look-ahead.
 
 ## 8. Open questions
 
-- Where the runtime overrides of D and S live (environment, a `tuning` struct, or both), and how
+- Where the run-time overrides of B, D and S live (environment, a `tuning` struct, or both), and how
   they are kept out of release builds.
 - Whether counting probes go into colmat-next-rs CI or into colmat-benchmark CI.
 - Whether F2 needs a no-op backend (a `Backend<T>` whose kernels return at once) to isolate glue
