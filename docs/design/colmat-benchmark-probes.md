@@ -197,10 +197,12 @@ overrides of S2, B1 and D are part of this design.
 
     cargo run --release -p colmat-probe -- collect --budget 2h
 
-- **Linux only.** `collect` supports Linux and nothing else. Topology, pinning, memory placement and
-  cycle counters all come from Linux interfaces, and the hosts that need tables (HPC nodes,
-  workstations, multi-socket servers) run Linux. Other platforms are measured, when needed, by the
-  individual probes, not by `collect`.
+- **Linux only.** `collect` and the automatic optimization it feeds (generated tables per host
+  class) are for Linux hosts only. Topology, pinning, memory placement and cycle counters all come
+  from Linux interfaces, and the hosts that need tables (HPC nodes, workstations, multi-socket
+  servers) run Linux. macOS on Apple silicon is a special case (SME, P and E cores, no pinning, no
+  user-level cycle counters): it keeps hand-set rules and the default of each provider, checked by
+  individual probes when a change touches it, and gets no generated rows.
 - **Topology.** The run takes threadteam-rs's `Topology` (numa-workspace-v1.md §3.1, threadteam-rs#88):
   sysfs read once, restricted to the CPUs the process may use (so a Slurm or cgroup allocation is
   respected), giving for each CPU its NUMA node, its domain (one L3 sharing set intersected with one
