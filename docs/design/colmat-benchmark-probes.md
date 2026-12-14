@@ -197,25 +197,53 @@ overrides of S2, B1 and D are part of this design.
 
     cargo run --release -p colmat-probe -- collect --budget 2h
 
-- **Adaptive grid.** The run reads `HostInfo` (caches, cores, L3 domains, ISA) and builds its grid
-  for that host. It measures coarsely, then refines only near the points where the winner changes,
-  so crossovers are found on the spot without being declared in advance (kernel-selection.md §8.1
-  "done when").
-- **Budget tiers.** `--budget` picks how far the run goes. About 30 minutes: counting probes, F2,
-  K1, T1 (the character of the host). About 2 hours: B1, S2, T2, T3 and the primitive curves
-  (enough to derive tables). Overnight: the D checks, V and the repeatability pass. A run that
-  stops early leaves usable data and can resume.
+- **Linux only.** `collect` and the automatic optimization it feeds (generated tables per host
+  class) are for Linux hosts only. Topology, pinning, memory placement and cycle counters all come
+  from Linux interfaces, and the hosts that need tables (HPC nodes, workstations, multi-socket
+  servers) run Linux. macOS on Apple silicon is a special case (SME, P and E cores, no pinning, no
+  user-level cycle counters): it keeps hand-set rules and the default of each provider, checked by
+  individual probes when a change touches it, and gets no generated rows.
+- **Topology.** The run takes threadteam-rs's `Topology` (numa-workspace-v1.md §3.1, threadteam-rs#88):
+  sysfs read once, restricted to the CPUs the process may use (so a Slurm or cgroup allocation is
+  respected), giving for each CPU its NUMA node, its domain (one L3 sharing set intersected with one
+  node), its socket and its core. Socket, NUMA node and L3 domain are recorded as separate levels,
+  since they often differ (NPS4: four nodes per socket; Zen: several L3 domains per node). Cache
+  sizes and ISA come from `HostInfo`. A `--topology` override exists for a detection that is wrong.
+- **Adaptive grid.** The grid is built for that host from the topology and `HostInfo`. It measures
+  coarsely, then refines only near the points where the winner changes, so crossovers are found on
+  the spot without being declared in advance (kernel-selection.md §8.1 "done when").
+- **Budget tiers.** `--budget` sets the time the collaborator gives. Probes run in priority order,
+  and a run that stops at any point leaves usable data and can resume.
+
+  | Budget | Probes | What the data gives |
+  |---|---|---|
+  | about 30 min | counting probes, F2, K1, T1, M | the character of the host: peak, fixed cost per call, sync cost |
+  | about 2 h | the above, B1, S2, T2, T3, primitive curves, V (short) | the host class table rows, and whether any driver misses its prediction |
+  | overnight | the above, D checks, V (full), T4, repeatability pass | driver constants confirmed on that host, full validation |
+
+- **Drivers.** LU, Cholesky, QR, eigh and SVD are run, but for validation and for the driver
+  constants, not to derive tables. The short V runs each driver at a few sizes (about 64, 256, 1024,
+  4096) on one thread and on one socket, against the probe prediction; the overnight tier sweeps one
+  driver constant at a time (LLT block, LU leaf, QR panel) at two or three sizes and checks the
+  predicted optimum. A driver is run only if the build has it (today colmat-next-rs has LLT and LU);
+  colmat-rs's drivers run beside them for comparison. Vendor LAPACK is measured only if it is
+  installed.
+- **Multi-socket.** T1 separates three costs: creating a team (once per process or engine),
+  dispatch and wakeup on a held team (every call) and barriers. Each is measured within one L3
+  domain, across L3 domains, across NUMA nodes and across sockets, as far as the topology has those
+  levels. T4 measures local and remote bandwidth per node, first touch, and GEMM's packed B per L3
+  domain against one shared copy (colmat-next-rs#79). Pinning uses `sched_setaffinity` and placement
+  uses first touch or `mbind`; neither needs root or `numactl`. On a single-socket host these grids
+  are short.
 - **No root, no build flags.** Boost and the governor cannot be assumed off. The run samples the
   frequency, records cycle counters next to time, orders arms ABBA, checks for idle before and
   during the run and pauses under load. The binary is a baseline build with run-time dispatch,
   as for distribution.
 - **Self-check.** Representative cells are measured at the start and at the end; cells that move
-  beyond their spread are flagged, so the data says how far it can be trusted.
-- **Privacy.** The bundle records CPU model, caches, topology, OS and kernel version and
-  toolchain. It records no host name, user name or path. `collect --show` prints the bundle before
-  it is sent.
-- **Platforms.** Linux with pinning to L3 domains and cycle counters; macOS without pinning,
-  recording P and E cores; Windows later.
+  beyond their spread are flagged, so the data says how far it can be trusted. A topology whose
+  measured T1 steps do not match the detected levels (as in some virtual machines) is flagged too.
+- **Privacy.** The bundle records CPU model, caches, topology, kernel version and toolchain. It
+  records no host name, user name or path. `collect --show` prints the bundle before it is sent.
 - **After the run.** The bundle (`probe-<hostclass>-<date>.tar.zst`, attached to an issue or sent
   as a pull request) is validated as `colmat-probe/1`, the host class rows are generated by the
   kernel-selection.md §6 rule and proposed as a pull request, and the holdout check against known
