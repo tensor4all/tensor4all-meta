@@ -116,6 +116,12 @@ would have caught. The letters are the `class` field of the record (§4).
 
 - **T1 sync overhead:** empty or tiny team job; dispatch floor, barrier, wakeup, per width and
   placement. History: colmat-rs#324, the 20 µs dispatch floor of kernel-selection.md §3.
+- **T1c sync under contention:** the same jobs on a held team while the team's CPUs are shared:
+  a synthetic load on the same CPUs, and more runnable threads than CPUs. Reports the empty fork
+  and the wait strategy's behaviour (spin, yield, sleep stages). History: threadteam-rs#102
+  (retained 8-member team, empty fork about 9 ms on shared CPUs on Zen 5), threadteam-rs#114
+  (staged waits and the oversubscription throttle), the probe that decides whether such a case is
+  documented as a limit or fixed.
 - **T2 decomposition:** at a fixed width, tile grid against job grid, depth split, tile ceiling
   (`TILED_CEILING` 8 ms). History: colmat-rs#262/#263 (64^3 at 4T: 0.47x of before).
 - **T3 width choice:** the width the cost model picks against the measured best width from a
@@ -123,6 +129,11 @@ would have caught. The letters are the `class` field of the record (§4).
   (width 96 up to 2.2x slower than 8 or 16), #364.
 - **T4 placement:** L3 domain, NUMA node, member scratch, first touch. History: colmat-next-rs#79,
   per-L3-domain team GEMM against t4a-gemm's Rayon path (#83 item 3).
+- **T4p placement policy:** the same team, same width and same work under `Close` and `Spread`
+  (and the default `[Auto, Close]` of threadteam-rs#88), swept over width and working set. The
+  output is the boundary of a width-aware default, a selection rule like a kernel choice, checked
+  on every multi-socket host. History: threadteam-rs#84, #101 (`Spread` puts a 2 to 8 member team
+  on separate NUMA nodes; 1.1 to 1.7x against one node on a 4-node Xeon).
 
 ### D. Driver constants
 
@@ -222,7 +233,8 @@ overrides of S2, B1 and D are part of this design.
   | `core` | counting probes, F2, K1, T1 (within one L3 domain), M | the character of the host: peak, fixed cost per call, sync cost, machine state |
   | `tables` | B1, B2, S2, T2, T3, primitive curves | the host class table rows |
   | `drivers` | V on a few sizes, D one constant at a time | whether drivers meet the prediction, driver constants on that host |
-  | `placement` | T1 across L3 domains, nodes and sockets, T4 | team and memory costs per placement level (multi-socket hosts) |
+  | `placement` | T1 across L3 domains, nodes and sockets, T4, T4p | team and memory costs per placement level (multi-socket hosts), the width-aware placement default |
+  | `contention` | T1c | team cost when its CPUs are shared or oversubscribed |
   | `repeat` | a second pass over representative cells of the chosen sets | repeatability of this run |
 
   `collect --plan` prints, per set, the number of cells and an estimate of the time from a short
@@ -247,7 +259,8 @@ overrides of S2, B1 and D are part of this design.
   frequency, records cycle counters next to time, orders arms ABBA, checks for idle before and
   during the run and pauses under load. The binary is a baseline build with run-time dispatch,
   as for distribution.
-- **Self-check.** Representative cells are measured at the start and at the end; cells that move
+- **Self-check.** The idle check and the pause under load do not apply to the synthetic load of
+  the `contention` set, which runs last. Representative cells are measured at the start and at the end; cells that move
   beyond their spread are flagged, so the data says how far it can be trusted. A topology whose
   measured T1 steps do not match the detected levels (as in some virtual machines) is flagged too.
 - **Privacy.** The bundle records CPU model, caches, topology, kernel version and toolchain. It
