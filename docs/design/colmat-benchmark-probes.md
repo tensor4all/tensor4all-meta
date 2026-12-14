@@ -195,7 +195,7 @@ host we do not have and sends back one file; that file holds everything needed t
 tables of that host class. The run needs no rebuild between candidates, which is why the run-time
 overrides of S2, B1 and D are part of this design.
 
-    cargo run --release -p colmat-probe -- collect --budget 2h
+    cargo run --release -p colmat-probe -- collect --sets core,tables
 
 - **Linux only.** `collect` and the automatic optimization it feeds (generated tables per host
   class) are for Linux hosts only. Topology, pinning, memory placement and cycle counters all come
@@ -212,18 +212,26 @@ overrides of S2, B1 and D are part of this design.
 - **Adaptive grid.** The grid is built for that host from the topology and `HostInfo`. It measures
   coarsely, then refines only near the points where the winner changes, so crossovers are found on
   the spot without being declared in advance (kernel-selection.md §8.1 "done when").
-- **Budget tiers.** `--budget` sets the time the collaborator gives. Probes run in priority order,
-  and a run that stops at any point leaves usable data and can resume.
+- **Measurement sets, not time budgets.** A run is defined by what it measures, never by how long
+  it may take: run time depends on the host, its topology, its noise and on how many cells the
+  adaptive refinement adds, so a promised duration cannot be kept. The collaborator picks sets;
+  each set is complete on its own and is the unit of resume and of import.
 
-  | Budget | Probes | What the data gives |
+  | Set | Probes | What the data gives |
   |---|---|---|
-  | about 30 min | counting probes, F2, K1, T1, M | the character of the host: peak, fixed cost per call, sync cost |
-  | about 2 h | the above, B1, S2, T2, T3, primitive curves, V (short) | the host class table rows, and whether any driver misses its prediction |
-  | overnight | the above, D checks, V (full), T4, repeatability pass | driver constants confirmed on that host, full validation |
+  | `core` | counting probes, F2, K1, T1 (within one L3 domain), M | the character of the host: peak, fixed cost per call, sync cost, machine state |
+  | `tables` | B1, B2, S2, T2, T3, primitive curves | the host class table rows |
+  | `drivers` | V on a few sizes, D one constant at a time | whether drivers meet the prediction, driver constants on that host |
+  | `placement` | T1 across L3 domains, nodes and sockets, T4 | team and memory costs per placement level (multi-socket hosts) |
+  | `repeat` | a second pass over representative cells of the chosen sets | repeatability of this run |
 
+  `collect --plan` prints, per set, the number of cells and an estimate of the time from a short
+  calibration on the host; the estimate is a guide and is updated as the run goes. A run that is
+  stopped keeps every finished set and resumes the unfinished one. `placement` is skipped on a host
+  with one L3 domain.
 - **Drivers.** LU, Cholesky, QR, eigh and SVD are run, but for validation and for the driver
-  constants, not to derive tables. The short V runs each driver at a few sizes (about 64, 256, 1024,
-  4096) on one thread and on one socket, against the probe prediction; the overnight tier sweeps one
+  constants, not to derive tables. The `drivers` set runs each driver at a few sizes (about 64, 256, 1024,
+  4096) on one thread and on one socket, against the probe prediction, and sweeps one
   driver constant at a time (LLT block, LU leaf, QR panel) at two or three sizes and checks the
   predicted optimum. A driver is run only if the build has it (today colmat-next-rs has LLT and LU);
   colmat-rs's drivers run beside them for comparison. Vendor LAPACK is measured only if it is
@@ -264,7 +272,7 @@ overrides of S2, B1 and D are part of this design.
 | O | stage timers in colmat-rs worklogs | stage timers as a `trace` feature in colmat-lapack |
 | C | parity tests, bitwise tests | allocation and high-water counters in the conformance suite |
 | V | public suites, `driver-bench` | probe prediction and residual column |
-| collect (§6) | none | one-command run, adaptive grid, budget tiers, self-check, bundle and import |
+| collect (§6) | none | one-command run, adaptive grid, measurement sets with a plan estimate, self-check, bundle and import |
 
 ## 8. First steps
 
