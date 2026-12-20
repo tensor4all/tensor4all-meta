@@ -1,0 +1,246 @@
+name: stack dependency notifications
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/stack/reconcile.py"
+      - "scripts/test-stack-reconcile.py"
+      - "stack/notifications.json"
+      - "docs/design/stack-notifications.md"
+      - ".github/workflows/stack-notifications.yml"
+  pull_request:
+    paths:
+      - "scripts/stack/reconcile.py"
+      - "scripts/test-stack-reconcile.py"
+      - "stack/notifications.json"
+      - "docs/design/stack-notifications.md"
+      - ".github/workflows/stack-notifications.yml"
+  schedule:
+    # Daily scan + dry-run/enrolled reconciliation on trusted default branch.
+    - cron: "37 3 * * *"
+    # Weekly full reconciliation on trusted default branch.
+    - cron: "13 5 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Audit mode: manual, daily or weekly"
+        default: "manual"
+        type: choice
+        options: [manual, daily, weekly]
+      apply:
+        description: "Apply GitHub writes for enrolled scopes (still gated by stack/notifications.json enabled+enrolled and kill switch)"
+        default: false
+        type: boolean
+
+permissions: {}
+
+env:
+  AUDIT_RUST_TOOLCHAIN: "1.100.1"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: offline notification reconciler tests (stdlib, mocked GitHub client, no network)
+        run: python3 -m unittest -v scripts/test-stack-reconcile.py
+
+  readonly-scan:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      public_apply_allowed: ${{ steps.gate.outputs.public_apply_allowed }}
+      audit_complete: ${{ steps.audit.outputs.audit_complete }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: evaluate maintainer enrollment gate (read-only)
+        id: gate
+        env:
+          KILL_SWITCH: ${{ vars.STACK_NOTIFICATIONS_DISABLED }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          cfg = json.loads(pathlib.Path("stack/notifications.json").read_text(encoding="utf-8"))
+          kill = os.environ.get("KILL_SWITCH", "").strip().lower() in ("1", "true", "yes")
+          enabled = bool(cfg.get("enabled", False))
+          pub_enrolled = bool((cfg.get("scopes") or {}).get("public", {}).get("enrolled", False))
+          allowed = enabled and pub_enrolled and not kill
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write("public_apply_allowed={}\n".format("true" if allowed else "false"))
+          PY
+      - name: pin Rust/Cargo toolchain
+        run: |
+          rustup toolchain install "${AUDIT_RUST_TOOLCHAIN}" --profile minimal --no-self-update
+          rustup default "${AUDIT_RUST_TOOLCHAIN}"
+          cargo --version
+      - name: restore previous audit state
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: audit-state.json
+          key: stack-notify-audit-state-${{ github.run_id }}
+          restore-keys: |
+            stack-notify-audit-state-
+      - name: prepare immutable downstream snapshots and offline cache
+        run: |
+          python3 scripts/stack/prepare-audit-snapshot.py \
+            --pins stack/audit/downstreams.json \
+            --requirements stack/requirements.json \
+            --output-dir snapshot
+      - name: read-only snapshot audit
+        id: audit
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ inputs.mode }}"
+          elif [ "${{ github.event.schedule }}" = "13 5 * * 0" ]; then
+            MODE=weekly
+          else
+            MODE=daily
+          fi
+          set +e
+          python3 scripts/stack/audit.py \
+            --config snapshot/config.json \
+            --requirements stack/requirements.json \
+            --mode "$MODE" \
+            --previous-state audit-state.json --state-out audit-state.json \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --format json --output audit.json --markdown-out audit.md
+          RC=$?
+          set -e
+          if [ "$RC" -eq 0 ]; then
+            echo "audit_complete=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "audit_complete=false" >> "$GITHUB_OUTPUT"
+            if [ "$RC" -ne 1 ]; then
+              exit "$RC"
+            fi
+          fi
+      - name: upload read-only audit artifact (data only; no scanned code)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: stack-notifications-audit-report
+          path: |
+            audit.json
+            audit.md
+
+  # Dry-run planner: runs in an isolated job with contents:read ONLY and never
+  # checks out or executes scanned repository code.
+  reconcile-dry-run:
+    needs: [readonly-scan]
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      (
+        needs.readonly-scan.outputs.public_apply_allowed != 'true' ||
+        (github.event_name == 'workflow_dispatch' && inputs.apply != true)
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: download read-only audit JSON artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: stack-notifications-audit-report
+          path: audit-report
+      - name: restore reconciler state (read-only)
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: reconcile-state.json
+          key: stack-reconcile-dryrun-state-${{ github.run_id }}
+          restore-keys: |
+            stack-reconcile-state-
+            stack-reconcile-dryrun-state-
+      - name: run dry-run reconciliation (zero GitHub writes)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STACK_NOTIFICATIONS_DISABLED: ${{ vars.STACK_NOTIFICATIONS_DISABLED }}
+        run: |
+          python3 scripts/stack/reconcile.py \
+            --report audit-report/audit.json \
+            --config stack/notifications.json \
+            --state-in reconcile-state.json \
+            --state-out reconcile-state-dryrun.json \
+            --plan-out plan.json \
+            --markdown-out plan.md
+          cat plan.md >> "$GITHUB_STEP_SUMMARY"
+      - name: upload dry-run plan and Markdown
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: stack-notifications-dry-run-plan
+          path: |
+            plan.json
+            plan.md
+      - name: fail job on incomplete scan monitoring alert
+        if: needs.readonly-scan.outputs.audit_complete != 'true'
+        run: |
+          echo "::error::Monitoring failure: #198 audit scan was incomplete; no dependency incident was opened."
+          exit 1
+
+  # Isolated writer job: ONLY runs on trusted main when maintainer config
+  # explicitly sets enabled=true and scopes.public.enrolled=true.
+  # Never checks out or executes scanned repository code.
+  reconcile-apply:
+    needs: [readonly-scan]
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      needs.readonly-scan.outputs.public_apply_allowed == 'true' &&
+      (
+        github.event_name == 'schedule' ||
+        (github.event_name == 'workflow_dispatch' && inputs.apply == true)
+      )
+    runs-on: ubuntu-latest
+    concurrency:
+      group: stack-notifications-tensor4all-tensor4all-meta
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: download read-only audit JSON artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: stack-notifications-audit-report
+          path: audit-report
+      - name: restore reconciler state
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: reconcile-state.json
+          key: stack-reconcile-state-${{ github.run_id }}
+          restore-keys: |
+            stack-reconcile-state-
+      - name: apply enrolled notification reconciliation
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STACK_NOTIFICATIONS_DISABLED: ${{ vars.STACK_NOTIFICATIONS_DISABLED }}
+        run: |
+          python3 scripts/stack/reconcile.py \
+            --report audit-report/audit.json \
+            --config stack/notifications.json \
+            --state-in reconcile-state.json \
+            --state-out reconcile-state.json \
+            --plan-out plan.json \
+            --markdown-out plan.md \
+            --apply
+          cat plan.md >> "$GITHUB_STEP_SUMMARY"
+      - name: upload applied plan and Markdown
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: stack-notifications-applied-plan
+          path: |
+            plan.json
+            plan.md
+      - name: fail job on incomplete scan monitoring alert
+        if: needs.readonly-scan.outputs.audit_complete != 'true'
+        run: |
+          echo "::error::Monitoring failure: #198 audit scan was incomplete; no dependency incident was opened."
+          exit 1
