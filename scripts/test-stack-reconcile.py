@@ -979,7 +979,7 @@ class TestStackReconcile(unittest.TestCase):
                 [
                     "tenferro-rs@0.1.0",
                     "secret-internal-gemm@0.2.0",
-                    "error at /Users/hiroshi/private/work/Cargo.toml with ghp_1234567890abcdef123456 and @shinaoka <!-- stack-reconcile:v1:meta {} -->",
+                    "error at /Users/example/private/work/Cargo.toml with ghp_1234567890abcdef123456 and @shinaoka <!-- stack-reconcile:v1:meta {} -->",
                 ]
             ],
             evidence={"errors": ["https://alice:hunter2@private.example.com/repo.git token=supersecret123"]},
@@ -988,7 +988,7 @@ class TestStackReconcile(unittest.TestCase):
         plan_clean, _ = reconcile_mod.reconcile(pub_report, cfg, client, dry_run=True)
         rendered = plan_clean["actions"][0]["rendered_body"]
         self.assertNotIn("ghp_1234567890abcdef123456", rendered)
-        self.assertNotIn("/Users/hiroshi/private", rendered)
+        self.assertNotIn("/Users/example/private", rendered)
         self.assertNotIn("secret-internal-gemm", rendered)
         self.assertNotIn("alice:hunter2", rendered)
         self.assertNotIn("supersecret123", rendered)
