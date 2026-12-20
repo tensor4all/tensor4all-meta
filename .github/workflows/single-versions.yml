@@ -5,17 +5,35 @@ on:
     branches: [main]
     paths:
       - "scripts/check-single-versions.py"
+      - "scripts/run-single-version-check.py"
       - "scripts/single_versions/**"
+      - "scripts/stack/rollout_matrix.py"
       - "scripts/test-single-versions.py"
+      - "scripts/test-single-version-rollout.py"
       - "scripts/fixtures/single-versions/**"
+      - "stack/owned.json"
+      - "stack/workspaces.json"
+      - "stack/rollout-matrix.json"
+      - "stack/rollout-matrix.md"
+      - "stack/waivers.json"
       - ".github/workflows/single-versions.yml"
+      - ".github/workflows/single-version-check.yml"
   pull_request:
     paths:
       - "scripts/check-single-versions.py"
+      - "scripts/run-single-version-check.py"
       - "scripts/single_versions/**"
+      - "scripts/stack/rollout_matrix.py"
       - "scripts/test-single-versions.py"
+      - "scripts/test-single-version-rollout.py"
       - "scripts/fixtures/single-versions/**"
+      - "stack/owned.json"
+      - "stack/workspaces.json"
+      - "stack/rollout-matrix.json"
+      - "stack/rollout-matrix.md"
+      - "stack/waivers.json"
       - ".github/workflows/single-versions.yml"
+      - ".github/workflows/single-version-check.yml"
   workflow_dispatch:
 
 permissions:
@@ -28,3 +46,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: offline checker tests (stdlib only, empty Cargo home)
         run: python3 scripts/test-single-versions.py
+      - name: offline rollout, waiver and matrix tests (stdlib only, empty Cargo home)
+        run: python3 scripts/test-single-version-rollout.py

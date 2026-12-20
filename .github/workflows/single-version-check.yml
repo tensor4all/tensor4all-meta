@@ -1,0 +1,198 @@
+name: Single-version check (reusable)
+
+# Reusable workflow for consumer repositories (tensor4all/tensor4all-meta#197).
+# Callers MUST pin this workflow by full 40-character commit SHA so the
+# workflow, offline checker and stack/owned.json inventory move together as one
+# reviewed snapshot. Never fetch the latest organization inventory during PR
+# evaluation.
+
+on:
+  workflow_call:
+    inputs:
+      runs_on:
+        description: Runner label (preserves consumer runner requirements)
+        type: string
+        default: ubuntu-24.04
+      rust_toolchain:
+        description: Rust toolchain for dtolnay/rust-toolchain (e.g. stable or MSRV)
+        type: string
+        default: stable
+      manifest_path:
+        description: Workspace Cargo.toml path relative to consumer repository root
+        type: string
+        default: Cargo.toml
+      lock_policy:
+        description: Lockfile policy ('tracked' or 'ephemeral')
+        type: string
+        default: tracked
+      config_id:
+        description: Configuration ID when running a single configuration
+        type: string
+        default: manifest-default
+      target:
+        description: Explicit Cargo target triple, or 'host' to resolve via rustc -vV
+        type: string
+        default: host
+      default_features:
+        description: Enable default features in single-configuration mode
+        type: boolean
+        default: true
+      features:
+        description: Comma-separated features for single-configuration mode
+        type: string
+        default: ""
+      configurations_json:
+        description: Optional JSON array of isolated configurations [{id, target, default_features, features}]
+        type: string
+        default: ""
+      mode:
+        description: Evaluation mode ('reporting' or 'enforcing')
+        type: string
+        default: reporting
+      fail_on_error:
+        description: In reporting mode, exit non-zero on exit-2 inconclusive/resolution errors
+        type: boolean
+        default: false
+      waivers_path:
+        description: Optional relative path in consumer repository to schema-1 waivers JSON
+        type: string
+        default: ""
+      inventory_path:
+        description: Inventory JSON path inside the pinned tensor4all-meta checkout
+        type: string
+        default: stack/owned.json
+      prefetch:
+        description: Prefetch dependencies using the consumer's established sources before offline checks
+        type: boolean
+        default: true
+      artifact_name:
+        description: Artifact name for the structured JSON and Markdown report
+        type: string
+        default: single-version-check-report
+      timeout_minutes:
+        description: Job timeout in minutes
+        type: number
+        default: 15
+
+permissions:
+  contents: read
+
+jobs:
+  single-version-check:
+    name: Single-version check (${{ inputs.manifest_path }})
+    runs-on: ${{ inputs.runs_on }}
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    steps:
+      - name: Verify pinned checker/inventory commit SHA
+        env:
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${WORKFLOW_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::github.workflow_sha must be a full 40-character commit SHA (got '${WORKFLOW_SHA}')"
+            exit 2
+          fi
+          case "${WORKFLOW_REF}" in
+            *"@${WORKFLOW_SHA}") ;;
+            *)
+              echo "::error::Reusable workflow must be pinned by full 40-character commit SHA, not a mutable ref (got '${WORKFLOW_REF}')"
+              exit 2
+              ;;
+          esac
+          echo "Pinned checker/inventory SHA: ${WORKFLOW_SHA}"
+
+      - name: Checkout consumer repository at evaluated SHA
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout pinned tensor4all-meta checker and inventory
+        uses: actions/checkout@v4
+        with:
+          repository: tensor4all/tensor4all-meta
+          ref: ${{ github.workflow_sha }}
+          path: .single-version-checker
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ inputs.rust_toolchain }}
+
+      - name: Run offline single-version check
+        id: check
+        env:
+          CONSUMER_REPO: ${{ github.repository }}
+          CONSUMER_SHA: ${{ github.sha }}
+          CHECKER_SHA: ${{ github.workflow_sha }}
+          INPUT_MANIFEST_PATH: ${{ inputs.manifest_path }}
+          INPUT_LOCK_POLICY: ${{ inputs.lock_policy }}
+          INPUT_CONFIG_ID: ${{ inputs.config_id }}
+          INPUT_TARGET: ${{ inputs.target }}
+          INPUT_DEFAULT_FEATURES: ${{ inputs.default_features }}
+          INPUT_FEATURES: ${{ inputs.features }}
+          INPUT_CONFIGURATIONS_JSON: ${{ inputs.configurations_json }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_FAIL_ON_ERROR: ${{ inputs.fail_on_error }}
+          INPUT_WAIVERS_PATH: ${{ inputs.waivers_path }}
+          INPUT_INVENTORY_PATH: ${{ inputs.inventory_path }}
+          INPUT_PREFETCH: ${{ inputs.prefetch }}
+          REPORT_DIR: ${{ runner.temp }}/single-version-report
+        run: |
+          set -euo pipefail
+          mkdir -p "${REPORT_DIR}"
+          args=(
+            .single-version-checker/scripts/run-single-version-check.py
+            --repo-root .
+            --repo "${CONSUMER_REPO}"
+            --manifest-path "${INPUT_MANIFEST_PATH}"
+            --inventory ".single-version-checker/${INPUT_INVENTORY_PATH}"
+            --lock-policy "${INPUT_LOCK_POLICY}"
+            --mode "${INPUT_MODE}"
+            --consumer-sha "${CONSUMER_SHA}"
+            --checker-sha "${CHECKER_SHA}"
+            --require-pinned-checker-sha
+            --json-out "${REPORT_DIR}/report.json"
+            --markdown-out "${REPORT_DIR}/report.md"
+          )
+          if [ "${INPUT_PREFETCH}" = "true" ]; then
+            args+=(--prefetch)
+          fi
+          if [ "${INPUT_FAIL_ON_ERROR}" = "true" ]; then
+            args+=(--fail-on-error)
+          fi
+          if [ -n "${INPUT_WAIVERS_PATH}" ]; then
+            args+=(--waivers "${INPUT_WAIVERS_PATH}")
+          fi
+          if [ -n "${INPUT_CONFIGURATIONS_JSON}" ]; then
+            args+=(--configurations-json "${INPUT_CONFIGURATIONS_JSON}")
+          else
+            args+=(--config-id "${INPUT_CONFIG_ID}" --target "${INPUT_TARGET}")
+            if [ "${INPUT_DEFAULT_FEATURES}" != "true" ]; then
+              args+=(--no-default-features)
+            fi
+            if [ -n "${INPUT_FEATURES}" ]; then
+              args+=(--features "${INPUT_FEATURES}")
+            fi
+          fi
+          python3 "${args[@]}"
+
+      - name: Write job summary
+        if: always()
+        env:
+          REPORT_MD: ${{ runner.temp }}/single-version-report/report.md
+        run: |
+          if [ -f "${REPORT_MD}" ]; then
+            cat "${REPORT_MD}" >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+      - name: Upload structured single-version report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: ${{ runner.temp }}/single-version-report
+          if-no-files-found: error
+          retention-days: 30
