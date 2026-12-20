@@ -9,6 +9,7 @@ access is used.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -27,6 +28,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 FIXTURES = SCRIPTS / "fixtures" / "stack" / "audit"
 SCRIPT = SCRIPTS / "stack" / "audit.py"
+PREPARE_SCRIPT = SCRIPTS / "stack" / "prepare-audit-snapshot.py"
 CHECKER = SCRIPTS / "check-single-versions.py"
 INVENTORY = FIXTURES / "inventory.json"
 
@@ -36,6 +38,162 @@ if str(SCRIPTS) not in sys.path:
 spec = importlib.util.spec_from_file_location("stack_audit_module", SCRIPT)
 audit_module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audit_module)
+
+prep_spec = importlib.util.spec_from_file_location("stack_prepare_module", PREPARE_SCRIPT)
+prepare_module = importlib.util.module_from_spec(prep_spec)
+prep_spec.loader.exec_module(prepare_module)
+
+
+def add_deterministic_local_crate(
+    reg_dir: pathlib.Path,
+    name: str,
+    version: str,
+    deps=None,
+    features=None,
+    yanked: bool = False,
+) -> str:
+    """Write a deterministic .crate archive and Cargo local-registry index entry."""
+    prefix = "{}-{}".format(name, version)
+    lines = [
+        "[package]",
+        "name = {}".format(json.dumps(name)),
+        "version = {}".format(json.dumps(version)),
+        'edition = "2021"',
+        "",
+    ]
+    if features:
+        lines.append("[features]")
+        for feat in sorted(features):
+            vals = features[feat]
+            if not isinstance(vals, list):
+                vals = [str(vals)]
+            lines.append("{} = {}".format(json.dumps(feat), json.dumps(vals)))
+        lines.append("")
+    normal_deps = [d for d in (deps or []) if not d.get("target")]
+    target_groups = {}
+    for d in deps or []:
+        if d.get("target"):
+            target_groups.setdefault(d["target"], []).append(d)
+    if normal_deps:
+        lines.append("[dependencies]")
+        for d in sorted(normal_deps, key=lambda x: (x["alias"], x["package"])):
+            parts = [
+                "package = {}".format(json.dumps(d["package"])),
+                "version = {}".format(json.dumps(d["req"])),
+            ]
+            if d.get("features"):
+                parts.append("features = {}".format(json.dumps(sorted(set(d["features"])))))
+            if not d.get("default_features", True):
+                parts.append("default-features = false")
+            if d.get("optional"):
+                parts.append("optional = true")
+            lines.append("{} = {{ {} }}".format(json.dumps(d["alias"]), ", ".join(parts)))
+        lines.append("")
+    for target_cfg in sorted(target_groups):
+        lines.append("[target.{}.dependencies]".format(json.dumps(target_cfg)))
+        for d in sorted(target_groups[target_cfg], key=lambda x: (x["alias"], x["package"])):
+            parts = [
+                "package = {}".format(json.dumps(d["package"])),
+                "version = {}".format(json.dumps(d["req"])),
+            ]
+            if d.get("features"):
+                parts.append("features = {}".format(json.dumps(sorted(set(d["features"])))))
+            if not d.get("default_features", True):
+                parts.append("default-features = false")
+            if d.get("optional"):
+                parts.append("optional = true")
+            lines.append("{} = {{ {} }}".format(json.dumps(d["alias"]), ", ".join(parts)))
+        lines.append("")
+    cargo_toml = ("\n".join(lines) + "\n").encode("utf-8")
+    lib_rs = b"pub fn f() {}\n"
+    raw_tar = io.BytesIO()
+    with tarfile.open(fileobj=raw_tar, mode="w", format=tarfile.GNU_FORMAT) as tar:
+        for rel, data in [
+            ("{}/Cargo.toml".format(prefix), cargo_toml),
+            ("{}/src/lib.rs".format(prefix), lib_rs),
+        ]:
+            info = tarfile.TarInfo(name=rel)
+            info.size = len(data)
+            info.mtime = 0
+            info.uid = 0
+            info.gid = 0
+            info.uname = ""
+            info.gname = ""
+            info.mode = 0o644
+            tar.addfile(info, io.BytesIO(data))
+    gz_buf = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=gz_buf, mtime=0) as gz:
+        gz.write(raw_tar.getvalue())
+    crate_bytes = gz_buf.getvalue()
+    cksum = hashlib.sha256(crate_bytes).hexdigest()
+    reg_dir.mkdir(parents=True, exist_ok=True)
+    (reg_dir / "{}.crate".format(prefix)).write_bytes(crate_bytes)
+    if len(name) == 1:
+        idx_path = reg_dir / "index" / "1" / name
+    elif len(name) == 2:
+        idx_path = reg_dir / "index" / "2" / name
+    elif len(name) == 3:
+        idx_path = reg_dir / "index" / "3" / name[0] / name
+    else:
+        idx_path = reg_dir / "index" / name[:2] / name[2:4] / name
+    idx_path.parent.mkdir(parents=True, exist_ok=True)
+    idx_deps = []
+    for d in sorted(deps or [], key=lambda x: (x["alias"], x["package"], x.get("target") or "")):
+        idx_deps.append(
+            {
+                "name": d["alias"],
+                "package": d["package"] if d["package"] != d["alias"] else None,
+                "req": d["req"],
+                "features": sorted(set(d.get("features", []))),
+                "optional": bool(d.get("optional", False)),
+                "default_features": bool(d.get("default_features", True)),
+                "target": d.get("target"),
+                "kind": d.get("kind", "normal"),
+            }
+        )
+    entry = {
+        "name": name,
+        "vers": version,
+        "deps": idx_deps,
+        "cksum": cksum,
+        "features": features or {},
+        "yanked": bool(yanked),
+    }
+    with open(idx_path, "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(entry, sort_keys=True) + "\n")
+    return cksum
+
+
+def build_local_registry_cargo_home(
+    registry_path: pathlib.Path, work_dir: pathlib.Path
+) -> pathlib.Path:
+    """Materialize a real offline Cargo local-registry + CARGO_HOME from registry.json."""
+    reg_doc = audit_module.load_registry(registry_path)
+    reg_dir = work_dir / "local-reg"
+    cargo_home = work_dir / "cargo-home"
+    if reg_dir.exists():
+        shutil.rmtree(reg_dir)
+    if cargo_home.exists():
+        shutil.rmtree(cargo_home)
+    reg_dir.mkdir(parents=True)
+    cargo_home.mkdir(parents=True)
+    for name in sorted(reg_doc["crates"]):
+        crate = reg_doc["crates"][name]
+        for ver in sorted(crate["versions"], key=lambda v: audit_module.parse_semver(v["version"])):
+            add_deterministic_local_crate(
+                reg_dir,
+                name,
+                ver["version"],
+                deps=ver["dependencies"],
+                features=ver.get("features", {}),
+                yanked=ver.get("yanked", False),
+            )
+    (cargo_home / "config.toml").write_text(
+        '[source.crates-io]\nreplace-with = "local-reg"\n\n'
+        '[source.local-reg]\nlocal-registry = {}\n'.format(json.dumps(str(reg_dir))),
+        encoding="utf-8",
+    )
+    return cargo_home
 
 
 def read_json(path):
@@ -66,6 +224,7 @@ class AuditCase(unittest.TestCase):
         self.addCleanup(self.tempdir.cleanup)
         self.tmp = pathlib.Path(self.tempdir.name)
         self._checkouts = {}
+        self._cargo_homes = {}
         self._config_counter = 0
 
     def _git(self, cwd, *args, env=None):
@@ -139,6 +298,14 @@ class AuditCase(unittest.TestCase):
                 consumer["sha"] = sha
             else:
                 consumer["checkout"] = str(path)
+        if not raw.get("cargo_home") and raw.get("registry"):
+            reg_key = str(pathlib.Path(raw["registry"]).resolve())
+            if reg_key not in self._cargo_homes:
+                reg_work = self.tmp / "reg-home-{}".format(len(self._cargo_homes) + 1)
+                self._cargo_homes[reg_key] = build_local_registry_cargo_home(
+                    pathlib.Path(reg_key), reg_work
+                )
+            raw["cargo_home"] = str(self._cargo_homes[reg_key])
         self._config_counter += 1
         out = self.tmp / "prepared-config-{}.json".format(self._config_counter)
         out.write_text(json.dumps(raw, sort_keys=True, indent=2) + "\n", encoding="utf-8")
@@ -1258,56 +1425,41 @@ class ReviewRegressionTests(AuditCase):
 
     def test_candidate_validation_is_charged_to_resolution_budget(self):
         registry = audit_module.load_registry(FIXTURES / "registry.json")
-        _package, roots = audit_module.read_workspace_roots(
-            FIXTURES / "consumer-compatible" / "Cargo.toml"
+        checkout, _sha = self.prepare_checkout(FIXTURES / "consumer-compatible")
+        cargo_home = build_local_registry_cargo_home(
+            FIXTURES / "registry.json", self.tmp / "budget-reg"
         )
-        lock = audit_module.read_lock_versions(
-            FIXTURES / "consumer-compatible" / "Cargo.lock"
-        )
+        _package, roots = audit_module.read_workspace_roots(checkout / "Cargo.toml")
+        lock = audit_module.read_lock_versions(checkout / "Cargo.lock")
+        baseline_lock_text = (checkout / "Cargo.lock").read_text(encoding="utf-8")
         resolve_calls = []
+        targeted_calls = []
         validate_calls = []
         original_resolve = audit_module.resolve_registry
-        original_validate = audit_module.materialize_and_check
+        original_targeted = audit_module._run_targeted_lock_update
+        original_validate = audit_module.validate_candidate_offline
 
         def counting_resolve(*args, **kwargs):
             resolve_calls.append(1)
             return original_resolve(*args, **kwargs)
+
+        def counting_targeted(*args, **kwargs):
+            targeted_calls.append(1)
+            return original_targeted(*args, **kwargs)
 
         def counting_validate(*args, **kwargs):
             validate_calls.append(1)
             return original_validate(*args, **kwargs)
 
         audit_module.resolve_registry = counting_resolve
-        audit_module.materialize_and_check = counting_validate
+        audit_module._run_targeted_lock_update = counting_targeted
+        audit_module.validate_candidate_offline = counting_validate
         try:
             work = self.tmp / "budget-val-ok"
             work.mkdir()
-            # 1 initial + 1 solo precheck + 1 combo = 3 resolve_registry calls.
-            # With cap=3, candidate validation must NOT run as a 4th attempt.
+            # 1 targeted lock update + 1 initial + 1 solo precheck + 1 combo = 4 attempts.
+            # With cap=4, candidate validation must NOT run as a 5th attempt.
             exhausted = audit_module.search_fix(
-                registry,
-                roots,
-                "tlinalg",
-                {"min": "0.17.1", "line": "0.17"},
-                lock,
-                ["colmat", "threadteam", "tlinalg"],
-                False,
-                3,
-                checker=CHECKER,
-                inventory=INVENTORY,
-                target_triple="aarch64-apple-darwin",
-                work=work,
-            )
-            self.assertEqual(exhausted["outcome"], "bounded_exhausted")
-            self.assertTrue(exhausted["exhausted"])
-            self.assertEqual(exhausted["attempts"], 3)
-            self.assertEqual(len(resolve_calls) + len(validate_calls), 3)
-            self.assertEqual(len(validate_calls), 0)
-
-            resolve_calls.clear()
-            validate_calls.clear()
-            # With cap=4, candidate validation runs as the 4th attempt and is counted.
-            ok = audit_module.search_fix(
                 registry,
                 roots,
                 "tlinalg",
@@ -1320,14 +1472,390 @@ class ReviewRegressionTests(AuditCase):
                 inventory=INVENTORY,
                 target_triple="aarch64-apple-darwin",
                 work=work,
+                baseline_lock_text=baseline_lock_text,
+                baseline_checkout=checkout,
+                cargo_home=cargo_home,
+            )
+            self.assertEqual(exhausted["outcome"], "bounded_exhausted")
+            self.assertTrue(exhausted["exhausted"])
+            self.assertEqual(exhausted["attempts"], 4)
+            self.assertEqual(
+                len(resolve_calls) + len(targeted_calls) + len(validate_calls), 4
+            )
+            self.assertEqual(len(targeted_calls), 1)
+            self.assertEqual(len(validate_calls), 0)
+
+            resolve_calls.clear()
+            targeted_calls.clear()
+            validate_calls.clear()
+            # With cap=5, candidate validation runs as the 5th attempt and is counted.
+            ok = audit_module.search_fix(
+                registry,
+                roots,
+                "tlinalg",
+                {"min": "0.17.1", "line": "0.17"},
+                lock,
+                ["colmat", "threadteam", "tlinalg"],
+                False,
+                5,
+                checker=CHECKER,
+                inventory=INVENTORY,
+                target_triple="aarch64-apple-darwin",
+                work=work,
+                baseline_lock_text=baseline_lock_text,
+                baseline_checkout=checkout,
+                cargo_home=cargo_home,
             )
             self.assertEqual(ok["outcome"], "proposed")
-            self.assertEqual(ok["attempts"], 4)
+            self.assertEqual(ok["attempts"], 5)
+            self.assertEqual(len(targeted_calls), 1)
             self.assertEqual(len(validate_calls), 1)
-            self.assertEqual(len(resolve_calls) + len(validate_calls), ok["attempts"])
+            self.assertEqual(
+                len(resolve_calls) + len(targeted_calls) + len(validate_calls),
+                ok["attempts"],
+            )
         finally:
             audit_module.resolve_registry = original_resolve
-            audit_module.materialize_and_check = original_validate
+            audit_module._run_targeted_lock_update = original_targeted
+            audit_module.validate_candidate_offline = original_validate
+
+    def test_downstreams_config_enables_published_probe_and_resolves_latest(self):
+        pins = read_json(ROOT / "stack" / "audit" / "downstreams.json")
+        probed = [
+            d for d in pins["downstreams"]
+            if d.get("published_probe") or d.get("published")
+        ]
+        self.assertTrue(
+            probed,
+            "scheduled downstreams.json must enable at least one published probe",
+        )
+        probe_pkg = probed[0]["published_probe"]["package"]
+        self.assertIn(probe_pkg, pins["registry_packages"])
+
+        # resolve_published_probe_specs resolves 'latest' to the highest stable
+        # non-yanked version.
+        fake_registry = {
+            "crates": {
+                probe_pkg: {
+                    "versions": [
+                        {"version": "0.14.0", "yanked": False},
+                        {"version": "0.15.1", "yanked": False},
+                        {"version": "0.15.2", "yanked": True},
+                        {"version": "0.16.0-rc.1", "yanked": False},
+                    ]
+                }
+            }
+        }
+        consumers = [
+            {
+                "id": "tenferro-rs",
+                "published": {"package": probe_pkg, "version": "latest"},
+                "published_probe": {"package": probe_pkg, "version": "latest"},
+            }
+        ]
+        prepare_module.resolve_published_probe_specs(consumers, fake_registry)
+        self.assertEqual(consumers[0]["published"]["version"], "0.15.1")
+        self.assertEqual(consumers[0]["published_probe"]["version"], "0.15.1")
+
+    def test_prepare_snapshot_preserves_external_optional_and_target_deps(self):
+        fake_index = {
+            "colmat": [
+                {
+                    "name": "colmat",
+                    "vers": "0.37.0",
+                    "yanked": False,
+                    "deps": [
+                        {
+                            "name": "external-helper",
+                            "req": "^1.0",
+                            "features": ["std"],
+                            "optional": False,
+                            "default_features": True,
+                            "target": 'cfg(target_arch = "x86_64")',
+                            "kind": "normal",
+                        },
+                        {
+                            "name": "threadteam",
+                            "req": "^0.7.4",
+                            "features": [],
+                            "optional": True,
+                            "default_features": False,
+                            "target": None,
+                            "kind": "normal",
+                        },
+                    ],
+                    "features": {"threadteam": ["dep:threadteam"]},
+                }
+            ]
+        }
+        orig_fetch = prepare_module.fetch_index_entries
+        prepare_module.fetch_index_entries = lambda name: fake_index.get(name, [])
+        try:
+            reg = prepare_module.build_registry(["colmat"])
+        finally:
+            prepare_module.fetch_index_entries = orig_fetch
+        reqs = reg["crates"]["colmat"]["versions"][0]["requirements"]
+        by_pkg = {r["package"]: r for r in reqs}
+        self.assertIn("external-helper", by_pkg)
+        self.assertEqual(by_pkg["external-helper"]["target"], 'cfg(target_arch = "x86_64")')
+        self.assertFalse(by_pkg["external-helper"]["optional"])
+        self.assertIn("threadteam", by_pkg)
+        self.assertTrue(by_pkg["threadteam"]["optional"])
+        self.assertFalse(by_pkg["threadteam"]["default_features"])
+
+    def test_published_probe_uses_actual_crates_with_external_optional_and_target_semantics(self):
+        # No generated path-stub helper should exist in audit.py.
+        self.assertFalse(hasattr(audit_module, "materialize_scratch"))
+
+        reg_dir = self.tmp / "real-probe-reg"
+        add_deterministic_local_crate(reg_dir, "threadteam", "0.6.1")
+        add_deterministic_local_crate(reg_dir, "threadteam", "0.7.4")
+        add_deterministic_local_crate(
+            reg_dir,
+            "colmat",
+            "0.36.0",
+            deps=[{"alias": "threadteam", "package": "threadteam", "req": "=0.6.1"}],
+        )
+        # Non-managed transitive crate (outside inventory.json and registry.json)
+        # that pulls in threadteam =0.6.1.
+        add_deterministic_local_crate(
+            reg_dir,
+            "unmanaged-bridge",
+            "1.0.0",
+            deps=[{"alias": "threadteam", "package": "threadteam", "req": "=0.6.1"}],
+        )
+        # Published crate with:
+        # - direct threadteam =0.7.4
+        # - target-specific x86_64 dependency on unmanaged-bridge -> threadteam =0.6.1
+        # - optional feature-gated dependency on colmat =0.36.0 -> threadteam =0.6.1
+        add_deterministic_local_crate(
+            reg_dir,
+            "pub-lib",
+            "0.5.0",
+            deps=[
+                {"alias": "threadteam", "package": "threadteam", "req": "=0.7.4"},
+                {
+                    "alias": "unmanaged-bridge",
+                    "package": "unmanaged-bridge",
+                    "req": "=1.0.0",
+                    "target": 'cfg(target_arch = "x86_64")',
+                },
+                {
+                    "alias": "colmat",
+                    "package": "colmat",
+                    "req": "=0.36.0",
+                    "optional": True,
+                },
+            ],
+            features={"legacy": ["dep:colmat"]},
+        )
+        cargo_home = self.tmp / "real-probe-cargo-home"
+        cargo_home.mkdir()
+        (cargo_home / "config.toml").write_text(
+            '[source.crates-io]\nreplace-with = "local-reg"\n\n'
+            '[source.local-reg]\nlocal-registry = {}\n'.format(json.dumps(str(reg_dir))),
+            encoding="utf-8",
+        )
+        # Registry snapshot intentionally omits unmanaged-bridge to prove the
+        # probe resolves actual published crates via Cargo rather than stubs.
+        reg_json = self.tmp / "real-probe-registry.json"
+        reg_json.write_text(
+            json.dumps(
+                {
+                    "schema": 1,
+                    "source": "real-local-registry",
+                    "renames": {},
+                    "crates": {
+                        "threadteam": {
+                            "versions": [
+                                {"version": "0.6.1", "requirements": {}},
+                                {"version": "0.7.4", "requirements": {}},
+                            ]
+                        }
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        checkout, sha = self.prepare_checkout(FIXTURES / "consumer-stale-published")
+
+        def run_probe_for(target, probe_features=()):
+            cfg = {
+                "schema": 1,
+                "registry": str(reg_json),
+                "inventory": str(INVENTORY),
+                "cargo_home": str(cargo_home),
+                "run_time": "2026-12-20T00:00:00Z",
+                "consumers": [
+                    {
+                        "id": "pub-consumer",
+                        "repository": "tensor4all/pub-consumer",
+                        "root": ".",
+                        "sha": sha,
+                        "checkout": str(checkout),
+                        "manifest": "Cargo.toml",
+                        "configurations": [
+                            {
+                                "id": "cfg",
+                                "target": target,
+                                "features": [],
+                                "default_features": True,
+                            }
+                        ],
+                        "published": {"package": "pub-lib", "version": "0.5.0"},
+                        "published_probe": {
+                            "package": "pub-lib",
+                            "version": "0.5.0",
+                            "features": list(probe_features),
+                            "default_features": True,
+                        },
+                    }
+                ],
+            }
+            cfg_path = self.write_config(
+                "probe-{}-{}.json".format(target, "_".join(probe_features) or "none"),
+                cfg,
+            )
+            return self.run_cli(cfg_path, expect=0)[1]
+
+        # On x86_64, the non-managed target dep unmanaged-bridge activates and
+        # splits threadteam -> actionable stale_published_downstream!
+        rep_x86 = run_probe_for("x86_64-unknown-linux-gnu")
+        stale_x86 = self.decisions(
+            rep_x86, reason="stale_published_downstream", status="actionable"
+        )
+        self.assertEqual(len(stale_x86), 1)
+        self.assertEqual(stale_x86[0]["managed_name"], "threadteam")
+        self.assertTrue(
+            any("unmanaged-bridge" in " ".join(p) for p in stale_x86[0]["constraint_paths"])
+        )
+
+        # On aarch64 without 'legacy', neither the x86_64 dep nor the optional
+        # dep is active -> clean!
+        rep_arm = run_probe_for("aarch64-apple-darwin")
+        self.assertFalse(
+            self.decisions(rep_arm, reason="stale_published_downstream")
+        )
+        self.assertTrue(
+            any(
+                item["kind"] == "published_probe" and item["state"] == "clean"
+                for item in rep_arm["coverage"]["tested"]
+            )
+        )
+
+        # On aarch64 WITH feature 'legacy', optional colmat=0.36.0 activates ->
+        # actionable split!
+        rep_opt = run_probe_for("aarch64-apple-darwin", probe_features=["legacy"])
+        stale_opt = self.decisions(
+            rep_opt, reason="stale_published_downstream", status="actionable"
+        )
+        self.assertEqual(len(stale_opt), 1)
+        self.assertEqual(stale_opt[0]["managed_name"], "threadteam")
+
+    def test_coordinated_fix_fails_closed_when_replacement_crate_missing_from_cache(self):
+        # Build a local registry containing ONLY the currently locked versions
+        # (tlinalg 0.17.0), omitting the replacement target (tlinalg 0.17.1) even
+        # though registry.json lists 0.17.1.
+        partial_reg_dir = self.tmp / "partial-cache-reg"
+        add_deterministic_local_crate(partial_reg_dir, "threadteam", "0.7.4")
+        add_deterministic_local_crate(
+            partial_reg_dir,
+            "colmat",
+            "0.37.0",
+            deps=[{"alias": "threadteam", "package": "threadteam", "req": "=0.7.4"}],
+        )
+        add_deterministic_local_crate(
+            partial_reg_dir,
+            "tlinalg",
+            "0.17.0",
+            deps=[{"alias": "threadteam", "package": "threadteam", "req": "=0.7.4"}],
+        )
+        partial_cargo_home = self.tmp / "partial-cache-home"
+        partial_cargo_home.mkdir()
+        (partial_cargo_home / "config.toml").write_text(
+            '[source.crates-io]\nreplace-with = "local-reg"\n\n'
+            '[source.local-reg]\nlocal-registry = {}\n'.format(
+                json.dumps(str(partial_reg_dir))
+            ),
+            encoding="utf-8",
+        )
+        raw = self.abspath_fixture_config("config-mandatory.json")
+        raw["cargo_home"] = str(partial_cargo_home)
+        cfg_path = self.write_config("mandatory-missing-replacement.json", raw)
+        _, report = self.run_cli(cfg_path, expect=1)
+        self.assertFalse(report["complete"])
+        self.assertFalse(
+            self.decisions(report, reason="mandatory_minimum_missed", status="actionable")
+        )
+        missing = self.decisions(report, reason="missing_cache", status="unknown")
+        self.assertEqual(len(missing), 1)
+        self.assertEqual(missing[0]["managed_name"], "tlinalg")
+        self.assertIn(
+            "missing_cache",
+            [item["reason"] for item in report["scopes"]["missing"]],
+        )
+
+    def test_prepare_offline_cache_fetches_published_probe_and_replacement_targets(self):
+        # Use a local registry as the crates.io source inside cargo_home and
+        # verify prepare_offline_cache fetches locked consumer deps, published
+        # probe crates, and newer replacement targets.
+        reg_dir = self.tmp / "prep-local-reg"
+        add_deterministic_local_crate(reg_dir, "threadteam", "0.7.4")
+        add_deterministic_local_crate(
+            reg_dir,
+            "colmat",
+            "0.37.0",
+            deps=[{"alias": "threadteam", "package": "threadteam", "req": "=0.7.4"}],
+        )
+        add_deterministic_local_crate(
+            reg_dir,
+            "tlinalg",
+            "0.17.0",
+            deps=[{"alias": "threadteam", "package": "threadteam", "req": "=0.7.4"}],
+        )
+        add_deterministic_local_crate(
+            reg_dir,
+            "tlinalg",
+            "0.17.1",
+            deps=[{"alias": "threadteam", "package": "threadteam", "req": "=0.7.4"}],
+        )
+        add_deterministic_local_crate(
+            reg_dir,
+            "pub-crate",
+            "0.2.0",
+            deps=[{"alias": "colmat", "package": "colmat", "req": "=0.37.0"}],
+        )
+        cargo_home = self.tmp / "prep-cargo-home"
+        cargo_home.mkdir()
+        (cargo_home / "config.toml").write_text(
+            '[source.crates-io]\nreplace-with = "local-reg"\n\n'
+            '[source.local-reg]\nlocal-registry = {}\n'.format(json.dumps(str(reg_dir))),
+            encoding="utf-8",
+        )
+        checkout, sha = self.prepare_checkout(FIXTURES / "consumer-compatible")
+        consumers = [
+            {
+                "id": "compat",
+                "checkout_path": checkout,
+                "manifest": "Cargo.toml",
+                "published": {"package": "pub-crate", "version": "0.2.0"},
+                "published_probe": {"package": "pub-crate", "version": "0.2.0"},
+            }
+        ]
+        info = prepare_module.prepare_offline_cache(
+            consumers,
+            cargo_home,
+            replacement_targets=[("tlinalg", "0.17.1")],
+        )
+        self.assertEqual(
+            info["prefetched_published_probes"],
+            [{"consumer": "compat", "package": "pub-crate", "version": "0.2.0"}],
+        )
+        self.assertEqual(
+            info["prefetched_targets"],
+            [{"package": "tlinalg", "version": "0.17.1"}],
+        )
+        self.assertEqual(info["prefetch_warnings"], [])
 
     def test_ignored_cargo_config_is_rejected_and_excluded_from_scan_copy(self):
         raw = self.abspath_fixture_config("config-195-clean.json")

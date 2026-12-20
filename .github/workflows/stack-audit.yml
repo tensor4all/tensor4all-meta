@@ -78,6 +78,7 @@ jobs:
         run: |
           python3 scripts/stack/prepare-audit-snapshot.py \
             --pins stack/audit/downstreams.json \
+            --requirements stack/requirements.json \
             --output-dir snapshot
       - name: read-only snapshot audit
         run: |

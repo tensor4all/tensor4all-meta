@@ -1,7 +1,0 @@
-[package]
-name = "tcontract-exec"
-version = "0.17.0"
-edition = "2021"
-
-[dependencies]
-threadteam = { version = "=0.6.1", path = "../threadteam-0.6.1" }

@@ -344,7 +344,14 @@ def normalize_dependencies(value, renames: Dict[str, str]) -> List[dict]:
             deps.append(_normalize_dep(key, spec, renames))
     else:
         raise AuditError("requirements must be an object or list")
-    deps.sort(key=lambda item: (item["alias"], item["package"]))
+    deps.sort(
+        key=lambda item: (
+            item["alias"],
+            item["package"],
+            item.get("target") or "",
+            bool(item.get("optional", False)),
+        )
+    )
     return deps
 
 
@@ -365,12 +372,21 @@ def _normalize_dep(key, spec, renames: Dict[str, str]) -> dict:
     features = spec.get("features", [])
     if not isinstance(features, list) or any(not isinstance(f, str) for f in features):
         raise AuditError("dependency {} features must be a list of strings".format(key))
+    target = spec.get("target")
+    if target is not None and not isinstance(target, str):
+        raise AuditError("dependency {} target must be a string or null".format(key))
+    kind = spec.get("kind", "normal")
+    if not isinstance(kind, str) or not kind:
+        raise AuditError("dependency {} kind must be a string".format(key))
     return {
         "alias": key,
         "package": package,
         "req": req,
         "features": sorted(set(features)),
         "default_features": bool(spec.get("default_features", True)),
+        "optional": bool(spec.get("optional", False)),
+        "target": target,
+        "kind": kind,
         "source": spec.get("source", CRATES_IO_SOURCE),
     }
 
@@ -553,12 +569,64 @@ def _allowed_versions(registry: dict, package: str, allow_prerelease: bool) -> L
     return result
 
 
+def _active_optional_deps(
+    version_entry: dict,
+    requested_features: Sequence[str],
+    default_features: bool,
+) -> set:
+    """Return optional dependency aliases activated by requested/default features."""
+    features_map = version_entry.get("features") or {}
+    optional_aliases = {
+        dep["alias"]
+        for dep in version_entry.get("dependencies", [])
+        if dep.get("optional")
+    }
+    if not optional_aliases:
+        return set()
+    queue: List[str] = list(requested_features or [])
+    if default_features and "default" in features_map:
+        queue.append("default")
+    seen_features = set()
+    activated = set()
+    while queue:
+        feat = queue.pop(0)
+        if feat in seen_features:
+            continue
+        seen_features.add(feat)
+        if feat in optional_aliases and feat not in features_map:
+            activated.add(feat)
+        entries = features_map.get(feat, [])
+        if not isinstance(entries, list):
+            continue
+        for item in entries:
+            if not isinstance(item, str) or not item:
+                continue
+            if item.startswith("dep:"):
+                alias = item[4:]
+                if alias in optional_aliases:
+                    activated.add(alias)
+            elif "/" in item:
+                dep_part = item.split("/", 1)[0]
+                if not dep_part.endswith("?"):
+                    if dep_part in optional_aliases:
+                        activated.add(dep_part)
+            else:
+                if item in optional_aliases:
+                    activated.add(item)
+                queue.append(item)
+    return activated
+
+
 def resolve_registry(
     registry: dict,
     roots: Sequence[dict],
     allow_prerelease: bool = False,
+    ignore_external: bool = False,
 ) -> dict:
     """Deterministic Cargo-like resolution over the frozen registry snapshot.
+
+    Used for bounded candidate discovery; actual clean/tested verification
+    always runs Cargo offline against actual published crates in CARGO_HOME.
 
     Returns {"nodes": {(name, version): node}, "root_edges": [...],
     "edges": [...], "selected": {name: [versions]}}.  Nodes may have more than
@@ -575,10 +643,14 @@ def resolve_registry(
 
     while queue:
         parent_key, dep, path = queue.pop(0)
+        if dep.get("kind", "normal") != "normal":
+            continue
         package = dep["package"]
         req = dep["req"]
         path_for_error = path + [{"from": _key_label(parent_key), "alias": dep["alias"],
                                   "package": package, "requirement": req}]
+        if ignore_external and parent_key is not None and package not in registry["crates"]:
+            continue
         candidates = _allowed_versions(registry, package, allow_prerelease)
         matching = [v for v in candidates if requirement_matches(req, v["version"])]
         if not matching:
@@ -602,6 +674,8 @@ def resolve_registry(
         if existing:
             existing.sort(key=lambda key: parse_semver(key[1]), reverse=True)
             selected_key = existing[0]
+            node = nodes[selected_key]
+            chosen = node["_version_entry"]
         else:
             # Choose the highest matching published version.
             chosen = matching[0]
@@ -614,11 +688,34 @@ def resolve_registry(
                 "dependencies": chosen["dependencies"],
                 "dep_edges": {},
                 "features": chosen["features"],
+                "_version_entry": chosen,
+                "_activated_deps": set(),
             }
             nodes[selected_key] = node
-            child_deps = sorted(chosen["dependencies"], key=lambda d: (d["alias"], d["package"]))
-            for child_dep in child_deps:
-                queue.append((selected_key, child_dep, path_for_error))
+        active_opt = _active_optional_deps(
+            chosen,
+            dep.get("features", []),
+            bool(dep.get("default_features", True)),
+        )
+        child_deps = sorted(
+            chosen["dependencies"],
+            key=lambda d: (d["alias"], d["package"], d.get("target") or ""),
+        )
+        for child_dep in child_deps:
+            if child_dep.get("kind", "normal") != "normal":
+                continue
+            if child_dep.get("optional") and child_dep["alias"] not in active_opt:
+                continue
+            dep_sig = (
+                child_dep["alias"],
+                child_dep["package"],
+                child_dep["req"],
+                child_dep.get("target") or "",
+            )
+            if dep_sig in node["_activated_deps"]:
+                continue
+            node["_activated_deps"].add(dep_sig)
+            queue.append((selected_key, child_dep, path_for_error))
         edge = {
             "parent": _key_label(parent_key),
             "parent_key": parent_key,
@@ -686,66 +783,315 @@ def _toml_string(value: str) -> str:
     return json.dumps(value)
 
 
-def materialize_scratch(
-    registry: dict,
-    roots: Sequence[dict],
-    graph: dict,
+def _strip_toml_comment(line: str) -> Tuple[str, str]:
+    in_double = False
+    in_single = False
+    escaped = False
+    for idx, ch in enumerate(line):
+        if escaped:
+            escaped = False
+            continue
+        if in_double:
+            if ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_double = False
+        elif in_single:
+            if ch == "'":
+                in_single = False
+        else:
+            if ch == '"':
+                in_double = True
+            elif ch == "'":
+                in_single = True
+            elif ch == "#":
+                return line[:idx], line[idx:]
+    return line, ""
+
+
+def _parse_section_header(text: str) -> Optional[List[str]]:
+    stripped = text.strip()
+    if not stripped.startswith("[") or stripped.startswith("[[") or not stripped.endswith("]"):
+        return None
+    inner = stripped[1:-1].strip()
+    if not inner:
+        return None
+    parts: List[str] = []
+    buf: List[str] = []
+    in_double = False
+    in_single = False
+    escaped = False
+    for ch in inner:
+        if escaped:
+            buf.append(ch)
+            escaped = False
+            continue
+        if in_double:
+            if ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_double = False
+            else:
+                buf.append(ch)
+        elif in_single:
+            if ch == "'":
+                in_single = False
+            else:
+                buf.append(ch)
+        else:
+            if ch == '"':
+                in_double = True
+            elif ch == "'":
+                in_single = True
+            elif ch == ".":
+                parts.append("".join(buf).strip())
+                buf = []
+            else:
+                buf.append(ch)
+    parts.append("".join(buf).strip())
+    return parts
+
+
+def _section_dep_kind(parts: Optional[List[str]]) -> Tuple[Optional[str], Optional[str]]:
+    """Return (table_kind, subtable_alias) for normal dependency sections."""
+    if not parts:
+        return None, None
+    if parts == ["dependencies"]:
+        return "table", None
+    if len(parts) == 2 and parts[0] == "dependencies":
+        return "subtable", parts[1]
+    if parts == ["workspace", "dependencies"]:
+        return "table", None
+    if len(parts) == 3 and parts[0] == "workspace" and parts[1] == "dependencies":
+        return "subtable", parts[2]
+    if len(parts) == 3 and parts[0] == "target" and parts[2] == "dependencies":
+        return "table", None
+    if len(parts) == 4 and parts[0] == "target" and parts[2] == "dependencies":
+        return "subtable", parts[3]
+    return None, None
+
+
+def _lookup_section_table(doc: dict, parts: List[str]):
+    cur = doc
+    for key in parts:
+        if not isinstance(cur, dict) or key not in cur:
+            return None
+        cur = cur[key]
+    return cur
+
+
+def _replace_inline_version(statement: str, new_req: str) -> Optional[str]:
+    """Replace version = "..." inside a TOML inline table statement."""
+    pattern = re.compile(r'(\bversion\s*=\s*)(?:"(?:[^"\\]|\\.)*"|\'[^\']*\')')
+    replaced, count = pattern.subn(
+        lambda m: m.group(1) + _toml_string(new_req),
+        statement,
+        count=1,
+    )
+    return replaced if count == 1 else None
+
+
+def _apply_manifest_overrides_single(
+    manifest_path: pathlib.Path,
+    overrides: Dict[str, str],
+    renames: Dict[str, str],
+) -> Tuple[int, List[str]]:
+    """Update registry version requirements in one Cargo.toml in place.
+
+    Preserves aliases, features, default-features, optional, target tables,
+    comments, and non-managed dependencies. Refuses to rewrite path/git deps.
+    Returns (updated_count, errors).
+    """
+    original_text = manifest_path.read_text(encoding="utf-8")
+    try:
+        doc = tomllib.loads(original_text)
+    except tomllib.TOMLDecodeError as exc:
+        return 0, ["cannot parse {}: {}".format(manifest_path.name, exc)]
+
+    lines = original_text.splitlines(keepends=True)
+    out_lines: List[str] = []
+    errors: List[str] = []
+    updated = 0
+    current_parts: Optional[List[str]] = None
+    section_kind: Optional[str] = None
+    subtable_alias: Optional[str] = None
+    subtable_target_req: Optional[str] = None
+    subtable_replaced = False
+
+    def resolve_canonical(alias: str, spec) -> Optional[str]:
+        if isinstance(spec, str):
+            pkg = alias
+        elif isinstance(spec, dict):
+            if spec.get("workspace"):
+                return None
+            pkg = spec.get("package") or alias
+        else:
+            return None
+        return renames.get(pkg, pkg)
+
+    idx = 0
+    while idx < len(lines):
+        raw_line = lines[idx]
+        code, comment = _strip_toml_comment(raw_line.rstrip("\r\n"))
+        newline = "\r\n" if raw_line.endswith("\r\n") else ("\n" if raw_line.endswith("\n") else "")
+        header = _parse_section_header(code)
+        if header is not None:
+            current_parts = header
+            section_kind, subtable_alias = _section_dep_kind(header)
+            subtable_target_req = None
+            subtable_replaced = False
+            if section_kind == "subtable" and subtable_alias is not None:
+                spec = _lookup_section_table(doc, header)
+                canonical = resolve_canonical(subtable_alias, spec)
+                if canonical and canonical in overrides:
+                    if isinstance(spec, dict) and ("path" in spec or "git" in spec):
+                        errors.append(
+                            "cannot rewrite non-registry dependency {} (path/git source preserved)".format(
+                                canonical
+                            )
+                        )
+                    else:
+                        subtable_target_req = overrides[canonical]
+            out_lines.append(raw_line)
+            idx += 1
+            continue
+
+        if section_kind == "subtable" and subtable_target_req is not None and not subtable_replaced:
+            match = re.match(r'^(\s*version\s*=\s*)(?:"(?:[^"\\]|\\.)*"|\'[^\']*\')(\s*)$', code)
+            if match:
+                out_lines.append(
+                    match.group(1)
+                    + _toml_string(subtable_target_req)
+                    + match.group(2)
+                    + comment
+                    + newline
+                )
+                subtable_replaced = True
+                updated += 1
+                idx += 1
+                continue
+
+        if section_kind == "table" and current_parts is not None and "=" in code:
+            key_match = re.match(r'^\s*(?:"([^"]+)"|\'([^\']+)\'|([A-Za-z0-9_-]+))\s*=(.*)$', code)
+            if key_match:
+                alias = key_match.group(1) or key_match.group(2) or key_match.group(3)
+                table = _lookup_section_table(doc, current_parts)
+                spec = table.get(alias) if isinstance(table, dict) else None
+                canonical = resolve_canonical(alias, spec)
+                if canonical and canonical in overrides:
+                    if isinstance(spec, dict) and ("path" in spec or "git" in spec):
+                        errors.append(
+                            "cannot rewrite non-registry dependency {} (path/git source preserved)".format(
+                                canonical
+                            )
+                        )
+                        out_lines.append(raw_line)
+                        idx += 1
+                        continue
+                    new_req = overrides[canonical]
+                    if isinstance(spec, str):
+                        str_match = re.match(
+                            r'^(\s*(?:"[^"]+"|\'[^\']+\'|[A-Za-z0-9_-]+)\s*=\s*)(?:"(?:[^"\\]|\\.)*"|\'[^\']*\')(\s*)$',
+                            code,
+                        )
+                        if str_match:
+                            out_lines.append(
+                                str_match.group(1)
+                                + _toml_string(new_req)
+                                + str_match.group(2)
+                                + comment
+                                + newline
+                            )
+                            updated += 1
+                            idx += 1
+                            continue
+                    elif isinstance(spec, dict):
+                        # Collect full inline table statement (single or multi-line).
+                        stmt_lines = [raw_line]
+                        depth = code.count("{") - code.count("}")
+                        while depth > 0 and idx + 1 < len(lines):
+                            idx += 1
+                            nxt = lines[idx]
+                            nxt_code, _ = _strip_toml_comment(nxt.rstrip("\r\n"))
+                            depth += nxt_code.count("{") - nxt_code.count("}")
+                            stmt_lines.append(nxt)
+                        stmt = "".join(stmt_lines)
+                        replaced = _replace_inline_version(stmt, new_req)
+                        if replaced is None:
+                            errors.append(
+                                "cannot locate version field for dependency {} in {}".format(
+                                    alias, manifest_path.name
+                                )
+                            )
+                            out_lines.append(stmt)
+                        else:
+                            out_lines.append(replaced)
+                            updated += 1
+                        idx += 1
+                        continue
+
+        out_lines.append(raw_line)
+        idx += 1
+
+    if errors:
+        return updated, errors
+    if updated > 0:
+        new_text = "".join(out_lines)
+        try:
+            tomllib.loads(new_text)
+        except tomllib.TOMLDecodeError as exc:
+            return 0, ["edited {} is invalid TOML: {}".format(manifest_path.name, exc)]
+        manifest_path.write_text(new_text, encoding="utf-8")
+    return updated, []
+
+
+def apply_manifest_overrides(
+    root_manifest: pathlib.Path,
+    overrides: Dict[str, str],
+    renames: Dict[str, str],
+) -> Tuple[int, List[str]]:
+    """Apply registry overrides across a package or workspace in a disposable copy."""
+    manifests = [root_manifest]
+    try:
+        root_doc = tomllib.loads(root_manifest.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        return 0, ["cannot read {}: {}".format(root_manifest.name, exc)]
+    workspace = root_doc.get("workspace")
+    if isinstance(workspace, dict) and isinstance(workspace.get("members"), list):
+        root_dir = root_manifest.parent
+        seen = {root_manifest.resolve()}
+        for pattern in workspace["members"]:
+            if not isinstance(pattern, str):
+                continue
+            for match in sorted(root_dir.glob(pattern)):
+                candidate = match / "Cargo.toml" if match.is_dir() else match
+                if candidate.is_file():
+                    resolved = candidate.resolve()
+                    if resolved not in seen:
+                        seen.add(resolved)
+                        manifests.append(candidate)
+    total = 0
+    errors: List[str] = []
+    for manifest in manifests:
+        count, errs = _apply_manifest_overrides_single(manifest, overrides, renames)
+        total += count
+        errors.extend(errs)
+    if not errors and total == 0 and overrides:
+        errors.append(
+            "no registry dependency entries matched overrides: {}".format(
+                ", ".join(sorted(overrides))
+            )
+        )
+    return total, errors
+
+
+def write_published_probe_manifest(
+    probe_roots: Sequence[dict],
     scratch: pathlib.Path,
-    target: str,
     consumer_name: str = "audit-probe",
 ) -> pathlib.Path:
-    """Write a disposable path-vendored Cargo workspace matching graph."""
+    """Write a minimal root manifest that depends on actual published crates."""
     scratch.mkdir(parents=True, exist_ok=True)
-    vendor = scratch / "vendor"
-    vendor.mkdir()
-    for (name, version), node in sorted(graph["nodes"].items()):
-        pkg_dir = vendor / "{}-{}".format(name, version)
-        (pkg_dir / "src").mkdir(parents=True)
-        (pkg_dir / "src" / "lib.rs").write_text("pub fn probe() {}\n", encoding="utf-8")
-        lines = [
-            "[package]",
-            "name = {}".format(_toml_string(name)),
-            "version = {}".format(_toml_string(version)),
-            "edition = \"2021\"",
-            "",
-        ]
-        features = node.get("features") or {}
-        if features:
-            lines.append("[features]")
-            for feat in sorted(features):
-                vals = features[feat]
-                if isinstance(vals, list):
-                    rendered = ", ".join(_toml_string(v) for v in vals)
-                else:
-                    rendered = _toml_string(str(vals))
-                lines.append("{} = [{}]".format(_toml_string(feat), rendered))
-            lines.append("")
-        if node["dep_edges"]:
-            lines.append("[dependencies]")
-            for alias in sorted(node["dep_edges"]):
-                info = node["dep_edges"][alias]
-                dep = info["dep"]
-                child_key = info["child_key"]
-                rel = "../{}-{}".format(child_key[0], child_key[1])
-                entry = [
-                    "package = {}".format(_toml_string(child_key[0])),
-                    "version = {}".format(_toml_string(dep["req"])),
-                    "path = {}".format(_toml_string(rel)),
-                ]
-                if dep.get("features"):
-                    entry.append(
-                        "features = [{}]".format(
-                            ", ".join(_toml_string(f) for f in dep["features"])
-                        )
-                    )
-                if not dep.get("default_features", True):
-                    entry.append("default-features = false")
-                lines.append(
-                    "{} = {{ {} }}".format(_toml_string(alias), ", ".join(entry))
-                )
-            lines.append("")
-        (pkg_dir / "Cargo.toml").write_text("\n".join(lines), encoding="utf-8")
-
     root_lines = [
         "[package]",
         "name = {}".format(_toml_string(consumer_name)),
@@ -753,32 +1099,25 @@ def materialize_scratch(
         "edition = \"2021\"",
         "",
         "[workspace]",
-        "exclude = [\"vendor\"]",
         "",
         "[dependencies]",
     ]
-    for dep in sorted(roots, key=lambda d: (d["alias"], d["package"])):
-        # Find the child selected for this root edge.
-        child_key = None
-        for edge in graph["root_edges"]:
-            if edge["alias"] == dep["alias"] and edge["package"] == dep["package"]:
-                child_key = edge["child_key"]
-                break
-        if child_key is None:
-            continue
-        rel = "vendor/{}-{}".format(child_key[0], child_key[1])
+    for dep in sorted(probe_roots, key=lambda d: (d["alias"], d["package"])):
         entry = [
-            "package = {}".format(_toml_string(child_key[0])),
+            "package = {}".format(_toml_string(dep["package"])),
             "version = {}".format(_toml_string(dep["req"])),
-            "path = {}".format(_toml_string(rel)),
         ]
         if dep.get("features"):
             entry.append(
-                "features = [{}]".format(", ".join(_toml_string(f) for f in dep["features"]))
+                "features = [{}]".format(
+                    ", ".join(_toml_string(f) for f in dep["features"])
+                )
             )
         if not dep.get("default_features", True):
             entry.append("default-features = false")
-        root_lines.append("{} = {{ {} }}".format(_toml_string(dep["alias"]), ", ".join(entry)))
+        root_lines.append(
+            "{} = {{ {} }}".format(_toml_string(dep["alias"]), ", ".join(entry))
+        )
     root_lines.append("")
     (scratch / "Cargo.toml").write_text("\n".join(root_lines), encoding="utf-8")
     (scratch / "src").mkdir(exist_ok=True)
@@ -862,31 +1201,34 @@ def run_checker_offline(
     return data
 
 
-def materialize_and_check(
-    registry: dict,
-    roots: Sequence[dict],
-    graph: dict,
+def validate_published_probe_offline(
+    probe_roots: Sequence[dict],
     checker: pathlib.Path,
     inventory: pathlib.Path,
     target: str,
     features: Sequence[str],
     default_features: bool,
+    cargo_home: pathlib.Path,
     work: pathlib.Path,
     timeout: int = 120,
 ) -> dict:
-    """Resolve selected graph in a fresh scratch consumer and run #195 offline."""
+    """Resolve actual published crates in a fresh scratch consumer and run #195 offline."""
     scratch = work / "scratch"
     if scratch.exists():
         shutil.rmtree(scratch)
-    manifest = materialize_scratch(registry, roots, graph, scratch, target)
-    cargo_home = work / "cargo-home"
+    manifest = write_published_probe_manifest(probe_roots, scratch)
     cargo_home.mkdir(parents=True, exist_ok=True)
     env = cargo_env(cargo_home)
     cargo = shutil.which("cargo")
     if cargo is None:
-        return {"ok": False, "error": "cargo executable not found on PATH",
-                "error_kind": "missing_cargo"}
-    gen = run_command([cargo, "generate-lockfile", "--offline"], scratch, env, timeout=timeout)
+        return {
+            "ok": False,
+            "error": "cargo executable not found on PATH",
+            "error_kind": "missing_cargo",
+        }
+    gen = run_command(
+        [cargo, "generate-lockfile", "--offline"], scratch, env, timeout=timeout
+    )
     if gen["returncode"] != 0:
         return {
             "ok": False,
@@ -896,6 +1238,11 @@ def materialize_and_check(
         }
     lock_path = scratch / "Cargo.lock"
     lock_text = lock_path.read_text(encoding="utf-8") if lock_path.exists() else ""
+    lock_versions = read_lock_versions(lock_path) if lock_path.exists() else {}
+    selected = {
+        name: sorted({entry["version"] for entry in entries}, key=parse_semver)
+        for name, entries in sorted(lock_versions.items())
+    }
     result = run_checker_offline(
         checker, manifest, inventory, target, features, default_features, cargo_home, timeout
     )
@@ -903,8 +1250,91 @@ def materialize_and_check(
         "ok": True,
         "checker": result,
         "lock_text": lock_text,
-        "selected": graph["selected"],
+        "selected": selected,
         "scratch_manifest": str(manifest),
+        "validation_mode": "published_registry",
+    }
+
+
+def validate_candidate_offline(
+    baseline_checkout: pathlib.Path,
+    manifest_rel: str,
+    lock_rel: Optional[str],
+    overrides: Dict[str, str],
+    renames: Dict[str, str],
+    checker: pathlib.Path,
+    inventory: pathlib.Path,
+    target: str,
+    features: Sequence[str],
+    default_features: bool,
+    cargo_home: pathlib.Path,
+    work: pathlib.Path,
+    timeout: int = 120,
+    candidate_index: int = 0,
+) -> dict:
+    """Validate coordinated requirement overrides on a disposable copy of the real consumer."""
+    copy_root = work / "candidate-{}".format(candidate_index)
+    _copy_checkout_for_scan(baseline_checkout, copy_root)
+    copy_manifest = copy_root / manifest_rel
+    copy_lock = copy_root / lock_rel if lock_rel else copy_manifest.parent / "Cargo.lock"
+    _count, edit_errors = apply_manifest_overrides(copy_manifest, overrides, renames)
+    if edit_errors:
+        return {
+            "ok": False,
+            "error": "; ".join(edit_errors),
+            "error_kind": "unsupported_override",
+        }
+    cargo_home.mkdir(parents=True, exist_ok=True)
+    env = cargo_env(cargo_home)
+    cargo = shutil.which("cargo")
+    if cargo is None:
+        return {
+            "ok": False,
+            "error": "cargo executable not found on PATH",
+            "error_kind": "missing_cargo",
+        }
+    # Resolve the edited real consumer manifest against actual cached published
+    # crates in CARGO_HOME (updating the disposable lockfile offline while
+    # preserving unrelated locked crates and all external/optional/target deps).
+    resolve_proc = run_command(
+        [
+            cargo,
+            "metadata",
+            "--offline",
+            "--format-version",
+            "1",
+            "--manifest-path",
+            str(copy_manifest),
+        ],
+        copy_manifest.parent,
+        env,
+        timeout=timeout,
+    )
+    if resolve_proc["returncode"] != 0:
+        return {
+            "ok": False,
+            "error": "cargo metadata --offline failed: {}".format(
+                resolve_proc["stderr"].strip()[:800]
+            ),
+            "error_kind": classify_cargo_error(resolve_proc["stderr"]),
+            "stderr": resolve_proc["stderr"],
+        }
+    lock_text = copy_lock.read_text(encoding="utf-8") if copy_lock.exists() else ""
+    lock_versions = read_lock_versions(copy_lock) if copy_lock.exists() else {}
+    selected = {
+        name: sorted({entry["version"] for entry in entries}, key=parse_semver)
+        for name, entries in sorted(lock_versions.items())
+    }
+    result = run_checker_offline(
+        checker, copy_manifest, inventory, target, features, default_features, cargo_home, timeout
+    )
+    return {
+        "ok": True,
+        "checker": result,
+        "lock_text": lock_text,
+        "selected": selected,
+        "lock_versions": lock_versions,
+        "validation_mode": "real_consumer_registry",
     }
 
 
@@ -1659,7 +2089,9 @@ def search_fix(
         }
     attempts += 1
     try:
-        current_graph = resolve_registry(registry, roots, allow_prerelease)
+        current_graph = resolve_registry(
+            registry, roots, allow_prerelease, ignore_external=True
+        )
     except ResolveFailure as exc:
         return {
             "outcome": "resolution_failure",
@@ -1799,7 +2231,9 @@ def search_fix(
             # policy-satisfying target without violating requirements.
             solo_roots = [dict(dep, req="={}".format(version))]
             try:
-                solo_graph = resolve_registry(registry, solo_roots, allow_prerelease)
+                solo_graph = resolve_registry(
+                    registry, solo_roots, allow_prerelease, ignore_external=True
+                )
             except ResolveFailure:
                 continue
             if dep["package"] == target_pkg:
@@ -1860,7 +2294,9 @@ def search_fix(
         attempts += 1
         evaluated += 1
         try:
-            graph = resolve_registry(registry, overrides_roots, allow_prerelease)
+            graph = resolve_registry(
+                registry, overrides_roots, allow_prerelease, ignore_external=True
+            )
         except ResolveFailure:
             # A coordinated set can still run into another missing edge.
             continue
@@ -1894,13 +2330,31 @@ def search_fix(
         )
 
     candidates.sort(key=lambda item: item["score"])
+    fail_closed_kinds = (
+        "missing_cache",
+        "timeout",
+        "malformed_metadata",
+        "unsupported_platform",
+        "inconclusive_join",
+        "missing_cargo",
+    )
+    last_validation_error = None
     for idx, candidate in enumerate(candidates):
         overrides = candidate["overrides"]
         graph = candidate["graph"]
         verification_level = "resolution"
         lock_diff = ""
         checker_result = None
+        selected_versions = graph["selected"]
+        proposed_set = candidate["proposed"]
+        changed_lock = candidate["changed_lock"]
         if checker and inventory and work:
+            if baseline_checkout is None:
+                last_validation_error = {
+                    "error_kind": "missing_cache",
+                    "error": "cannot validate candidate without consumer checkout and offline Cargo cache",
+                }
+                break
             if attempts >= max_resolutions:
                 return {
                     "outcome": "bounded_exhausted",
@@ -1913,36 +2367,88 @@ def search_fix(
                     "targeted_lock_update": targeted_lock_update,
                 }
             attempts += 1
-            materialized = materialize_and_check(
-                registry, candidate["roots"], graph, checker, inventory,
-                target_triple, features, default_features, work,
+            home = cargo_home or (work / "cargo-home")
+            validated = validate_candidate_offline(
+                baseline_checkout,
+                baseline_manifest,
+                baseline_lock,
+                overrides,
+                registry.get("renames", {}),
+                checker,
+                inventory,
+                target_triple,
+                features,
+                default_features,
+                home,
+                work,
+                timeout=timeout,
+                candidate_index=idx,
             )
-            if not materialized.get("ok"):
+            if not validated.get("ok"):
+                err_kind = validated.get("error_kind", "resolution_failure")
+                if err_kind in fail_closed_kinds:
+                    last_validation_error = validated
                 continue
-            checker_result = materialized["checker"]
+            checker_result = validated["checker"]
             if checker_result.get("status") != "clean":
+                if checker_result.get("status") == "error":
+                    chk_kind = classify_cargo_error(
+                        " ".join(checker_result.get("errors", []))
+                    )
+                    if chk_kind in fail_closed_kinds:
+                        last_validation_error = {
+                            "error_kind": chk_kind,
+                            "error": "; ".join(checker_result.get("errors", [])),
+                        }
                 continue
+            actual_selected = validated.get("selected", {})
+            actual_target_versions = actual_selected.get(target_pkg, [])
+            if not actual_target_versions or not all(
+                version_satisfies_policy(v, target) for v in actual_target_versions
+            ):
+                continue
+            selected_versions = actual_selected
+            actual_lock_versions = validated.get("lock_versions") or {}
+            proposed_set = {
+                name: sorted(set(versions), key=parse_semver)
+                for name, versions in sorted(actual_selected.items())
+                if name in managed
+                and (
+                    not actual_lock_versions.get(name)
+                    or any(
+                        entry.get("source") is not None
+                        for entry in actual_lock_versions.get(name, [])
+                    )
+                )
+            }
+            changed_lock = []
+            for name, versions in sorted(actual_selected.items()):
+                old = sorted(
+                    {entry["version"] for entry in baseline_lock_versions.get(name, [])}
+                )
+                if sorted(set(versions)) != old:
+                    changed_lock.append(name)
             verification_level = "resolver+checker"
             lock_diff = "".join(
                 difflib.unified_diff(
                     baseline_lock_text.splitlines(keepends=True),
-                    materialized["lock_text"].splitlines(keepends=True),
+                    validated["lock_text"].splitlines(keepends=True),
                     fromfile="baseline/Cargo.lock",
                     tofile="proposed/Cargo.lock",
                 )
             )
         result = {
             "outcome": "proposed",
-            "proposed_version_set": candidate["proposed"],
-            "selected": graph["selected"],
+            "proposed_version_set": proposed_set,
+            "selected": selected_versions,
             "edits": overrides,
-            "changed_lock_packages": candidate["changed_lock"],
+            "changed_lock_packages": changed_lock,
             "constraint_paths": constraint_paths(graph, target_pkg),
             "attempts": attempts,
             "cap": max_resolutions,
             "exhausted": False,
             "evaluated_combinations": evaluated,
-            "score": list(candidate["score"][:2]),
+            "score": [len(overrides), len(changed_lock)],
             "verification_level": verification_level,
             "lock_diff": lock_diff,
             "targeted_lock_update": targeted_lock_update,
@@ -1951,6 +2457,16 @@ def search_fix(
             result["checker"] = checker_result
         return result
     if candidates:
+        if last_validation_error is not None:
+            return {
+                "outcome": last_validation_error.get("error_kind", "missing_cache"),
+                "error": last_validation_error.get("error", ""),
+                "attempts": attempts,
+                "cap": max_resolutions,
+                "exhausted": False,
+                "evaluated_combinations": evaluated,
+                "targeted_lock_update": targeted_lock_update,
+            }
         # A resolver success exists but offline checker verification failed;
         # never assert it as a tested remedy.
         return {
@@ -3015,6 +3531,54 @@ def audit(
                                     "reason": "bounded_search_exhausted",
                                 }
                             )
+                        elif outcome in (
+                            "missing_cache",
+                            "timeout",
+                            "malformed_metadata",
+                            "unsupported_platform",
+                            "inconclusive_join",
+                            "missing_cargo",
+                        ):
+                            decisions.append(
+                                make_decision(
+                                    run, consumer, configuration, "git", consumer["sha"],
+                                    "unknown", outcome,
+                                    managed_name=target_pkg,
+                                    policy_id=row["id"],
+                                    evidence={
+                                        "current_versions": current,
+                                        "target": target,
+                                        "error": search.get("error"),
+                                        "targeted_lock_update": search.get(
+                                            "targeted_lock_update"
+                                        ),
+                                        "search": {
+                                            "attempts": search.get("attempts"),
+                                            "cap": search.get("cap"),
+                                            "exhausted": False,
+                                        },
+                                        "scan_complete": False,
+                                    },
+                                    verification_level="none",
+                                    next_action="prepare offline Cargo cache with replacement crates and rerun",
+                                )
+                            )
+                            missing_scopes.append(
+                                {
+                                    "consumer": consumer["id"],
+                                    "configuration": configuration["id"],
+                                    "reason": outcome,
+                                }
+                            )
+                            untested_coverage.append(
+                                {
+                                    "consumer": consumer["id"],
+                                    "configuration": configuration["id"],
+                                    "kind": "candidate_validation",
+                                    "state": "unknown",
+                                    "reason": outcome,
+                                }
+                            )
                         elif outcome == "resolution_failure":
                             failure = search.get("failure", {})
                             decisions.append(
@@ -3077,6 +3641,7 @@ def audit(
                                 registry,
                                 _roots_with_overrides(manifest_roots, overrides),
                                 allow_prerelease,
+                                ignore_external=True,
                             )
                             split_names = sorted(
                                 name for name in checked_names
@@ -3166,8 +3731,10 @@ def audit(
                                 "alias": pub_pkg,
                                 "package": pub_pkg,
                                 "req": "={}".format(pub_ver),
-                                "features": [],
-                                "default_features": True,
+                                "features": sorted(set(probe_spec.get("features", []))),
+                                "default_features": bool(
+                                    probe_spec.get("default_features", True)
+                                ),
                                 "source": CRATES_IO_SOURCE,
                             }
                         ]
@@ -3184,36 +3751,183 @@ def audit(
                                     "source": CRATES_IO_SOURCE,
                                 }
                             )
-                        try:
-                            probe_graph = resolve_registry(
-                                registry, probe_roots, allow_prerelease
+                        probe_work = work_root / "published-{}-{}".format(
+                            consumer["id"], configuration["id"]
+                        )
+                        validated = validate_published_probe_offline(
+                            probe_roots,
+                            checker_path,
+                            inventory_path,
+                            configuration["target"],
+                            configuration.get("features", []),
+                            bool(configuration.get("default_features", True)),
+                            cargo_home,
+                            probe_work,
+                            timeout,
+                        )
+                        if not validated.get("ok"):
+                            kind = validated.get("error_kind", "resolution_failure")
+                            probe_results.append(
+                                {
+                                    "consumer": consumer["id"],
+                                    "configuration": configuration["id"],
+                                    "kind": "published_probe",
+                                    "published": "{}@{}".format(pub_pkg, pub_ver),
+                                    "status": "unknown",
+                                    "reason": kind,
+                                }
                             )
-                            probe_work = work_root / "published-{}-{}".format(
-                                consumer["id"], configuration["id"]
+                            untested_coverage.append(
+                                {
+                                    "consumer": consumer["id"],
+                                    "configuration": configuration["id"],
+                                    "kind": "published_probe",
+                                    "state": "unknown",
+                                    "reason": kind,
+                                }
                             )
-                            materialized = materialize_and_check(
-                                registry,
-                                probe_roots,
-                                probe_graph,
-                                checker_path,
-                                inventory_path,
-                                configuration["target"],
-                                configuration.get("features", []),
-                                bool(configuration.get("default_features", True)),
-                                probe_work,
-                                timeout,
+                            decisions.append(
+                                make_decision(
+                                    run, consumer, configuration, "published",
+                                    "{}@{}".format(pub_pkg, pub_ver),
+                                    "unknown", kind,
+                                    evidence={"probe_error": validated.get("error")},
+                                    verification_level="none",
+                                    next_action="supply registry/cache inputs; probe incomplete",
+                                )
                             )
-                            if not materialized.get("ok"):
-                                kind = materialized.get("error_kind", "resolution_failure")
-                                probe_results.append(
+                        else:
+                            probe_result = validated["checker"]
+                            probe_selected = validated.get("selected", {})
+                            probe_lock_diff = "".join(
+                                difflib.unified_diff(
+                                    baseline_lock_text.splitlines(keepends=True),
+                                    validated["lock_text"].splitlines(keepends=True),
+                                    fromfile="baseline/Cargo.lock",
+                                    tofile="published-probe/Cargo.lock",
+                                )
+                            )
+                            probe_results.append(
+                                {
+                                    "consumer": consumer["id"],
+                                    "configuration": configuration["id"],
+                                    "kind": "published_probe",
+                                    "published": "{}@{}".format(pub_pkg, pub_ver),
+                                    "status": probe_result.get("status"),
+                                    "selected": probe_selected,
+                                    "lock_diff": probe_lock_diff,
+                                }
+                            )
+                            if probe_result.get("status") == "duplicate":
+                                tested_coverage.append(
                                     {
                                         "consumer": consumer["id"],
                                         "configuration": configuration["id"],
                                         "kind": "published_probe",
-                                        "published": "{}@{}".format(pub_pkg, pub_ver),
-                                        "status": "unknown",
-                                        "reason": kind,
+                                        "state": "duplicate",
                                     }
+                                )
+                                for duplicate in probe_result.get("duplicates", []):
+                                    name = duplicate["name"]
+                                    ids = sorted(
+                                        normalize_audit_text(inst["id"])
+                                        for inst in duplicate["instances"]
+                                    )
+                                    paths = [
+                                        [
+                                            normalize_audit_text(part)
+                                            if isinstance(part, str)
+                                            else part
+                                            for part in inst["path"]
+                                        ]
+                                        for inst in duplicate["instances"]
+                                    ]
+                                    source_only = duplicate_source_only(duplicate)
+                                    state, exception = match_exception(
+                                        exceptions,
+                                        consumer,
+                                        configuration,
+                                        name,
+                                        ids,
+                                        parse_utc(run_time, "run_time"),
+                                    )
+                                    base_evidence = {
+                                        "duplicates": duplicate["instances"],
+                                        "selected": probe_selected,
+                                        "lock_diff": probe_lock_diff,
+                                        "source_only": source_only,
+                                        "published_probe": "{}@{}".format(
+                                            pub_pkg, pub_ver
+                                        ),
+                                    }
+                                    if state == "exact":
+                                        evidence = dict(base_evidence)
+                                        evidence["exception"] = exception
+                                        decisions.append(
+                                            make_decision(
+                                                run, consumer, configuration, "published",
+                                                "{}@{}".format(pub_pkg, pub_ver),
+                                                "report-only", "waived_split",
+                                                managed_name=name,
+                                                canonical_ids=ids,
+                                                constraint_paths=paths,
+                                                evidence=evidence,
+                                                waiver_id=exception["id"],
+                                                verification_level="checker",
+                                                next_action="valid until {}; {}".format(
+                                                    exception["expiry"],
+                                                    exception["removal_condition"],
+                                                ),
+                                            )
+                                        )
+                                    elif state in ("expired", "broadened"):
+                                        evidence = dict(base_evidence)
+                                        evidence["exception"] = exception
+                                        evidence["exception_state"] = state
+                                        decisions.append(
+                                            make_decision(
+                                                run, consumer, configuration, "published",
+                                                "{}@{}".format(pub_pkg, pub_ver),
+                                                "actionable",
+                                                "expired_exception"
+                                                if state == "expired"
+                                                else "stale_published_downstream",
+                                                managed_name=name,
+                                                canonical_ids=ids,
+                                                constraint_paths=paths,
+                                                evidence=evidence,
+                                                waiver_id=exception["id"],
+                                                verification_level="checker",
+                                                next_action="remove expired or broadened exception and fix split",
+                                            )
+                                        )
+                                    else:
+                                        decisions.append(
+                                            make_decision(
+                                                run, consumer, configuration, "published",
+                                                "{}@{}".format(pub_pkg, pub_ver),
+                                                "actionable",
+                                                "stale_published_downstream",
+                                                managed_name=name,
+                                                canonical_ids=ids,
+                                                constraint_paths=paths,
+                                                evidence=base_evidence,
+                                                verification_level="checker",
+                                                next_action="publish coordinated upstream version; current published requirements split downstream",
+                                            )
+                                        )
+                            elif probe_result.get("status") == "clean":
+                                tested_coverage.append(
+                                    {
+                                        "consumer": consumer["id"],
+                                        "configuration": configuration["id"],
+                                        "kind": "published_probe",
+                                        "state": "clean",
+                                    }
+                                )
+                            else:
+                                err_kind = classify_cargo_error(
+                                    " ".join(probe_result.get("errors", []))
                                 )
                                 untested_coverage.append(
                                     {
@@ -3221,203 +3935,22 @@ def audit(
                                         "configuration": configuration["id"],
                                         "kind": "published_probe",
                                         "state": "unknown",
-                                        "reason": kind,
+                                        "reason": err_kind,
                                     }
                                 )
                                 decisions.append(
                                     make_decision(
-                                        run, consumer, configuration, "published", pub_ver,
-                                        "unknown", kind,
-                                        evidence={"probe_error": materialized.get("error")},
-                                        verification_level="none",
-                                        next_action="supply registry/cache inputs; probe incomplete",
+                                        run, consumer, configuration, "published",
+                                        "{}@{}".format(pub_pkg, pub_ver),
+                                        "unknown", err_kind,
+                                        evidence={
+                                            "errors": probe_result.get("errors", []),
+                                            "selected": probe_selected,
+                                        },
+                                        verification_level="checker",
+                                        next_action="rerun published probe with complete inputs",
                                     )
                                 )
-                            else:
-                                probe_result = materialized["checker"]
-                                probe_results.append(
-                                    {
-                                        "consumer": consumer["id"],
-                                        "configuration": configuration["id"],
-                                        "kind": "published_probe",
-                                        "published": "{}@{}".format(pub_pkg, pub_ver),
-                                        "status": probe_result.get("status"),
-                                        "selected": probe_graph["selected"],
-                                        "lock_diff": "".join(
-                                            difflib.unified_diff(
-                                                baseline_lock_text.splitlines(keepends=True),
-                                                materialized["lock_text"].splitlines(keepends=True),
-                                                fromfile="baseline/Cargo.lock",
-                                                tofile="published-probe/Cargo.lock",
-                                            )
-                                        ),
-                                    }
-                                )
-                                if probe_result.get("status") == "duplicate":
-                                    tested_coverage.append(
-                                        {
-                                            "consumer": consumer["id"],
-                                            "configuration": configuration["id"],
-                                            "kind": "published_probe",
-                                            "state": "duplicate",
-                                        }
-                                    )
-                                    for duplicate in probe_result.get("duplicates", []):
-                                        name = duplicate["name"]
-                                        ids = sorted(
-                                            normalize_audit_text(inst["id"])
-                                            for inst in duplicate["instances"]
-                                        )
-                                        paths = [
-                                            [
-                                                normalize_audit_text(part)
-                                                if isinstance(part, str)
-                                                else part
-                                                for part in inst["path"]
-                                            ]
-                                            for inst in duplicate["instances"]
-                                        ]
-                                        source_only = duplicate_source_only(duplicate)
-                                        state, exception = match_exception(
-                                            exceptions,
-                                            consumer,
-                                            configuration,
-                                            name,
-                                            ids,
-                                            parse_utc(run_time, "run_time"),
-                                        )
-                                        base_evidence = {
-                                            "duplicates": duplicate["instances"],
-                                            "selected": probe_graph["selected"],
-                                            "lock_diff": probe_results[-1]["lock_diff"],
-                                            "source_only": source_only,
-                                            "published_probe": "{}@{}".format(
-                                                pub_pkg, pub_ver
-                                            ),
-                                        }
-                                        if state == "exact":
-                                            evidence = dict(base_evidence)
-                                            evidence["exception"] = exception
-                                            decisions.append(
-                                                make_decision(
-                                                    run, consumer, configuration, "published",
-                                                    "{}@{}".format(pub_pkg, pub_ver),
-                                                    "report-only", "waived_split",
-                                                    managed_name=name,
-                                                    canonical_ids=ids,
-                                                    constraint_paths=paths,
-                                                    evidence=evidence,
-                                                    waiver_id=exception["id"],
-                                                    verification_level="checker",
-                                                    next_action="valid until {}; {}".format(
-                                                        exception["expiry"],
-                                                        exception["removal_condition"],
-                                                    ),
-                                                )
-                                            )
-                                        elif state in ("expired", "broadened"):
-                                            evidence = dict(base_evidence)
-                                            evidence["exception"] = exception
-                                            evidence["exception_state"] = state
-                                            decisions.append(
-                                                make_decision(
-                                                    run, consumer, configuration, "published",
-                                                    "{}@{}".format(pub_pkg, pub_ver),
-                                                    "actionable",
-                                                    "expired_exception"
-                                                    if state == "expired"
-                                                    else "stale_published_downstream",
-                                                    managed_name=name,
-                                                    canonical_ids=ids,
-                                                    constraint_paths=paths,
-                                                    evidence=evidence,
-                                                    waiver_id=exception["id"],
-                                                    verification_level="checker",
-                                                    next_action="remove expired or broadened exception and fix split",
-                                                )
-                                            )
-                                        else:
-                                            decisions.append(
-                                                make_decision(
-                                                    run, consumer, configuration, "published",
-                                                    "{}@{}".format(pub_pkg, pub_ver),
-                                                    "actionable",
-                                                    "stale_published_downstream",
-                                                    managed_name=name,
-                                                    canonical_ids=ids,
-                                                    constraint_paths=paths,
-                                                    evidence=base_evidence,
-                                                    verification_level="checker",
-                                                    next_action="publish coordinated upstream version; current published requirements split downstream",
-                                                )
-                                            )
-                                elif probe_result.get("status") == "clean":
-                                    tested_coverage.append(
-                                        {
-                                            "consumer": consumer["id"],
-                                            "configuration": configuration["id"],
-                                            "kind": "published_probe",
-                                            "state": "clean",
-                                        }
-                                    )
-                                else:
-                                    tested_coverage.append(
-                                        {
-                                            "consumer": consumer["id"],
-                                            "configuration": configuration["id"],
-                                            "kind": "published_probe",
-                                            "state": "unknown",
-                                        }
-                                    )
-                                    decisions.append(
-                                        make_decision(
-                                            run, consumer, configuration, "published", pub_ver,
-                                            "unknown", classify_cargo_error(
-                                                " ".join(probe_result.get("errors", []))
-                                            ),
-                                            evidence={
-                                                "errors": probe_result.get("errors", []),
-                                                "selected": probe_graph["selected"],
-                                            },
-                                            verification_level="checker",
-                                            next_action="rerun published probe with complete inputs",
-                                        )
-                                    )
-                        except ResolveFailure as exc:
-                            probe_results.append(
-                                {
-                                    "consumer": consumer["id"],
-                                    "configuration": configuration["id"],
-                                    "kind": "published_probe",
-                                    "published": "{}@{}".format(pub_pkg, pub_ver),
-                                    "status": "unresolved",
-                                    "reason": exc.message,
-                                    "path": exc.path,
-                                }
-                            )
-                            tested_coverage.append(
-                                {
-                                    "consumer": consumer["id"],
-                                    "configuration": configuration["id"],
-                                    "kind": "published_probe",
-                                    "state": "unresolved",
-                                }
-                            )
-                            decisions.append(
-                                make_decision(
-                                    run, consumer, configuration, "published", pub_ver,
-                                    "unknown", "inconclusive",
-                                    managed_name=exc.package,
-                                    evidence={
-                                        "message": exc.message,
-                                        "requirement": exc.req,
-                                        "constraint_path": exc.path,
-                                        "available": exc.available,
-                                    },
-                                    verification_level="resolution",
-                                    next_action="verify published registry snapshot for parent requirements",
-                                )
-                            )
                 scope_complete = (
                     len(missing_scopes) == missing_start
                     and len(untested_coverage) == untested_start

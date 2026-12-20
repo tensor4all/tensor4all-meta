@@ -5,6 +5,8 @@ version = 4
 [[package]]
 name = "colmat"
 version = "0.37.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4fafaefeb342ddaa1c8b8532c5d9e4107dd2e9c835f464d8f906e98838c5b12f"
 dependencies = [
  "threadteam",
 ]
@@ -21,10 +23,14 @@ dependencies = [
 [[package]]
 name = "threadteam"
 version = "0.7.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "db7d65097cb88d8fbb9cdb097bd32d7fd83f4a31fce9b90f7d8bc39cadc082ab"
 
 [[package]]
 name = "tlinalg"
 version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a37e5007c6326edb35350ea3a8b60439d931ee8526569b17651ad426a6fa89cb"
 dependencies = [
  "threadteam",
 ]

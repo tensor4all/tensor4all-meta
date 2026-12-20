@@ -1,7 +1,0 @@
-[package]
-name = "tlinalg"
-version = "0.17.0"
-edition = "2021"
-
-[dependencies]
-threadteam = { version = "=0.7.4", path = "../threadteam-0.7.4" }

@@ -31,9 +31,11 @@ Every run records a frozen snapshot in `frozen`:
   (`registry_digest`); crates.io names are resolved after renaming (for example
   `faer` → `colmat`) for both published requirements and consumer roots;
 - consumer SHA, root, configuration (target, features, default features),
-  manifest and lock digests, and the verified checkout commit (dirty or
-  mismatched checkouts are rejected as incomplete before reuse or failure
-  reporting);
+  manifest and lock digests, and the verified checkout commit (dirty,
+  mismatched, or ignored-Cargo-input checkouts — such as an ignored
+  `.cargo/config.toml` — are rejected as incomplete before reuse or failure
+  reporting, and scan copies copy only git-tracked files when scanning a git
+  checkout);
 - optional published identity (`published` / `published_probe`, including
   probe extra dependencies and version) for the fresh downstream probe;
 - Cargo version actually used and the prepared offline Cargo cache when one is
@@ -96,10 +98,15 @@ The two results are always distinct in the output:
    missing checkout is `unknown`, marks the scan incomplete, and never asserts a
    failure or recovery.
 2. **Fresh published-version consumer (`kind = "published_probe"`).** For a
-   published library the audit materializes a *scratch* downstream consumer
-   from the frozen registry snapshot using the **published** version (plus any
-   declared probe dependencies), generates a fresh lock offline, and runs the
-   #195 checker in that scratch directory. This can alert
+   published library the audit writes a minimal scratch root manifest that
+   depends directly on the **actual published crate** (plus any declared probe
+   dependencies and features — never generated path stubs), generates a fresh
+   lock offline against the prepared `CARGO_HOME`, and runs the #195 checker in
+   that scratch directory. Because Cargo resolves the real published crate
+   archive and its full transitive graph, non-managed transitive dependencies,
+   optional feature-gated dependencies, and target `cfg(...)` filters are
+   preserved exactly; if any required crate is missing from `CARGO_HOME`, the
+   probe fails closed as `unknown/missing_cache`. This can alert
    (`stale_published_downstream`) even when the repository's own locked graph is
    clean. Published-probe splits go through the same scoped identity-waiver
    matching as locked graphs: an exact valid exception is report-only
@@ -141,17 +148,24 @@ updated lock through the offline #195 checker before trying any manifest edit. I
 whether the graph is clean, the selected versions, lock diff and checker
 result). When a manifest floor is needed it follows actual constraint paths to
 published parent versions that allow the target and retries as a coordinated
-group in scratch manifests. Aliases, features, default-feature selection and
-source policy are preserved. Candidate combinations are enumerated lazily, and
-every candidate resolution (including single-root prechecks) is charged to the
-same 20-attempt budget per finding rather than precomputing the full Cartesian
-product off-budget. Candidate sets are ranked by fewer direct requirement
-edits, then fewer changed lock entries, then lexical package order. The
-preferred candidate is materialized as a fresh lock, run through the offline
-#195 checker, and reported with its exact selected versions, edits, lock diff,
-checker result and verification level (`resolver+checker`). This simulates a
-fix only; it does not compile, test numerics, bump a consumer branch or publish
-anything.
+group on disposable copies of the actual consumer manifests (updating only
+registry version requirements while preserving aliases, features,
+default-feature selection, optional/target tables, non-managed dependencies,
+and path/git source policy — never generated path stubs). Candidate
+combinations are enumerated lazily, and every resolution attempt (targeted lock
+update, single-root prechecks, combination resolution, and offline Cargo
+candidate validation) is charged to the same 20-attempt budget per finding
+rather than precomputing the full Cartesian product or validating candidates
+off-budget. Candidate sets are ranked by fewer direct requirement edits, then
+fewer changed lock entries, then lexical package order. The preferred candidate
+is resolved offline with Cargo against the actual cached published crates in
+`CARGO_HOME`, run through the offline #195 checker, and reported with its exact
+selected versions, edits, lock diff, checker result and verification level
+(`resolver+checker`). If a required replacement crate is missing from the
+offline `CARGO_HOME`, candidate validation fails closed as
+`unknown/missing_cache` and marks the scan incomplete instead of claiming a
+remedy. This simulates a fix only; it does not compile, test numerics, bump a
+consumer branch or publish anything.
 
 If no published parent meets the requirement, the finding reports
 `missing_parent` with the exact edge (`colmat@0.36.0 -> threadteam`), the
@@ -181,20 +195,31 @@ python3 scripts/stack/audit.py --config frozen.json --mode weekly --output audit
 ```
 
 Manual and weekly runs reconcile every consumer. A daily run compares frozen
-consumer/config/lock/registry/policy/inventory/checker fingerprints with
-`--previous-state` and skips unchanged consumers (`scopes.unchanged`); a global
-registry, policy, inventory or checker change reopens all consumers.
+per-scope consumer/config/lock/published/registry/policy/inventory/checker
+fingerprints with `--previous-state` and skips unchanged scopes
+(`scopes.unchanged`) **only** when the prior scope explicitly completed cleanly
+(`complete: true`) and the checkout still passes commit and ignored-input
+verification; incomplete scans are never reusable as complete, and a global
+registry, policy, inventory or checker change reopens all scopes.
 `.github/workflows/stack-audit.yml` pins the exact Rust/Cargo toolchain
 (`1.100.1`) in both the `tests` and `readonly-scan` jobs and runs with
 `permissions: contents: read` only (no issue-write, no contents-write, no
 release permissions). Scheduled runs do not scan the
 static #195 fixture: they run `scripts/stack/prepare-audit-snapshot.py` against
-`stack/audit/downstreams.json` to fetch the real downstream repositories at
-concrete immutable commit SHAs, build a crates.io registry snapshot and prepare
-an offline Cargo cache, then audit `snapshot/config.json` with
-`stack/requirements.json`. The fixture replay
-stays in the test suite. Workflow actions are pinned to full commit SHAs and
-the report upload uses `if: always()` so failed scans retain their reports.
+`stack/audit/downstreams.json` (which includes `tenferro-rs` with a live
+`published_probe` for `tenferro-linalg`, resolved to its latest stable
+published version at prepare time, alongside `tensor4all-rs` and
+`tenferro-examples`) and `stack/requirements.json` to fetch the real downstream
+repositories at concrete immutable commit SHAs, build a crates.io registry
+snapshot preserving full normal dependency metadata (including non-managed
+dependencies, `optional`, and `target` cfg filters), and prepare an offline
+Cargo cache covering each consumer's locked graph, every configured
+`published_probe`, and prefetched replacement target versions. Any uncached
+replacement crate version fails closed as `unknown/missing_cache` during the
+offline audit. The fixture replay stays in the test suite using an offline
+Cargo local-registry of actual `.crate` archives. Workflow actions are pinned
+to full commit SHAs and the report upload uses `if: always()` so failed scans
+retain their reports.
 
 Replaying a run uses the frozen registry snapshot and input tree digests in the
 JSON, plus the stored selected versions and lock diffs. The offline fixture

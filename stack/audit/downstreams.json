@@ -8,9 +8,32 @@
     "tcontract-exec",
     "cpueinsum",
     "tlinalg",
-    "hostbuf"
+    "hostbuf",
+    "tenferro-linalg"
   ],
   "downstreams": [
+    {
+      "id": "tenferro-rs",
+      "repository": "https://github.com/tensor4all/tenferro-rs.git",
+      "ref": "main",
+      "manifest": "Cargo.toml",
+      "configurations": [
+        {
+          "id": "linux-x86_64",
+          "target": "x86_64-unknown-linux-gnu",
+          "features": [],
+          "default_features": true
+        }
+      ],
+      "published": {
+        "package": "tenferro-linalg",
+        "version": "latest"
+      },
+      "published_probe": {
+        "package": "tenferro-linalg",
+        "version": "latest"
+      }
+    },
     {
       "id": "tensor4all-rs",
       "repository": "https://github.com/tensor4all/tensor4all-rs.git",

@@ -5,6 +5,8 @@ version = 4
 [[package]]
 name = "colmat"
 version = "0.36.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "583b9624ed46609ea943759495fbbf7d0d3aff98cdac0df956c60665ee7ad1a2"
 dependencies = [
  "threadteam",
 ]
@@ -24,6 +26,8 @@ dependencies = [
 [[package]]
 name = "cpueinsum"
 version = "0.20.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8abe31c0c52cc9788a26f293ec8d86cf3be2ab3139032da26d6b2751e2941216"
 dependencies = [
  "threadteam",
 ]
@@ -31,6 +35,8 @@ dependencies = [
 [[package]]
 name = "strided"
 version = "0.18.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4ec52040a7956ad96d0b84bab8844161b94b4eec30f806457b976345100e49bf"
 dependencies = [
  "threadteam",
 ]
@@ -38,6 +44,8 @@ dependencies = [
 [[package]]
 name = "tcontract-exec"
 version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "47e3d3298f6c3b2a698c1e6dc2b9d8de274c1543ab4160d12025a11dcbef1a3a"
 dependencies = [
  "threadteam",
 ]
@@ -45,10 +53,14 @@ dependencies = [
 [[package]]
 name = "threadteam"
 version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "620a89a063e1844bf812e157e62746e47cb61e0234b708302ca0237c3a9defff"
 
 [[package]]
 name = "tlinalg"
 version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1c488672d4bd519edd5742303cc02c2e9ea0332007f8c00307de9be06a20cc88"
 dependencies = [
  "threadteam",
 ]
