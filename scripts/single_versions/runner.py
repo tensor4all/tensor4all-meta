@@ -47,7 +47,6 @@ RUNNER_SCHEMA = 1
 FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 LOCK_POLICIES = ("tracked", "ephemeral")
 MODES = ("reporting", "enforcing")
-COPY_IGNORE_DIRS = frozenset({".git", "target", ".single-version-checker"})
 
 
 def _canonical_json_bytes(value: object) -> bytes:
@@ -224,11 +223,20 @@ def normalize_configurations(
 
 
 def _copy_repo_for_ephemeral(repo_root: str, dest: str) -> None:
+    repo_root_norm = os.path.abspath(repo_root)
+
     def _ignore(directory: str, names: Sequence[str]) -> set:
+        dir_norm = os.path.abspath(directory)
         ignored = set()
-        for name in names:
-            if name in COPY_IGNORE_DIRS:
-                ignored.add(name)
+        if ".git" in names:
+            ignored.add(".git")
+        if dir_norm == repo_root_norm and ".single-version-checker" in names:
+            ignored.add(".single-version-checker")
+        if "target" in names and (
+            dir_norm == repo_root_norm
+            or os.path.isfile(os.path.join(dir_norm, "Cargo.toml"))
+        ):
+            ignored.add("target")
         return ignored
 
     shutil.copytree(repo_root, dest, ignore=_ignore, symlinks=True)

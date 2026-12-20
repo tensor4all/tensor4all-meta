@@ -84,23 +84,104 @@ jobs:
     timeout-minutes: ${{ inputs.timeout_minutes }}
     steps:
       - name: Verify pinned checker/inventory commit SHA
+        id: pin
+        # Use toJSON(job) to read GitHub Actions' reusable-workflow job context
+        # (job.workflow_ref, job.workflow_sha, job.workflow_repository) without
+        # triggering older actionlint schemas that predate job.workflow_*
+        # (github.workflow_* points to the caller workflow, not this callee).
         env:
-          WORKFLOW_REF: ${{ github.workflow_ref }}
-          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          JOB_CONTEXT_JSON: ${{ toJSON(job) }}
+          CONSUMER_REPO: ${{ github.repository }}
+          CONSUMER_SHA: ${{ github.sha }}
+          INPUT_MANIFEST_PATH: ${{ inputs.manifest_path }}
+          INPUT_LOCK_POLICY: ${{ inputs.lock_policy }}
+          INPUT_MODE: ${{ inputs.mode }}
+          REPORT_DIR: ${{ runner.temp }}/single-version-report
         run: |
           set -euo pipefail
-          if [[ ! "${WORKFLOW_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::github.workflow_sha must be a full 40-character commit SHA (got '${WORKFLOW_SHA}')"
-            exit 2
-          fi
-          case "${WORKFLOW_REF}" in
-            *"@${WORKFLOW_SHA}") ;;
-            *)
-              echo "::error::Reusable workflow must be pinned by full 40-character commit SHA, not a mutable ref (got '${WORKFLOW_REF}')"
-              exit 2
-              ;;
-          esac
-          echo "Pinned checker/inventory SHA: ${WORKFLOW_SHA}"
+          python3 - <<'PY'
+          import datetime
+          import json
+          import os
+          import re
+          import sys
+
+          def fail_with_report(msg: str, workflow_sha: str = "") -> None:
+              print(f"::error::{msg}", file=sys.stderr)
+              report_dir = os.environ["REPORT_DIR"]
+              os.makedirs(report_dir, exist_ok=True)
+              now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+              report = {
+                  "schema": 1,
+                  "mode": os.environ["INPUT_MODE"],
+                  "status": "error",
+                  "enforcing_exit_code": 2,
+                  "clean": False,
+                  "repo": os.environ["CONSUMER_REPO"],
+                  "manifest_path": os.environ["INPUT_MANIFEST_PATH"],
+                  "consumer_sha": os.environ["CONSUMER_SHA"],
+                  "checker_sha": workflow_sha or "unknown",
+                  "cargo_version": None,
+                  "inventory_path": None,
+                  "inventory_digest": None,
+                  "waivers_path": None,
+                  "evaluated_at_utc": now,
+                  "lock": {
+                      "policy": os.environ["INPUT_LOCK_POLICY"],
+                      "ephemeral": os.environ["INPUT_LOCK_POLICY"] == "ephemeral",
+                      "path": None,
+                      "digest": None,
+                      "byte_identical": None,
+                  },
+                  "configurations": [],
+                  "errors": [msg],
+              }
+              with open(os.path.join(report_dir, "report.json"), "w", encoding="utf-8") as fh:
+                  fh.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
+              with open(os.path.join(report_dir, "report.md"), "w", encoding="utf-8") as fh:
+                  fh.write(
+                      "# Single-version check report\n\n"
+                      "- Status: `error` (enforcing exit: `2`)\n"
+                      f"- Repository: `{report['repo']}`\n"
+                      f"- Consumer SHA: `{report['consumer_sha']}`\n"
+                      f"- Checker/inventory SHA: `{report['checker_sha']}`\n\n"
+                      "## Top-level errors\n\n"
+                      f"- {msg}\n"
+                  )
+              sys.exit(2)
+
+          try:
+              job_ctx = json.loads(os.environ["JOB_CONTEXT_JSON"])
+          except ValueError as exc:
+              fail_with_report(f"cannot parse job context JSON: {exc}")
+
+          workflow_repo = str(job_ctx.get("workflow_repository") or "").strip()
+          workflow_sha = str(job_ctx.get("workflow_sha") or "").strip()
+          workflow_ref = str(job_ctx.get("workflow_ref") or "").strip()
+
+          if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", workflow_repo):
+              fail_with_report(
+                  f"job.workflow_repository must be owner/repo (got {workflow_repo!r})",
+                  workflow_sha,
+              )
+          if not re.match(r"^[0-9a-f]{40}$", workflow_sha):
+              fail_with_report(
+                  f"job.workflow_sha must be a full 40-character commit SHA (got {workflow_sha!r})",
+                  workflow_sha,
+              )
+          if not workflow_ref.endswith("@" + workflow_sha):
+              fail_with_report(
+                  "Reusable workflow must be pinned by full 40-character commit SHA, "
+                  f"not a mutable ref (got {workflow_ref!r})",
+                  workflow_sha,
+              )
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"workflow_repository={workflow_repo}\n")
+              fh.write(f"workflow_sha={workflow_sha}\n")
+          print(f"Pinned checker/inventory repository: {workflow_repo}")
+          print(f"Pinned checker/inventory SHA: {workflow_sha}")
+          PY
 
       - name: Checkout consumer repository at evaluated SHA
         uses: actions/checkout@v4
@@ -110,8 +191,8 @@ jobs:
       - name: Checkout pinned tensor4all-meta checker and inventory
         uses: actions/checkout@v4
         with:
-          repository: tensor4all/tensor4all-meta
-          ref: ${{ github.workflow_sha }}
+          repository: ${{ steps.pin.outputs.workflow_repository }}
+          ref: ${{ steps.pin.outputs.workflow_sha }}
           path: .single-version-checker
           fetch-depth: 1
           persist-credentials: false
@@ -126,7 +207,7 @@ jobs:
         env:
           CONSUMER_REPO: ${{ github.repository }}
           CONSUMER_SHA: ${{ github.sha }}
-          CHECKER_SHA: ${{ github.workflow_sha }}
+          CHECKER_SHA: ${{ steps.pin.outputs.workflow_sha }}
           INPUT_MANIFEST_PATH: ${{ inputs.manifest_path }}
           INPUT_LOCK_POLICY: ${{ inputs.lock_policy }}
           INPUT_CONFIG_ID: ${{ inputs.config_id }}

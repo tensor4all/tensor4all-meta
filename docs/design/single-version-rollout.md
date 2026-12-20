@@ -132,8 +132,8 @@ python3 /path/to/tensor4all-meta/scripts/run-single-version-check.py \
 ### 3.2 Inside an existing dependency job (preferred where available, #149)
 
 To avoid adding extra runner startup overhead in repositories that already run
-a dependency or lint job (such as `tenferro-rs`'s `tensor-core-deps` job in
-`.github/workflows/ci.yml` or `tensor4all-rs`'s `lint` job in
+a dependency or maintenance-scripts job (such as `tenferro-rs`'s `tensor-core-deps`
+job in `.github/workflows/ci.yml` or `tensor4all-rs`'s `scripts` job in
 `.github/workflows/CI_rs.yml`), check out `tensor4all/tensor4all-meta` at the
 pinned 40-character SHA into `.single-version-checker` and invoke
 `run-single-version-check.py` alongside the retained legacy check:

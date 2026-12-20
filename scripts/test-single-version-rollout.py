@@ -562,6 +562,16 @@ class LockPolicyAndProvenanceTests(RolloutTestCase):
         self.assertTrue(data["lock"]["ephemeral"])
         self.assertRegex(data["lock"]["digest"], r"^sha256:[0-9a-f]{64}$")
 
+        # Ephemeral copy skips top-level build target/ but preserves src/target/ module dirs.
+        with_target_mod = self.tmp / "ephemeral-src-target"
+        shutil.copytree(checkout, with_target_mod)
+        write_file(with_target_mod / "target" / "debug" / "junk.txt", "build-artifact\n")
+        write_file(with_target_mod / "src" / "target" / "mod.rs", "pub fn ok() {}\n")
+        copied = self.tmp / "ephemeral-copied"
+        runner._copy_repo_for_ephemeral(str(with_target_mod), str(copied))
+        self.assertFalse((copied / "target").exists())
+        self.assertTrue((copied / "src" / "target" / "mod.rs").is_file())
+
     def test_reporting_mode_exits_zero_and_preserves_enforcing_exit_code(self):
         json_out = self.tmp / "reporting-split.json"
         md_out = self.tmp / "reporting-split.md"
@@ -809,10 +819,78 @@ class WaiverSchemaWorkflowAndMatrixTests(unittest.TestCase):
         self.assertNotIn("issues: write", text)
         self.assertNotIn("pull-requests: write", text)
         self.assertNotIn("contents: write", text)
-        self.assertIn("ref: ${{ github.workflow_sha }}", text)
+        # Reusable workflows must use job context (callee identity), never github.workflow_* (caller).
+        self.assertNotIn("github.workflow_sha", text)
+        self.assertNotIn("github.workflow_ref", text)
+        self.assertIn("JOB_CONTEXT_JSON: ${{ toJSON(job) }}", text)
+        self.assertIn("repository: ${{ steps.pin.outputs.workflow_repository }}", text)
+        self.assertIn("ref: ${{ steps.pin.outputs.workflow_sha }}", text)
+        self.assertIn("CHECKER_SHA: ${{ steps.pin.outputs.workflow_sha }}", text)
         self.assertIn("if: always()", text)
         self.assertIn("actions/upload-artifact@v4", text)
         self.assertIn("--require-pinned-checker-sha", text)
+
+        # Execute the embedded pin-guard Python script against pinned and mutable refs.
+        marker_start = "python3 - <<'PY'\n"
+        marker_end = "\n          PY\n"
+        start = text.index(marker_start) + len(marker_start)
+        end = text.index(marker_end, start)
+        raw_lines = text[start:end].splitlines()
+        script_src = "\n".join(
+            line[10:] if line.startswith("          ") else line for line in raw_lines
+        )
+
+        def run_pin_guard(job_ctx: dict):
+            report_dir = self.tmp / f"pin-report-{abs(hash(json.dumps(job_ctx, sort_keys=True)))}"
+            gh_output = self.tmp / f"gh-out-{abs(hash(json.dumps(job_ctx, sort_keys=True)))}"
+            gh_output.write_text("", encoding="utf-8")
+            env = os.environ.copy()
+            env.update(
+                {
+                    "JOB_CONTEXT_JSON": json.dumps(job_ctx),
+                    "CONSUMER_REPO": "tensor4all/tenferro-rs",
+                    "CONSUMER_SHA": CONSUMER_SHA,
+                    "INPUT_MANIFEST_PATH": "Cargo.toml",
+                    "INPUT_LOCK_POLICY": "tracked",
+                    "INPUT_MODE": "enforcing",
+                    "REPORT_DIR": str(report_dir),
+                    "GITHUB_OUTPUT": str(gh_output),
+                }
+            )
+            proc = subprocess.run(
+                [sys.executable, "-c", script_src],
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                universal_newlines=True,
+                timeout=30,
+            )
+            return proc, report_dir, gh_output
+
+        ok_proc, _, ok_out = run_pin_guard(
+            {
+                "workflow_repository": "tensor4all/tensor4all-meta",
+                "workflow_sha": PINNED_SHA,
+                "workflow_ref": f"tensor4all/tensor4all-meta/.github/workflows/single-version-check.yml@{PINNED_SHA}",
+            }
+        )
+        self.assertEqual(ok_proc.returncode, 0, ok_proc.stderr)
+        out_text = ok_out.read_text(encoding="utf-8")
+        self.assertIn("workflow_repository=tensor4all/tensor4all-meta\n", out_text)
+        self.assertIn(f"workflow_sha={PINNED_SHA}\n", out_text)
+
+        bad_proc, bad_dir, _ = run_pin_guard(
+            {
+                "workflow_repository": "tensor4all/tensor4all-meta",
+                "workflow_sha": PINNED_SHA,
+                "workflow_ref": "tensor4all/tensor4all-meta/.github/workflows/single-version-check.yml@refs/heads/main",
+            }
+        )
+        self.assertEqual(bad_proc.returncode, 2)
+        bad_report = json.loads((bad_dir / "report.json").read_text(encoding="utf-8"))
+        self.assertEqual(bad_report["status"], "error")
+        self.assertEqual(bad_report["enforcing_exit_code"], 2)
+        self.assertTrue((bad_dir / "report.md").is_file())
 
     def test_checked_in_rollout_matrix_and_waivers_are_valid_and_synced(self):
         workspaces = json.loads(REAL_WORKSPACES.read_text(encoding="utf-8"))

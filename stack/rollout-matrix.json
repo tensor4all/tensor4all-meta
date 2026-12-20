@@ -73,12 +73,12 @@
         "scripts/check-single-versions.sh"
       ],
       "lock_policy": "tracked",
-      "next_action": "Dispatch Wave 1 pilot PR in reporting mode inside CI_rs.yml (lint); keep scripts/check-single-versions.sh, external identities and nested-lock checks unchanged",
+      "next_action": "Dispatch Wave 1 pilot PR in reporting mode inside CI_rs.yml (scripts); keep scripts/check-single-versions.sh, external identities and nested-lock checks unchanged",
       "repo": "tensor4all/tensor4all-rs",
       "root": "Cargo.toml",
       "status": "unscanned",
       "target": "x86_64-unknown-linux-gnu",
-      "target_workflow": ".github/workflows/CI_rs.yml (lint)",
+      "target_workflow": ".github/workflows/CI_rs.yml (scripts)",
       "wave": 1
     },
     {
@@ -97,7 +97,7 @@
       "root": "crates/tensor4all-py/Cargo.toml",
       "status": "unscanned",
       "target": "x86_64-unknown-linux-gnu",
-      "target_workflow": ".github/workflows/CI_rs.yml (lint)",
+      "target_workflow": ".github/workflows/CI_rs.yml (scripts)",
       "wave": 1
     },
     {
@@ -116,7 +116,7 @@
       "root": "tests/feature-configurations/core-backend-cuda/Cargo.toml",
       "status": "unscanned",
       "target": "x86_64-unknown-linux-gnu",
-      "target_workflow": ".github/workflows/CI_rs.yml (lint)",
+      "target_workflow": ".github/workflows/CI_rs.yml (scripts)",
       "wave": 1
     },
     {
@@ -135,7 +135,7 @@
       "root": "tests/feature-configurations/explicit-only/Cargo.toml",
       "status": "unscanned",
       "target": "x86_64-unknown-linux-gnu",
-      "target_workflow": ".github/workflows/CI_rs.yml (lint)",
+      "target_workflow": ".github/workflows/CI_rs.yml (scripts)",
       "wave": 1
     },
     {

@@ -56,16 +56,16 @@ TARGET_WORKFLOWS = {
     ("tenferro-rs", "Cargo.toml"): ".github/workflows/ci.yml (tensor-core-deps)",
     ("tenferro-rs", "ext/sparse/Cargo.toml"): ".github/workflows/ci.yml (tensor-core-deps)",
     ("tenferro-rs", "ext/tropical/Cargo.toml"): ".github/workflows/ci.yml (tensor-core-deps)",
-    ("tensor4all-rs", "Cargo.toml"): ".github/workflows/CI_rs.yml (lint)",
-    ("tensor4all-rs", "crates/tensor4all-py/Cargo.toml"): ".github/workflows/CI_rs.yml (lint)",
+    ("tensor4all-rs", "Cargo.toml"): ".github/workflows/CI_rs.yml (scripts)",
+    ("tensor4all-rs", "crates/tensor4all-py/Cargo.toml"): ".github/workflows/CI_rs.yml (scripts)",
     (
         "tensor4all-rs",
         "tests/feature-configurations/core-backend-cuda/Cargo.toml",
-    ): ".github/workflows/CI_rs.yml (lint)",
+    ): ".github/workflows/CI_rs.yml (scripts)",
     (
         "tensor4all-rs",
         "tests/feature-configurations/explicit-only/Cargo.toml",
-    ): ".github/workflows/CI_rs.yml (lint)",
+    ): ".github/workflows/CI_rs.yml (scripts)",
     ("t4a-gemm", "Cargo.toml"): ".github/workflows/code-quality.yml",
     ("rsmpi-rt", "Cargo.toml"): ".github/workflows/lint.yaml",
     ("quanticsgrids-rs", "Cargo.toml"): ".github/workflows/CI.yml",
@@ -114,7 +114,7 @@ def _default_next_action(repo_name: str, manifest: str, lock_policy: str, wave: 
         )
     if repo_name == "tensor4all-rs" and manifest == "Cargo.toml":
         return (
-            "Dispatch Wave 1 pilot PR in reporting mode inside CI_rs.yml (lint); "
+            "Dispatch Wave 1 pilot PR in reporting mode inside CI_rs.yml (scripts); "
             "keep scripts/check-single-versions.sh, external identities and nested-lock checks unchanged"
         )
     if wave == 1:
