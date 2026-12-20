@@ -1146,17 +1146,17 @@ def read_workspace_roots(manifest_path: pathlib.Path) -> Tuple[Optional[str], Li
 def digest_inputs(consumer_dir: pathlib.Path) -> str:
     h = hashlib.sha256()
     paths = []
-    for candidate in ("Cargo.toml", "Cargo.lock"):
-        p = consumer_dir / candidate
-        if p.exists():
-            paths.append(p)
-    for p in sorted(consumer_dir.rglob("Cargo.toml")):
-        if p not in paths:
-            paths.append(p)
-    for p in sorted(consumer_dir.rglob("Cargo.lock")):
-        if p not in paths:
-            paths.append(p)
-    for p in sorted(paths, key=lambda item: str(item.relative_to(consumer_dir))):
+    skip_dirs = {".git", "target"}
+    input_names = {"Cargo.toml", "Cargo.lock", "rust-toolchain", "rust-toolchain.toml"}
+    for root, dirs, files in os.walk(consumer_dir):
+        dirs[:] = sorted(d for d in dirs if d not in skip_dirs)
+        root_path = pathlib.Path(root)
+        rel_parts = root_path.relative_to(consumer_dir).parts
+        in_cargo_dir = ".cargo" in rel_parts
+        for fname in sorted(files):
+            if fname in input_names or (in_cargo_dir and fname in ("config", "config.toml")):
+                paths.append(root_path / fname)
+    for p in sorted(set(paths), key=lambda item: str(item.relative_to(consumer_dir))):
         rel = str(p.relative_to(consumer_dir))
         h.update(rel.encode("utf-8"))
         h.update(b"\0")
@@ -1386,6 +1386,42 @@ def _finding_for_missing_parent(
     }
 
 
+def _copy_checkout_for_scan(checkout: pathlib.Path, dest: pathlib.Path) -> None:
+    """Copy a checkout to a disposable directory, excluding .git, target, and ignored files."""
+    if dest.exists():
+        shutil.rmtree(dest)
+    if (checkout / ".git").exists():
+        env = os.environ.copy()
+        env["GIT_TERMINAL_PROMPT"] = "0"
+        listed = run_command(
+            ["git", "-C", str(checkout), "ls-files", "-z"],
+            checkout,
+            env,
+            timeout=60,
+        )
+        if listed["returncode"] == 0:
+            dest.mkdir(parents=True, exist_ok=True)
+            for rel in listed["stdout"].split("\0"):
+                if not rel:
+                    continue
+                src = checkout / rel
+                dst = dest / rel
+                if not src.exists() and not src.is_symlink():
+                    continue
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                if src.is_symlink():
+                    os.symlink(os.readlink(src), dst)
+                elif src.is_file():
+                    shutil.copy2(src, dst)
+            return
+    shutil.copytree(
+        checkout,
+        dest,
+        symlinks=True,
+        ignore=shutil.ignore_patterns(".git", "target"),
+    )
+
+
 def _run_targeted_lock_update(
     checkout: pathlib.Path,
     manifest_rel: str,
@@ -1405,14 +1441,7 @@ def _run_targeted_lock_update(
 ) -> dict:
     """Run an offline targeted Cargo update on a disposable copy of the lock."""
     copy_root = work / "targeted-lock"
-    if copy_root.exists():
-        shutil.rmtree(copy_root)
-    shutil.copytree(
-        checkout,
-        copy_root,
-        symlinks=True,
-        ignore=shutil.ignore_patterns(".git", "target"),
-    )
+    _copy_checkout_for_scan(checkout, copy_root)
     copy_manifest = copy_root / manifest_rel
     copy_lock = (
         copy_root / lock_rel
@@ -1535,9 +1564,22 @@ def search_fix(
 
     # 1. Run an offline targeted `cargo update -p <target>` on a disposable copy
     #    of the original checkout/lock and validate it before trying any
-    #    manifest edits or scratch registry resolutions.
+    #    manifest edits or scratch registry resolutions. Every resolution
+    #    attempt is charged to the same max_resolutions budget.
     targeted_lock_update = None
     if baseline_checkout is not None and work is not None:
+        if attempts >= max_resolutions:
+            return {
+                "outcome": "bounded_exhausted",
+                "attempts": attempts,
+                "cap": max_resolutions,
+                "exhausted": True,
+                "evaluated_combinations": 0,
+                "blocking_root_dependencies": [],
+                "remaining_combinations": 1,
+                "targeted_lock_update": targeted_lock_update,
+            }
+        attempts += 1
         targeted = _run_targeted_lock_update(
             baseline_checkout,
             baseline_manifest,
@@ -1604,6 +1646,17 @@ def search_fix(
 
     # 2. Resolve current roots in the frozen registry snapshot to locate
     #    blocking constraints for coordinated manifest-edit search.
+    if attempts >= max_resolutions:
+        return {
+            "outcome": "bounded_exhausted",
+            "attempts": attempts,
+            "cap": max_resolutions,
+            "exhausted": True,
+            "evaluated_combinations": 0,
+            "blocking_root_dependencies": [],
+            "remaining_combinations": 1,
+            "targeted_lock_update": targeted_lock_update,
+        }
     attempts += 1
     try:
         current_graph = resolve_registry(registry, roots, allow_prerelease)
@@ -1841,13 +1894,25 @@ def search_fix(
         )
 
     candidates.sort(key=lambda item: item["score"])
-    for candidate in candidates:
+    for idx, candidate in enumerate(candidates):
         overrides = candidate["overrides"]
         graph = candidate["graph"]
         verification_level = "resolution"
         lock_diff = ""
         checker_result = None
         if checker and inventory and work:
+            if attempts >= max_resolutions:
+                return {
+                    "outcome": "bounded_exhausted",
+                    "attempts": attempts,
+                    "cap": max_resolutions,
+                    "exhausted": True,
+                    "evaluated_combinations": evaluated,
+                    "blocking_root_dependencies": blocking_root_aliases,
+                    "remaining_combinations": max(1, len(candidates) - idx),
+                    "targeted_lock_update": targeted_lock_update,
+                }
+            attempts += 1
             materialized = materialize_and_check(
                 registry, candidate["roots"], graph, checker, inventory,
                 target_triple, features, default_features, work,
@@ -1923,6 +1988,38 @@ def search_fix(
 # Locked graph scan with #197 result reuse
 
 
+CARGO_INPUT_NAMES = {
+    "Cargo.toml",
+    "Cargo.lock",
+    "rust-toolchain",
+    "rust-toolchain.toml",
+}
+
+
+def _find_ignored_cargo_inputs(checkout: pathlib.Path, rel_path: str) -> List[str]:
+    """Return ignored Cargo input paths found at or under rel_path."""
+    rel = rel_path.rstrip("/")
+    if not rel or rel == "target":
+        return []
+    parts = pathlib.PurePosixPath(rel).parts
+    if ".cargo" in parts or parts[-1] in CARGO_INPUT_NAMES:
+        return [rel]
+    full = checkout / rel
+    if not full.is_dir():
+        return []
+    found: List[str] = []
+    for root, dirs, files in os.walk(full):
+        dirs[:] = sorted(d for d in dirs if d not in (".git", "target"))
+        root_rel = pathlib.Path(root).relative_to(checkout)
+        if ".cargo" in root_rel.parts:
+            found.append(root_rel.as_posix())
+            continue
+        for fname in sorted(files):
+            if fname in CARGO_INPUT_NAMES:
+                found.append((root_rel / fname).as_posix())
+    return found
+
+
 def verify_checkout_commit(checkout: pathlib.Path, expected_sha: str) -> dict:
     """Verify the checkout HEAD matches the configured pinned commit and is clean."""
     env = os.environ.copy()
@@ -1941,7 +2038,16 @@ def verify_checkout_commit(checkout: pathlib.Path, expected_sha: str) -> dict:
         }
     actual_sha = head["stdout"].strip()
     status = run_command(
-        ["git", "-C", str(checkout), "status", "--porcelain", "--untracked-files=normal"],
+        [
+            "git",
+            "-C",
+            str(checkout),
+            "status",
+            "--porcelain",
+            "-z",
+            "--untracked-files=normal",
+            "--ignored=matching",
+        ],
         checkout,
         env,
         timeout=30,
@@ -1954,11 +2060,25 @@ def verify_checkout_commit(checkout: pathlib.Path, expected_sha: str) -> dict:
                 "cannot inspect checkout status: {}".format(status["stderr"].strip()[:400])
             ],
         }
-    dirty = [
-        line
-        for line in status["stdout"].splitlines()
-        if line.strip() and not line.strip().startswith("?? target/")
-    ]
+    dirty = []
+    ignored_cargo: List[str] = []
+    entries = status["stdout"].split("\0")
+    idx = 0
+    while idx < len(entries):
+        entry = entries[idx]
+        idx += 1
+        if len(entry) < 4:
+            continue
+        code = entry[:2]
+        path = entry[3:]
+        if code[0] in ("R", "C"):
+            idx += 1
+        if code == "!!":
+            ignored_cargo.extend(_find_ignored_cargo_inputs(checkout, path))
+        elif code == "??" and path.rstrip("/") == "target":
+            continue
+        else:
+            dirty.append("{} {}".format(code, path))
     errors = []
     if actual_sha != expected_sha:
         errors.append(
@@ -1969,6 +2089,11 @@ def verify_checkout_commit(checkout: pathlib.Path, expected_sha: str) -> dict:
     if dirty:
         errors.append(
             "checkout working tree is dirty: {}".format("; ".join(dirty[:5]))
+        )
+    if ignored_cargo:
+        uniq = sorted(set(ignored_cargo))
+        errors.append(
+            "checkout contains ignored Cargo inputs: {}".format("; ".join(uniq[:5]))
         )
     return {"ok": not errors, "actual_sha": actual_sha, "errors": errors}
 
@@ -2060,12 +2185,7 @@ def run_locked_scan(
         copy_root = work_root / "{}-{}-{}".format(
             consumer["id"], configuration["id"], suffix
         )
-        if copy_root.exists():
-            shutil.rmtree(copy_root)
-        shutil.copytree(
-            checkout, copy_root, symlinks=True,
-            ignore=shutil.ignore_patterns(".git", "target"),
-        )
+        _copy_checkout_for_scan(checkout, copy_root)
         copy_manifest = copy_root / manifest_rel
         home = cargo_home or (work_root / "cargo-home")
         home.mkdir(parents=True, exist_ok=True)
@@ -2340,23 +2460,40 @@ def audit(
         "schema": SCHEMA,
         "global_fingerprint": global_fingerprint,
         "consumers": {},
+        "scopes": {},
+        "complete": False,
     }
+    consumer_fingerprints: Dict[str, str] = {}
+    scope_fingerprints: Dict[str, str] = {}
     for consumer in consumers:
+        frozen_consumer = next(
+            (item for item in frozen_consumers if item["id"] == consumer["id"]),
+            {},
+        )
         fp_input = {
             "sha": consumer["sha"],
             "root": consumer["root"],
             "manifest": consumer["manifest"],
             "configurations": consumer["configurations"],
-            "lock_digest": next(
-                (item["lock_digest"] for item in frozen_consumers if item["id"] == consumer["id"]),
-                None,
-            ),
-            "manifest_digest": next(
-                (item["manifest_digest"] for item in frozen_consumers if item["id"] == consumer["id"]),
-                None,
-            ),
+            "lock_digest": frozen_consumer.get("lock_digest"),
+            "manifest_digest": frozen_consumer.get("manifest_digest"),
+            "published": consumer.get("published"),
+            "published_probe": consumer.get("published_probe"),
         }
-        current_state["consumers"][consumer["id"]] = sha256_value(fp_input)
+        consumer_fingerprints[consumer["id"]] = sha256_value(fp_input)
+        for configuration in consumer["configurations"]:
+            scope_key = "{}:{}".format(consumer["id"], configuration["id"])
+            scope_fp_input = {
+                "sha": consumer["sha"],
+                "root": consumer["root"],
+                "manifest": consumer["manifest"],
+                "configuration": configuration,
+                "lock_digest": frozen_consumer.get("lock_digest"),
+                "manifest_digest": frozen_consumer.get("manifest_digest"),
+                "published": consumer.get("published"),
+                "published_probe": consumer.get("published_probe"),
+            }
+            scope_fingerprints[scope_key] = sha256_value(scope_fp_input)
 
     decisions = []
     checked_scopes = []
@@ -2396,13 +2533,22 @@ def audit(
                     "consumer": consumer["id"],
                     "configuration": configuration["id"],
                 }
+                scope_key = "{}:{}".format(consumer["id"], configuration["id"])
+                scope_fp = scope_fingerprints[scope_key]
+                prev_scope = (
+                    prev_state.get("scopes", {}).get(scope_key)
+                    if isinstance(prev_state, dict)
+                    and isinstance(prev_state.get("scopes"), dict)
+                    else None
+                )
                 skip_reason = configuration.get("skip_reason") or consumer.get("skip_reason")
                 is_unchanged_daily = (
                     mode == "daily"
                     and prev_state is not None
                     and prev_state.get("global_fingerprint") == global_fingerprint
-                    and prev_state.get("consumers", {}).get(consumer["id"])
-                    == current_state["consumers"].get(consumer["id"])
+                    and isinstance(prev_scope, dict)
+                    and prev_scope.get("complete") is True
+                    and prev_scope.get("fingerprint") == scope_fp
                     and checkout.exists()
                     and verify_checkout_commit(checkout, consumer["sha"])["ok"]
                 )
@@ -2432,10 +2578,21 @@ def audit(
                             next_action="supply missing inputs and rerun",
                         )
                     )
+                    current_state["scopes"][scope_key] = {
+                        "fingerprint": scope_fp,
+                        "complete": False,
+                    }
                     continue
                 if is_unchanged_daily:
                     unchanged_scopes.append(scope_id)
+                    current_state["scopes"][scope_key] = {
+                        "fingerprint": scope_fp,
+                        "complete": True,
+                    }
                     continue
+                decisions_start = len(decisions)
+                missing_start = len(missing_scopes)
+                untested_start = len(untested_coverage)
 
                 scan = run_locked_scan(
                     consumer,
@@ -2475,6 +2632,10 @@ def audit(
                             next_action="restore checkout or mark configuration unsupported",
                         )
                     )
+                    current_state["scopes"][scope_key] = {
+                        "fingerprint": scope_fp,
+                        "complete": False,
+                    }
                     continue
                 checked_scopes.append(scope_id)
 
@@ -3257,6 +3418,17 @@ def audit(
                                     next_action="verify published registry snapshot for parent requirements",
                                 )
                             )
+                scope_complete = (
+                    len(missing_scopes) == missing_start
+                    and len(untested_coverage) == untested_start
+                    and not any(
+                        d["status"] == "unknown" for d in decisions[decisions_start:]
+                    )
+                )
+                current_state["scopes"][scope_key] = {
+                    "fingerprint": scope_fp,
+                    "complete": scope_complete,
+                }
 
     # Deduplicate stable outputs.
     decisions.sort(
@@ -3275,6 +3447,16 @@ def audit(
     complete = not missing_scopes and not any(
         d["status"] == "unknown" for d in decisions
     )
+    for consumer in consumers:
+        cid = consumer["id"]
+        all_complete = all(
+            current_state["scopes"].get("{}:{}".format(cid, cfg["id"]), {}).get("complete")
+            is True
+            for cfg in consumer["configurations"]
+        )
+        if all_complete:
+            current_state["consumers"][cid] = consumer_fingerprints[cid]
+    current_state["complete"] = complete
     report = {
         "schema": SCHEMA,
         "kind": "stack-audit",

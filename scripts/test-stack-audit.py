@@ -976,7 +976,7 @@ class ReviewRegressionTests(AuditCase):
         self.assertEqual(result["outcome"], "proposed")
         self.assertEqual(result["edits"], {})
         self.assertEqual(result["verification_level"], "resolver+checker")
-        self.assertEqual(result["attempts"], 0)
+        self.assertEqual(result["attempts"], 1)
         self.assertEqual(
             result["targeted_lock_update"]["method"], "cargo-update-offline"
         )
@@ -1103,7 +1103,7 @@ class ReviewRegressionTests(AuditCase):
 
         self.assertEqual(result["outcome"], "proposed")
         self.assertEqual(result["edits"], {})
-        self.assertEqual(result["attempts"], 0)
+        self.assertEqual(result["attempts"], 1)
         self.assertEqual(calls, [])
         self.assertEqual(result["verification_level"], "resolver+checker")
         self.assertEqual(result["proposed_version_set"]["tlinalg"], ["0.17.1"])
@@ -1255,6 +1255,163 @@ class ReviewRegressionTests(AuditCase):
         self.assertTrue(huge_result["exhausted"])
         self.assertEqual(huge_result["attempts"], 20)
         self.assertEqual(len(huge_calls), 20)
+
+    def test_candidate_validation_is_charged_to_resolution_budget(self):
+        registry = audit_module.load_registry(FIXTURES / "registry.json")
+        _package, roots = audit_module.read_workspace_roots(
+            FIXTURES / "consumer-compatible" / "Cargo.toml"
+        )
+        lock = audit_module.read_lock_versions(
+            FIXTURES / "consumer-compatible" / "Cargo.lock"
+        )
+        resolve_calls = []
+        validate_calls = []
+        original_resolve = audit_module.resolve_registry
+        original_validate = audit_module.materialize_and_check
+
+        def counting_resolve(*args, **kwargs):
+            resolve_calls.append(1)
+            return original_resolve(*args, **kwargs)
+
+        def counting_validate(*args, **kwargs):
+            validate_calls.append(1)
+            return original_validate(*args, **kwargs)
+
+        audit_module.resolve_registry = counting_resolve
+        audit_module.materialize_and_check = counting_validate
+        try:
+            work = self.tmp / "budget-val-ok"
+            work.mkdir()
+            # 1 initial + 1 solo precheck + 1 combo = 3 resolve_registry calls.
+            # With cap=3, candidate validation must NOT run as a 4th attempt.
+            exhausted = audit_module.search_fix(
+                registry,
+                roots,
+                "tlinalg",
+                {"min": "0.17.1", "line": "0.17"},
+                lock,
+                ["colmat", "threadteam", "tlinalg"],
+                False,
+                3,
+                checker=CHECKER,
+                inventory=INVENTORY,
+                target_triple="aarch64-apple-darwin",
+                work=work,
+            )
+            self.assertEqual(exhausted["outcome"], "bounded_exhausted")
+            self.assertTrue(exhausted["exhausted"])
+            self.assertEqual(exhausted["attempts"], 3)
+            self.assertEqual(len(resolve_calls) + len(validate_calls), 3)
+            self.assertEqual(len(validate_calls), 0)
+
+            resolve_calls.clear()
+            validate_calls.clear()
+            # With cap=4, candidate validation runs as the 4th attempt and is counted.
+            ok = audit_module.search_fix(
+                registry,
+                roots,
+                "tlinalg",
+                {"min": "0.17.1", "line": "0.17"},
+                lock,
+                ["colmat", "threadteam", "tlinalg"],
+                False,
+                4,
+                checker=CHECKER,
+                inventory=INVENTORY,
+                target_triple="aarch64-apple-darwin",
+                work=work,
+            )
+            self.assertEqual(ok["outcome"], "proposed")
+            self.assertEqual(ok["attempts"], 4)
+            self.assertEqual(len(validate_calls), 1)
+            self.assertEqual(len(resolve_calls) + len(validate_calls), ok["attempts"])
+        finally:
+            audit_module.resolve_registry = original_resolve
+            audit_module.materialize_and_check = original_validate
+
+    def test_ignored_cargo_config_is_rejected_and_excluded_from_scan_copy(self):
+        raw = self.abspath_fixture_config("config-195-clean.json")
+        checkout, sha = self.prepare_checkout(raw["consumers"][0]["checkout"])
+        # Commit a .gitignore that ignores .cargo/ so git status without --ignored
+        # would report the working tree clean.
+        (checkout / ".gitignore").write_text(".cargo/\n", encoding="utf-8")
+        env = os.environ.copy()
+        env.update(
+            {
+                "GIT_AUTHOR_NAME": "fixture",
+                "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
+                "GIT_COMMITTER_NAME": "fixture",
+                "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
+                "GIT_AUTHOR_DATE": "2026-12-20T01:00:00Z",
+                "GIT_COMMITTER_DATE": "2026-12-20T01:00:00Z",
+            }
+        )
+        self._git(checkout, "add", ".gitignore", env=env)
+        self._git(checkout, "commit", "-q", "-m", "ignore cargo config", env=env)
+        sha = self._git(checkout, "rev-parse", "HEAD")
+
+        # Drop an ignored .cargo/config.toml under the exact same verified SHA.
+        (checkout / ".cargo").mkdir(exist_ok=True)
+        (checkout / ".cargo" / "config.toml").write_text(
+            '[source.crates-io]\nreplace-with = "nonexistent"\n',
+            encoding="utf-8",
+        )
+        # Copy helper must also never copy ignored Cargo inputs.
+        scan_copy = self.tmp / "scan-copy"
+        audit_module._copy_checkout_for_scan(checkout, scan_copy)
+        self.assertFalse((scan_copy / ".cargo" / "config.toml").exists())
+
+        raw["consumers"][0]["checkout"] = str(checkout)
+        raw["consumers"][0]["sha"] = sha
+        cfg = self.write_config("ignored-cargo-config.json", raw)
+        _, report = self.run_cli(cfg, expect=1)
+        self.assertFalse(report["complete"])
+        found = self.decisions(report, reason="partial_scan", status="unknown")
+        self.assertEqual(len(found), 1)
+        self.assertTrue(
+            any("ignored Cargo inputs" in err for err in found[0]["evidence"]["errors"])
+        )
+
+    def test_daily_mode_does_not_reuse_incomplete_scan_as_complete(self):
+        # Missing-cache scan is incomplete; emitting state must NOT let the next
+        # identical daily run skip the scope and report complete: true.
+        state_path = self.tmp / "incomplete-state.json"
+        _, first = self.run_cli(
+            FIXTURES / "config-missing-cache.json",
+            extra=["--mode", "daily", "--state-out", str(state_path)],
+            expect=1,
+        )
+        self.assertFalse(first["complete"])
+        self.assertFalse(first["state"]["complete"])
+        _, second = self.run_cli(
+            FIXTURES / "config-missing-cache.json",
+            extra=[
+                "--mode", "daily",
+                "--previous-state", str(state_path),
+                "--state-out", str(state_path),
+            ],
+            expect=1,
+        )
+        self.assertFalse(second["complete"])
+        self.assertEqual(second["scopes"]["unchanged"], [])
+        self.assertTrue(self.decisions(second, reason="missing_cache", status="unknown"))
+
+        # Same check for a partial/skipped configuration.
+        partial_state = self.tmp / "partial-state.json"
+        _, p1 = self.run_cli(
+            FIXTURES / "config-partial.json",
+            extra=["--mode", "daily", "--state-out", str(partial_state)],
+            expect=1,
+        )
+        self.assertFalse(p1["complete"])
+        _, p2 = self.run_cli(
+            FIXTURES / "config-partial.json",
+            extra=["--mode", "daily", "--previous-state", str(partial_state)],
+            expect=1,
+        )
+        self.assertFalse(p2["complete"])
+        self.assertEqual(p2["scopes"]["unchanged"], [])
+        self.assertTrue(self.decisions(p2, reason="partial_scan", status="unknown"))
 
     def test_search_orders_numeric_versions_and_prefers_minimal(self):
         registry = {
