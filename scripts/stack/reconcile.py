@@ -1703,6 +1703,10 @@ def render_incident_body(
 # Recovery & clean-coverage checks
 
 
+def _env_notifications_disabled() -> bool:
+    return os.environ.get("STACK_NOTIFICATIONS_DISABLED", "").strip().lower() in ("1", "true", "yes")
+
+
 def _report_proves_scopes_clean(
     report: dict,
     required_locked: Sequence[str],
@@ -1740,7 +1744,9 @@ def _report_proves_scopes_clean(
         elif scope_key not in tested_locked_clean:
             reasons.append("scope {} not verified clean in coverage.tested".format(scope_key))
     for scope_key in required_published:
-        if scope_key not in tested_pub_clean:
+        if scope_key in unchanged:
+            reasons.append("published probe {} was skipped (unchanged daily reuse) and did not run fresh".format(scope_key))
+        elif scope_key not in tested_pub_clean:
             reasons.append("published probe {} not verified clean in coverage.tested".format(scope_key))
 
     # Any unknown or waived/excepted row for the affected consumers/package blocks recovery.
@@ -1760,29 +1766,63 @@ def _report_proves_scopes_clean(
 # Core reconciliation engine
 
 
+def _configured_private_identities(config: dict) -> Tuple[set, set]:
+    """Return (private_consumer_ids, private_repo_slugs) derived from notification config."""
+    priv_consumers = set()
+    priv_repos = set()
+    for cid in config.get("private_consumers", []):
+        if isinstance(cid, str) and cid and cid != "*":
+            priv_consumers.add(cid)
+    for scfg in (config.get("scopes") or {}).values():
+        if scfg.get("visibility") == "private":
+            for cid in scfg.get("consumers") or []:
+                if isinstance(cid, str) and cid and cid != "*":
+                    priv_consumers.add(cid)
+            for cid, repo in (scfg.get("consumer_repositories") or {}).items():
+                if isinstance(cid, str) and cid:
+                    priv_consumers.add(cid)
+                if isinstance(repo, str) and repo:
+                    slug = _repo_from_url(repo) or repo
+                    priv_repos.add(slug.lower())
+    return priv_consumers, priv_repos
+
+
 def _collect_private_terms(report: dict, config: dict) -> List[str]:
     terms = set()
     for pkg in config.get("private_packages", []):
         if isinstance(pkg, str) and pkg:
             terms.add(pkg)
-    for cid in config.get("private_consumers", []):
-        if isinstance(cid, str) and cid:
-            terms.add(cid)
+    priv_consumers, priv_repos = _configured_private_identities(config)
+    terms.update(priv_consumers)
+    public_destinations = {
+        scfg["destination"].lower()
+        for scfg in (config.get("scopes") or {}).values()
+        if scfg.get("visibility") == "public" and isinstance(scfg.get("destination"), str)
+    }
     for scfg in (config.get("scopes") or {}).values():
         if scfg.get("visibility") == "private":
-            if scfg.get("destination"):
-                terms.add(scfg["destination"])
-            for cid in scfg.get("consumers") or []:
-                if cid != "*":
-                    terms.add(cid)
+            dest = scfg.get("destination")
+            if isinstance(dest, str) and dest and dest.lower() not in public_destinations:
+                terms.add(dest)
             for repo in (scfg.get("consumer_repositories") or {}).values():
-                terms.add(repo)
+                if isinstance(repo, str) and repo:
+                    terms.add(repo)
+    # Match real #198 frozen.consumers[] entries (which emit id and repository,
+    # without a per-consumer scope field) against configured private identities.
     for fc in (report.get("frozen") or {}).get("consumers", []):
-        if fc.get("scope") == "private":
-            if fc.get("id"):
-                terms.add(fc["id"])
-            if fc.get("repository"):
-                terms.add(fc["repository"])
+        if not isinstance(fc, dict):
+            continue
+        cid = fc.get("id")
+        repo_raw = fc.get("repository")
+        repo_slug = (_repo_from_url(repo_raw) or (repo_raw if isinstance(repo_raw, str) else "")).lower()
+        if (cid and cid in priv_consumers) or (repo_slug and repo_slug in priv_repos):
+            if cid:
+                terms.add(cid)
+            if isinstance(repo_raw, str) and repo_raw:
+                terms.add(repo_raw)
+                parsed = _repo_from_url(repo_raw)
+                if parsed:
+                    terms.add(parsed)
     return sorted(terms)
 
 
@@ -1801,31 +1841,79 @@ def _select_scope(config: dict, report: dict, scope_name: Optional[str]) -> Tupl
     raise ReconcileError("no configured scope matches report visibility {!r}".format(rep_vis), "unknown_scope")
 
 
-def _filter_report_for_visibility(report: dict, target_visibility: str) -> dict:
-    """When producing public output, strip any consumer marked private."""
+def _filter_report_for_visibility(
+    report: dict,
+    target_visibility: str,
+    config: Optional[dict] = None,
+    scope_cfg: Optional[dict] = None,
+) -> dict:
+    """When producing public output, strip consumers/packages configured as private or outside scope."""
     if target_visibility != "public":
         return copy.deepcopy(report)
     filtered = copy.deepcopy(report)
-    private_ids = {
-        c.get("id")
-        for c in (filtered.get("frozen") or {}).get("consumers", [])
-        if isinstance(c, dict) and c.get("scope") == "private"
+    cfg = config or {}
+    priv_consumers, priv_repos = _configured_private_identities(cfg)
+    priv_packages = {
+        pkg for pkg in cfg.get("private_packages", []) if isinstance(pkg, str) and pkg
     }
-    if not private_ids:
-        return filtered
-    filtered["frozen"]["consumers"] = [
-        c for c in filtered["frozen"]["consumers"] if c.get("id") not in private_ids
-    ]
-    filtered["decisions"] = [
-        d for d in filtered["decisions"] if d.get("consumer") not in private_ids
-    ]
-    for bucket in ("checked", "missing", "unchanged"):
-        filtered["scopes"][bucket] = [
-            s for s in filtered.get("scopes", {}).get(bucket, []) if s.get("consumer") not in private_ids
+    allowed_consumers = None
+    if scope_cfg is not None:
+        raw_allowed = scope_cfg.get("consumers") or ["*"]
+        if "*" not in raw_allowed:
+            allowed_consumers = set(raw_allowed)
+
+    strip_ids = set(priv_consumers)
+    for fc in (filtered.get("frozen") or {}).get("consumers", []):
+        if not isinstance(fc, dict):
+            continue
+        cid = fc.get("id")
+        repo_raw = fc.get("repository")
+        repo_slug = (_repo_from_url(repo_raw) or (repo_raw if isinstance(repo_raw, str) else "")).lower()
+        if cid and (
+            cid in priv_consumers
+            or (repo_slug and repo_slug in priv_repos)
+            or (allowed_consumers is not None and cid not in allowed_consumers)
+        ):
+            strip_ids.add(cid)
+    if allowed_consumers is not None:
+        for dec in filtered.get("decisions", []):
+            cid = dec.get("consumer")
+            if cid and cid not in allowed_consumers:
+                strip_ids.add(cid)
+        for bucket in ("checked", "missing", "unchanged"):
+            for item in filtered.get("scopes", {}).get(bucket, []):
+                cid = item.get("consumer")
+                if cid and cid not in allowed_consumers:
+                    strip_ids.add(cid)
+        for bucket in ("tested", "untested"):
+            for item in filtered.get("coverage", {}).get(bucket, []):
+                cid = item.get("consumer")
+                if cid and cid not in allowed_consumers:
+                    strip_ids.add(cid)
+
+    if strip_ids:
+        if isinstance(filtered.get("frozen"), dict) and isinstance(filtered["frozen"].get("consumers"), list):
+            filtered["frozen"]["consumers"] = [
+                c for c in filtered["frozen"]["consumers"] if not isinstance(c, dict) or c.get("id") not in strip_ids
+            ]
+        filtered["decisions"] = [
+            d for d in filtered["decisions"] if not isinstance(d, dict) or d.get("consumer") not in strip_ids
         ]
-    for bucket in ("tested", "untested"):
-        filtered["coverage"][bucket] = [
-            c for c in filtered.get("coverage", {}).get(bucket, []) if c.get("consumer") not in private_ids
+        if isinstance(filtered.get("scopes"), dict):
+            for bucket in ("checked", "missing", "unchanged"):
+                if isinstance(filtered["scopes"].get(bucket), list):
+                    filtered["scopes"][bucket] = [
+                        s for s in filtered["scopes"][bucket] if not isinstance(s, dict) or s.get("consumer") not in strip_ids
+                    ]
+        if isinstance(filtered.get("coverage"), dict):
+            for bucket in ("tested", "untested"):
+                if isinstance(filtered["coverage"].get(bucket), list):
+                    filtered["coverage"][bucket] = [
+                        c for c in filtered["coverage"][bucket] if not isinstance(c, dict) or c.get("consumer") not in strip_ids
+                    ]
+    if priv_packages:
+        filtered["decisions"] = [
+            d for d in filtered["decisions"] if d.get("managed_name") not in priv_packages
         ]
     return filtered
 
@@ -1945,7 +2033,7 @@ def reconcile(
     write_block_reasons: List[str] = []
     if dry_run:
         write_block_reasons.append("dry_run_default")
-    if disabled or os.environ.get("STACK_NOTIFICATIONS_DISABLED", "").strip().lower() in ("1", "true", "yes"):
+    if disabled or _env_notifications_disabled():
         write_block_reasons.append("disabled_by_flag")
     if not config.get("enabled", False):
         write_block_reasons.append("disabled_by_config")
@@ -1955,6 +2043,38 @@ def reconcile(
 
     active_client: GitHubClient = client if writes_allowed else ReadOnlyGuardClient(client)
     destination = scope_cfg.get("destination")
+
+    # Never emit a visibility=private #198 report into a public scope.
+    report_vis = report.get("visibility", "public")
+    if report_vis == "private" and scope_vis != "private":
+        plan = {
+            "schema": SCHEMA,
+            "kind": "stack-reconcile-plan",
+            "mode": "dry-run" if not writes_allowed else "apply",
+            "writes_allowed": False,
+            "write_block_reasons": sorted(
+                set(write_block_reasons + ["private_report_withheld_from_public_scope"])
+            ),
+            "scope": scope_key,
+            "visibility": scope_vis,
+            "destination": None,
+            "status": "scope_failed",
+            "scope_error": "private_report_withheld_from_public_scope",
+            "withheld_from_public": True,
+            "run": {
+                "time": report_run_str,
+                "trigger": report_run.get("trigger"),
+                "url": None,
+            },
+            "incomplete_run": not bool(report.get("complete", False)),
+            "monitoring_failures": [],
+            "actions": [],
+            "report_only": [],
+            "manual_closures": [],
+            "manual_triage": [],
+            "writes_executed": 0,
+        }
+        return plan, new_state
 
     # Enforce private destination & visibility contract BEFORE inspecting/emitting findings.
     if scope_vis == "private":
@@ -2003,8 +2123,8 @@ def reconcile(
     if not destination or not isinstance(destination, str) or "/" not in destination:
         raise ReconcileError("scope {!r} requires a valid destination 'owner/repo'".format(scope_key), "invalid_config")
 
-    # For public scope, strip any private-scoped rows before processing.
-    scoped_report = _filter_report_for_visibility(report, scope_vis)
+    # For public scope, strip any configured private consumers/packages before processing.
+    scoped_report = _filter_report_for_visibility(report, scope_vis, config=config, scope_cfg=scope_cfg)
 
     # Check monitoring / incomplete scan status.
     monitoring_failures: List[dict] = []
@@ -2471,7 +2591,7 @@ def reconcile(
                 "ever_affected_published": ever_pub,
                 "ever_affected_consumers": ever_consumers,
                 "auto_closed": False,
-                "bot_title": target_issue.get("title") if target_issue else title,
+                "bot_title": (existing_meta or {}).get("bot_title") or title,
             }
 
             if target_issue is None:
@@ -2816,7 +2936,7 @@ def reconcile(
                     "ever_affected_consumers": req_consumers,
                     "auto_closed": True,
                     "recovery_evidence": recovery_ev,
-                    "bot_title": issue.get("title"),
+                    "bot_title": meta.get("bot_title") or issue.get("title"),
                 }
             )
             closed_body, ok = compose_issue_body(close_meta, close_md, existing_body=issue.get("body") or "")
@@ -3101,7 +3221,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             client = RestGitHubClient(
                 token=token,
                 api_base=args.github_api_base,
-                allow_writes=(not dry_run and not args.disable),
+                allow_writes=(not dry_run and not args.disable and not _env_notifications_disabled()),
             )
 
         plan, new_state = reconcile(

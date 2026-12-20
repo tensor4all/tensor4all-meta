@@ -21,6 +21,7 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -431,6 +432,21 @@ class TestStackReconcile(unittest.TestCase):
         self.assertFalse(plan4["writes_allowed"])
         self.assertIn("disabled_by_flag", plan4["write_block_reasons"])
         self.assertEqual(len(client.write_log), 0)
+
+        # STACK_NOTIFICATIONS_DISABLED environment kill switch blocks writes even without --disable.
+        for env_val in ("1", "true", " YES "):
+            with unittest.mock.patch.dict(os.environ, {"STACK_NOTIFICATIONS_DISABLED": env_val}):
+                plan_env, _ = reconcile_mod.reconcile(report, cfg, client, dry_run=False, disabled=False)
+                self.assertEqual(plan_env["mode"], "dry-run")
+                self.assertFalse(plan_env["writes_allowed"])
+                self.assertIn("disabled_by_flag", plan_env["write_block_reasons"])
+                self.assertEqual(plan_env["writes_executed"], 0)
+        self.assertEqual(len(client.write_log), 0)
+
+        # Non-truthy STACK_NOTIFICATIONS_DISABLED ("0") does not trigger disabled_by_flag.
+        with unittest.mock.patch.dict(os.environ, {"STACK_NOTIFICATIONS_DISABLED": "0"}):
+            plan_zero, _ = reconcile_mod.reconcile(report, cfg, client, dry_run=True, disabled=False)
+            self.assertNotIn("disabled_by_flag", plan_zero["write_block_reasons"])
 
         # Checked-in stack/notifications.json defaults to disabled & unenrolled.
         checked_in = json.loads(DEFAULT_CONFIG_PATH.read_text(encoding="utf-8"))
@@ -853,6 +869,97 @@ class TestStackReconcile(unittest.TestCase):
         self.assertEqual(plan_edited["actions"][0]["reason"], "human_edited_bot_section")
         self.assertIn("## Effect (human edited)", client.issues["tensor4all/tensor4all-meta"][0]["body"])
 
+    def test_auto_close_blocked_by_human_comment_title_edit_labels_and_assignees(self):
+        cfg = make_enrolled_config()
+
+        def create_and_touch(touch_fn, *, material_update_after_touch: bool = False):
+            client = MockGitHubClient()
+            d1 = make_split_decision("tenferro-rs", client.default_shas["tensor4all/tenferro-rs"])
+            d2 = make_split_decision("tensor4all-rs", client.default_shas["tensor4all/tensor4all-rs"])
+            plan1, state = reconcile_mod.reconcile(
+                make_report(run_time="2026-12-20T03:00:00Z", trigger="daily", decisions=[d1, d2]),
+                cfg,
+                client,
+                dry_run=False,
+            )
+            issue_num = plan1["actions"][0]["issue_number"]
+            touch_fn(client, issue_num)
+            if material_update_after_touch:
+                plan_upd, state = reconcile_mod.reconcile(
+                    make_report(run_time="2026-12-21T03:00:00Z", trigger="daily", decisions=[d1]),
+                    cfg,
+                    client,
+                    dry_run=False,
+                    state=state,
+                )
+                self.assertEqual(plan_upd["actions"][0]["action"], "update")
+            _, state = reconcile_mod.reconcile(
+                make_report(run_time="2026-12-22T03:00:00Z", trigger="daily", decisions=[]),
+                cfg,
+                client,
+                dry_run=False,
+                state=state,
+            )
+            plan_final, _ = reconcile_mod.reconcile(
+                make_report(run_time="2026-12-23T05:00:00Z", trigger="daily", decisions=[]),
+                cfg,
+                client,
+                dry_run=False,
+                state=state,
+            )
+            return client, issue_num, plan_final
+
+        # 1. Human comment blocks auto-close.
+        c_cmt, num_cmt, p_cmt = create_and_touch(
+            lambda cl, num: cl.add_comment("tensor4all/tensor4all-meta", num, "shinaoka", "Investigating upstream.")
+        )
+        self.assertEqual(p_cmt["writes_executed"], 0)
+        self.assertEqual(p_cmt["actions"][0]["action"], "skip")
+        self.assertEqual(p_cmt["actions"][0]["reason"], "recovery_verified_needs_manual_close_touched")
+        self.assertIn("issue has 1 human comment(s)", p_cmt["actions"][0]["details"]["touch_reasons"])
+        self.assertEqual(c_cmt.get_issue("tensor4all/tensor4all-meta", num_cmt)["state"], "open")
+
+        # 2. Human title edit blocks auto-close (even if a material bot update occurred afterwards).
+        def edit_title(cl, _num):
+            cl.issues["tensor4all/tensor4all-meta"][0]["title"] = "[stack] human-edited title"
+
+        c_title, num_title, p_title = create_and_touch(edit_title, material_update_after_touch=True)
+        self.assertEqual(p_title["writes_executed"], 0)
+        self.assertEqual(p_title["actions"][0]["action"], "skip")
+        self.assertEqual(p_title["actions"][0]["reason"], "recovery_verified_needs_manual_close_touched")
+        self.assertIn("issue title was edited", p_title["actions"][0]["details"]["touch_reasons"])
+        self.assertEqual(c_title.get_issue("tensor4all/tensor4all-meta", num_title)["state"], "open")
+
+        # 3. Added labels block auto-close.
+        def add_label(cl, _num):
+            cl.issues["tensor4all/tensor4all-meta"][0]["labels"] = ["triage"]
+
+        c_lbl, num_lbl, p_lbl = create_and_touch(add_label)
+        self.assertEqual(p_lbl["writes_executed"], 0)
+        self.assertEqual(p_lbl["actions"][0]["action"], "skip")
+        self.assertEqual(p_lbl["actions"][0]["reason"], "recovery_verified_needs_manual_close_touched")
+        self.assertIn("issue has labels (triage)", p_lbl["actions"][0]["details"]["touch_reasons"])
+        self.assertEqual(c_lbl.get_issue("tensor4all/tensor4all-meta", num_lbl)["state"], "open")
+
+        # 4. Added assignees block auto-close.
+        def add_assignee(cl, _num):
+            cl.issues["tensor4all/tensor4all-meta"][0]["assignees"] = ["shinaoka"]
+
+        c_asg, num_asg, p_asg = create_and_touch(add_assignee)
+        self.assertEqual(p_asg["writes_executed"], 0)
+        self.assertEqual(p_asg["actions"][0]["action"], "skip")
+        self.assertEqual(p_asg["actions"][0]["reason"], "recovery_verified_needs_manual_close_touched")
+        self.assertIn("issue has assignees", p_asg["actions"][0]["details"]["touch_reasons"])
+        self.assertEqual(c_asg.get_issue("tensor4all/tensor4all-meta", num_asg)["state"], "open")
+
+        # 5. Bot-only comment (automation_author) does NOT block auto-close.
+        c_bot, num_bot, p_bot = create_and_touch(
+            lambda cl, num: cl.add_comment("tensor4all/tensor4all-meta", num, "github-actions[bot]", "Automated note.")
+        )
+        self.assertEqual(p_bot["writes_executed"], 1)
+        self.assertEqual(p_bot["actions"][0]["action"], "close")
+        self.assertEqual(c_bot.get_issue("tensor4all/tensor4all-meta", num_bot)["state"], "closed")
+
     def test_manual_closure_never_reopened_until_explicit_reset(self):
         client = MockGitHubClient()
         cfg = make_enrolled_config()
@@ -936,6 +1043,9 @@ class TestStackReconcile(unittest.TestCase):
             "destination": "tensor4all/tensor4all-meta",  # PUBLIC repo -> MUST FAIL!
             "destination_visibility": "private",
             "consumers": ["internal-app"],
+            "consumer_repositories": {
+                "internal-app": "tensor4all/secret-internal-repo",
+            },
         }
         cfg["scopes"]["private-missing"] = {
             "visibility": "private",
@@ -944,16 +1054,21 @@ class TestStackReconcile(unittest.TestCase):
             "destination_visibility": "private",
             "consumers": ["internal-app"],
         }
+        # Matches real #198 scripts/stack/audit.py frozen.consumers[] schema (no per-consumer scope field).
+        priv_consumer = {
+            "id": "internal-app",
+            "repository": "https://github.com/tensor4all/secret-internal-repo.git",
+            "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "root": ".",
+            "configurations": [{"id": "linux-x86_64", "target": "x86_64-unknown-linux-gnu", "features": [], "default_features": True}],
+            "lock_digest": "1234",
+            "manifest_digest": "5678",
+            "published": None,
+            "published_probe": None,
+        }
         priv_report = make_report(
             visibility="private",
-            consumers=[{
-                "id": "internal-app",
-                "scope": "private",
-                "repository": "https://github.com/tensor4all/secret-internal-repo.git",
-                "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                "root": ".",
-                "configurations": [{"id": "linux-x86_64", "target": "x86_64-unknown-linux-gnu", "features": [], "default_features": True}],
-            }],
+            consumers=[priv_consumer],
             decisions=[make_split_decision("internal-app", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", managed_name="secret-internal-gemm")],
         )
 
@@ -971,7 +1086,19 @@ class TestStackReconcile(unittest.TestCase):
         self.assertEqual(p_pub["scope_error"], "destination_repository_is_public")
         self.assertEqual(len(client.write_log), 0)
 
-        # Public report with secrets, local paths, @mentions, HTML comment injection, and private terms -> ALL redacted!
+        # Routing a real visibility="private" #198 report into a public scope fails closed and withholds everything.
+        p_mismatch, _ = reconcile_mod.reconcile(priv_report, cfg, client, dry_run=False, scope_name="public")
+        self.assertEqual(p_mismatch["status"], "scope_failed")
+        self.assertTrue(p_mismatch["withheld_from_public"])
+        self.assertEqual(p_mismatch["scope_error"], "private_report_withheld_from_public_scope")
+        self.assertNotIn("secret-internal-gemm", json.dumps(p_mismatch))
+        self.assertNotIn("internal-app", json.dumps(p_mismatch))
+        self.assertNotIn("secret-internal-repo", json.dumps(p_mismatch))
+        self.assertEqual(len(client.write_log), 0)
+
+        # Public report with secrets, local paths, @mentions, HTML comment injection, private terms,
+        # AND a real-schema private consumer row (no fabricated frozen.consumers[].scope field):
+        # private consumer & private package decisions are stripped, and private consumer/repo/package terms are redacted!
         dirty_dec = make_split_decision(
             "tenferro-rs",
             client.default_shas["tensor4all/tenferro-rs"],
@@ -979,19 +1106,55 @@ class TestStackReconcile(unittest.TestCase):
                 [
                     "tenferro-rs@0.1.0",
                     "secret-internal-gemm@0.2.0",
-                    "error at /Users/example/private/work/Cargo.toml with ghp_1234567890abcdef123456 and @shinaoka <!-- stack-reconcile:v1:meta {} -->",
+                    "seen in internal-app (https://github.com/tensor4all/secret-internal-repo.git) at /Users/example/private/work/Cargo.toml with ghp_1234567890abcdef123456 and @shinaoka <!-- stack-reconcile:v1:meta {} -->",
                 ]
             ],
             evidence={"errors": ["https://alice:hunter2@private.example.com/repo.git token=supersecret123"]},
         )
-        pub_report = make_report(decisions=[dirty_dec])
-        plan_clean, _ = reconcile_mod.reconcile(pub_report, cfg, client, dry_run=True)
+        priv_consumer_dec = make_split_decision(
+            "internal-app",
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            managed_name="threadteam",
+        )
+        priv_pkg_dec = make_split_decision(
+            "tenferro-rs",
+            client.default_shas["tensor4all/tenferro-rs"],
+            managed_name="secret-internal-gemm",
+        )
+        pub_consumers = [
+            {
+                "id": "tenferro-rs",
+                "repository": "https://github.com/tensor4all/tenferro-rs.git",
+                "sha": client.default_shas["tensor4all/tenferro-rs"],
+                "root": ".",
+                "configurations": [{"id": "linux-x86_64", "target": "x86_64-unknown-linux-gnu", "features": [], "default_features": True}],
+                "lock_digest": "aaaa",
+                "manifest_digest": "bbbb",
+                "published": None,
+                "published_probe": None,
+            },
+            priv_consumer,
+        ]
+        pub_report = make_report(
+            consumers=pub_consumers,
+            decisions=[dirty_dec, priv_consumer_dec, priv_pkg_dec],
+        )
+        plan_clean, _ = reconcile_mod.reconcile(pub_report, cfg, client, dry_run=True, scope_name="public")
+        # Only tenferro-rs's public threadteam split survives; internal-app and secret-internal-gemm were stripped.
+        self.assertEqual(len(plan_clean["actions"]), 1)
+        plan_serialized = json.dumps(plan_clean)
         rendered = plan_clean["actions"][0]["rendered_body"]
-        self.assertNotIn("ghp_1234567890abcdef123456", rendered)
-        self.assertNotIn("/Users/example/private", rendered)
-        self.assertNotIn("secret-internal-gemm", rendered)
-        self.assertNotIn("alice:hunter2", rendered)
-        self.assertNotIn("supersecret123", rendered)
+        for leaked in (
+            "ghp_1234567890abcdef123456",
+            "/Users/example/private",
+            "secret-internal-gemm",
+            "internal-app",
+            "secret-internal-repo",
+            "alice:hunter2",
+            "supersecret123",
+        ):
+            self.assertNotIn(leaked, rendered)
+            self.assertNotIn(leaked, plan_serialized)
         # @mention neutralized inside backticks or code block; raw HTML comment stripped from untrusted payload.
         self.assertEqual(rendered.count("<!-- stack-reconcile:v1:meta"), 1)
         # Verify Markdown summary also neutralizes mentions cleanly.
@@ -1241,6 +1404,89 @@ class TestStackReconcile(unittest.TestCase):
         plan_m, state = reconcile_mod.reconcile(rep_manual, cfg, client, dry_run=False, state=state)
         self.assertEqual(plan_m["actions"][0]["reason"], "clean_scan_not_scheduled")
 
+    def test_unchanged_skipped_scope_never_proves_recovery_and_resets_streak(self):
+        client = MockGitHubClient()
+        cfg = make_enrolled_config()
+        sha1 = client.default_shas["tensor4all/tenferro-rs"]
+
+        # Open a locked-graph split incident on tenferro-rs:linux-x86_64.
+        rep1 = make_report(
+            run_time="2026-12-20T03:00:00Z",
+            trigger="daily",
+            decisions=[make_split_decision("tenferro-rs", sha1)],
+            tested=[
+                {"consumer": "tenferro-rs", "configuration": "linux-x86_64", "kind": "locked", "state": "duplicate"},
+                {"consumer": "tensor4all-rs", "configuration": "linux-x86_64", "kind": "locked", "state": "clean"},
+                {"consumer": "tenferro-examples", "configuration": "linux-x86_64", "kind": "locked", "state": "clean"},
+            ],
+        )
+        plan1, state = reconcile_mod.reconcile(rep1, cfg, client, dry_run=False)
+        issue_num = plan1["actions"][0]["issue_number"]
+        ikey = plan1["actions"][0]["incident_key"]
+
+        # First complete clean scheduled scan -> records 1 clean scan, holds for 2nd >= 24h later.
+        rep_clean1 = make_report(run_time="2026-12-21T03:00:00Z", trigger="daily", decisions=[])
+        plan_c1, state = reconcile_mod.reconcile(rep_clean1, cfg, client, dry_run=False, state=state)
+        self.assertEqual(plan_c1["actions"][0]["action"], "hold")
+        self.assertEqual(plan_c1["actions"][0]["reason"], "awaiting_second_clean_scan_24h")
+        self.assertEqual(len(state["incidents"][ikey]["clean_scans"]), 1)
+
+        # Second daily scan skips tenferro-rs:linux-x86_64 via scopes.unchanged (real #198 daily reuse):
+        # MUST NOT prove recovery and MUST reset the clean streak!
+        rep_unchanged = make_report(
+            run_time="2026-12-22T04:00:00Z",
+            trigger="daily",
+            complete=True,
+            decisions=[],
+            checked=[
+                {"consumer": "tensor4all-rs", "configuration": "linux-x86_64"},
+                {"consumer": "tenferro-examples", "configuration": "linux-x86_64"},
+            ],
+            unchanged=[{"consumer": "tenferro-rs", "configuration": "linux-x86_64"}],
+            tested=[
+                {"consumer": "tensor4all-rs", "configuration": "linux-x86_64", "kind": "locked", "state": "clean"},
+                {"consumer": "tenferro-examples", "configuration": "linux-x86_64", "kind": "locked", "state": "clean"},
+            ],
+        )
+        plan_unch, state = reconcile_mod.reconcile(rep_unchanged, cfg, client, dry_run=False, state=state)
+        self.assertEqual(plan_unch["writes_executed"], 0)
+        self.assertEqual(plan_unch["actions"][0]["action"], "hold")
+        self.assertEqual(plan_unch["actions"][0]["reason"], "recovery_unproven_incomplete_or_uncovered")
+        self.assertTrue(
+            any("skipped (unchanged daily reuse)" in b for b in plan_unch["actions"][0]["details"]["blockers"])
+        )
+        self.assertEqual(state["incidents"][ikey]["clean_scans"], [])
+        self.assertEqual(client.get_issue("tensor4all/tensor4all-meta", issue_num)["state"], "open")
+
+        # Even if coverage.tested also carried a clean row, scopes.unchanged still blocks recovery.
+        rep_unchanged_with_tested = make_report(
+            run_time="2026-12-22T05:00:00Z",
+            trigger="daily",
+            complete=True,
+            decisions=[],
+            unchanged=[{"consumer": "tenferro-rs", "configuration": "linux-x86_64"}],
+        )
+        plan_unch2, state = reconcile_mod.reconcile(rep_unchanged_with_tested, cfg, client, dry_run=False, state=state)
+        self.assertEqual(plan_unch2["actions"][0]["action"], "hold")
+        self.assertEqual(plan_unch2["actions"][0]["reason"], "recovery_unproven_incomplete_or_uncovered")
+        self.assertTrue(
+            any("skipped (unchanged daily reuse)" in b for b in plan_unch2["actions"][0]["details"]["blockers"])
+        )
+
+        # Because the streak was reset, a single fresh clean scan still holds (1/2) instead of closing...
+        rep_fresh1 = make_report(run_time="2026-12-23T06:00:00Z", trigger="daily", decisions=[])
+        plan_f1, state = reconcile_mod.reconcile(rep_fresh1, cfg, client, dry_run=False, state=state)
+        self.assertEqual(plan_f1["actions"][0]["action"], "hold")
+        self.assertEqual(plan_f1["actions"][0]["reason"], "awaiting_second_clean_scan_24h")
+        self.assertEqual(plan_f1["actions"][0]["details"]["clean_scans_recorded"], 1)
+
+        # ...and only a second fresh clean scan >= 24h later closes the issue.
+        rep_fresh2 = make_report(run_time="2026-12-24T07:00:00Z", trigger="weekly", decisions=[])
+        plan_f2, state = reconcile_mod.reconcile(rep_fresh2, cfg, client, dry_run=False, state=state)
+        self.assertEqual(plan_f2["writes_executed"], 1)
+        self.assertEqual(plan_f2["actions"][0]["action"], "close")
+        self.assertEqual(client.get_issue("tensor4all/tensor4all-meta", issue_num)["state"], "closed")
+
     # ------------------------------------------------------------------
     # 12. CLI smoke test against checked-in real #198 baseline report
 
@@ -1356,6 +1602,23 @@ class TestStackReconcile(unittest.TestCase):
             self.assertFalse(p_dis["writes_allowed"])
             self.assertIn("disabled_by_flag", p_dis["write_block_reasons"])
             self.assertEqual(p_dis["writes_executed"], 0)
+
+            # CLI --apply without --disable still stays dry-run when STACK_NOTIFICATIONS_DISABLED=1.
+            plan_env = tmp_dir / "plan-env-disabled.json"
+            with unittest.mock.patch.dict(os.environ, {"STACK_NOTIFICATIONS_DISABLED": "1"}):
+                rc_env = reconcile_mod.main([
+                    "--report", str(rep_path),
+                    "--config", str(cfg_path),
+                    "--github-state", str(snap_path),
+                    "--apply",
+                    "--plan-out", str(plan_env),
+                ])
+            self.assertEqual(rc_env, 0)
+            p_env = json.loads(plan_env.read_text(encoding="utf-8"))
+            self.assertEqual(p_env["mode"], "dry-run")
+            self.assertFalse(p_env["writes_allowed"])
+            self.assertIn("disabled_by_flag", p_env["write_block_reasons"])
+            self.assertEqual(p_env["writes_executed"], 0)
 
             # Without --disable, --apply against snapshot lacking write permissions fails closed with exit 1.
             plan_perm = tmp_dir / "plan-perm.json"
