@@ -28,7 +28,7 @@
     }
   ],
   "complete": true,
-  "content_digest": "sha256:a2542f386709325afd081d2af7a943f2272131d6ee505566976de6a30e45473b",
+  "content_digest": "sha256:74c0e4243369f165edb4522f0d4c5d06a57f46e4b1a491060ac697dcf65a334f",
   "coverage_percent": 100,
   "exclusions": [
     {
@@ -1532,15 +1532,6 @@
     {
       "historical": false,
       "manifest": "Cargo.toml",
-      "name": "hello_world_runpod",
-      "publishable": true,
-      "repo": "hello-world-runpod",
-      "sha": "3fd3e3fceb9bf05a88fda69e2092e3a0daf11648",
-      "version": "0.1.0"
-    },
-    {
-      "historical": false,
-      "manifest": "Cargo.toml",
       "name": "hostbuf",
       "publishable": true,
       "repo": "hostbuf-rs",
@@ -2988,35 +2979,6 @@
       "repo": "hdf5-rt",
       "role": "both",
       "sha": "bf09fe76a0c8584665ae5b63361096144f930304",
-      "status": "scanned",
-      "supported_configurations": [
-        {
-          "default_features": true,
-          "features": [],
-          "id": "manifest-default",
-          "target": "x86_64-unknown-linux-gnu"
-        }
-      ]
-    },
-    {
-      "existing_checks": [],
-      "lock_policy": "tracked",
-      "manifest": "Cargo.toml",
-      "members": [
-        {
-          "manifest": "Cargo.toml",
-          "name": "hello_world_runpod",
-          "publishable": true,
-          "repo": "hello-world-runpod",
-          "sha": "3fd3e3fceb9bf05a88fda69e2092e3a0daf11648",
-          "version": "0.1.0",
-          "workspace_manifest": "Cargo.toml"
-        }
-      ],
-      "owner": "shinaoka",
-      "repo": "hello-world-runpod",
-      "role": "consumer",
-      "sha": "3fd3e3fceb9bf05a88fda69e2092e3a0daf11648",
       "status": "scanned",
       "supported_configurations": [
         {
@@ -4817,10 +4779,6 @@
       "sha": "bf09fe76a0c8584665ae5b63361096144f930304"
     },
     {
-      "repo": "hello-world-runpod",
-      "sha": "3fd3e3fceb9bf05a88fda69e2092e3a0daf11648"
-    },
-    {
       "repo": "hostbuf-rs",
       "sha": "f292eb08745875a32c47c574143ce5d58d18c517"
     },
@@ -4918,17 +4876,17 @@
     "ambiguous_ownership": 2,
     "exclusions": 234,
     "historical_names": 0,
-    "packages_publishable": 98,
-    "packages_scanned_members": 156,
-    "packages_total": 154,
+    "packages_publishable": 97,
+    "packages_scanned_members": 155,
+    "packages_total": 153,
     "packages_unpublished": 58,
     "preserved_previous_names": 0,
-    "repositories_denominator": 101,
-    "repositories_scanned": 32,
+    "repositories_denominator": 81,
+    "repositories_scanned": 31,
     "repositories_unresolved": 0,
-    "repositories_with_roots": 32,
-    "roots_scanned": 38,
-    "roots_total": 38,
+    "repositories_with_roots": 31,
+    "roots_scanned": 37,
+    "roots_total": 37,
     "roots_unresolved": 0
   },
   "unresolved": [],

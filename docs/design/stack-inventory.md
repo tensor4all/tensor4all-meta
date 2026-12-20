@@ -47,19 +47,21 @@ The reviewed baseline came from a real read-only discovery of
 `tensor4all` and shallow disposable checkouts at the recorded default-branch
 SHAs.
 
-- Organization repositories accessible in the discovery: **101** denominator
-  (2 API pages): 33 active with Cargo manifests, 28 archived, 40 without
-  Cargo, 0 inaccessible. Tracked `Cargo.toml` paths at those SHAs: 272.
-- Reviewed roots: **38** roots across **32** repositories, all 38 scanned
-  without unresolved errors. Every one of the 272 tracked manifests maps to a
+- Public organization repositories in the discovery: **81** denominator
+  (2 API pages): 32 active with Cargo manifests, 17 archived, 32 without
+  Cargo, 0 inaccessible. Tracked `Cargo.toml` paths at those SHAs: 271.
+  Private API-visible repositories are filtered out before counting or writing
+  names, SHAs or paths in a public report.
+- Reviewed roots: **37** roots across **31** repositories, all 37 scanned
+  without unresolved errors. Every one of the 271 tracked manifests maps to a
   reviewed root or a reviewed exclusion (234 exclusions; for example vendor,
   historical work-log evidence, upstream report reproduction probes, fixture
   workspaces, benchmark arms and workspace-member manifests).
 - `tenferro-sci-benchmark` is an active repository with no root workspace: all
   8 of its Cargo.toml candidates are benchmark arm/harness manifests and are
   explicitly excluded rather than silently dropped.
-- `stack/owned.json` contains **154** unique package names. Across the 156
-  scanned workspace-member records, 98 are publishable and 58 are unpublished;
+- `stack/owned.json` contains **153** unique package names. Across the 155
+  scanned workspace-member records, 97 are publishable and 58 are unpublished;
   two names (`colmat-traits`, `tenferro-einsum-benchmark`) occur in two roots
   and are flagged under `ambiguous_ownership` for review. No reviewed root was
   missing, so coverage is complete for the reviewed public scope; no repository
@@ -102,7 +104,8 @@ python3 scripts/stack/inventory.py generate \
   --owned-out stack/owned.json \
   --coverage-json stack/coverage.json \
   --coverage-md stack/coverage.md \
-  --previous-owned stack/owned.json
+  --previous-owned stack/owned.json \
+  --previous-coverage stack/coverage.json
 ```
 
 For each reviewed root, generation verifies the checkout exists, reads its git
@@ -123,8 +126,9 @@ SHA-256 content digest of the canonical owned JSON and contain no timestamps.
    `crates/tensor4all-py` and `tests/feature-configurations/*` in
    `tensor4all-rs`); exclude generated/vendor/historical probes explicitly.
 3. Check out the recorded SHAs into a disposable directory, then run
-   `generate` with `--previous-owned stack/owned.json`. Add historical names to
-   the repository/root's `historical_names` for old names still consumed.
+   `generate` with `--previous-owned stack/owned.json` and
+   `--previous-coverage stack/coverage.json`. Add historical names to the
+   repository's `historical_names` for old names still consumed.
 4. Review the new `stack/owned.json`, coverage and discovery output; archive
    the baseline artifact if it is a scheduled baseline.
 
@@ -139,17 +143,23 @@ unresolved.
 Coverage is reported as `complete`/`partial` with `coverage_percent: 100` only
 when every reviewed root was scanned and no unresolved entry remains. Otherwise
 `coverage_percent` is `null`, `status` is `partial`, and Markdown says partial
-and not 100%. Missing checkouts, unreadable revisions and Cargo metadata
-failures are explicit unresolved entries. When unresolved roots exist,
-generation unions previously owned names from `--previous-owned` into
-`stack/owned.json` and lists them under `preserved_previous_names`, so an
-unresolved root cannot silently remove a previously owned name. A name owned by
+and not 100%. Missing checkouts, unreadable revisions, member manifests
+registered as roots and Cargo metadata failures are explicit unresolved entries.
+A partial run refuses to write an owned list without `--previous-owned`; when
+unresolved roots exist, generation unions previously owned names into
+`stack/owned.json` after verifying the previous list against a same-scope
+`--previous-coverage` report digest, and lists them under
+`preserved_previous_names`. Thus an unresolved root cannot silently remove a
+previously owned name, and a public run cannot inherit private names. Public
+discovery filters private API-visible repositories before counting or writing
+paths and SHAs. A scope with no package names is refused rather than emitting an
+empty inventory that #195 rejects. A name owned by
 more than one reviewed root is listed under `ambiguous_ownership` for review
 rather than picking one owner.
 
 ## Offline tests and CI
 
-`python3 scripts/test-stack-inventory.py` runs 9 offline tests in about a
+`python3 scripts/test-stack-inventory.py` runs 13 offline tests in about a
 second with checked-in fixtures and generated local git checkouts: pagination,
 mixed-language/no-Cargo repository, nested independent workspace, member sharing
 the root lock, unpublished crate, historical renamed name, fork classification,

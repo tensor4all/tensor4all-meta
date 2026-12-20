@@ -23,8 +23,13 @@ from single_versions.checker import (  # noqa: E402
 )
 
 
+class CliParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise CheckError(message)
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = CliParser(
         description="Report managed Cargo crates that resolve to multiple package IDs."
     )
     parser.add_argument("--manifest-path", required=True, help="consumer workspace Cargo.toml")
@@ -46,7 +51,22 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv=None) -> int:
     parser = build_parser()
-    args = parser.parse_args(argv)
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    json_requested = "--format=json" in raw_argv or any(
+        raw_argv[index] == "--format"
+        and index + 1 < len(raw_argv)
+        and raw_argv[index + 1] == "json"
+        for index in range(len(raw_argv))
+    )
+    try:
+        args = parser.parse_args(raw_argv)
+    except CheckError as exc:
+        result = error_result(None, [], True, str(exc))
+        if json_requested:
+            sys.stdout.write(json.dumps(result, sort_keys=True) + "\n")
+        else:
+            sys.stderr.write("error: {}\n".format(exc))
+        return 2
     features = []
     target = args.target
     default_features = not args.no_default_features

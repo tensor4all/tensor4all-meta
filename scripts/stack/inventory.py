@@ -289,20 +289,24 @@ class FixtureClient:
 class GhApiClient:
     """Read-only GitHub client using ``gh api`` and explicit page loops."""
 
-    def __init__(self, explicit_page_size=100):
-        self.explicit_page_size = explicit_page_size
+    def __init__(self):
         self.gh = shutil.which("gh")
         if self.gh is None:
             raise InventoryError("gh executable not found on PATH for discovery")
 
     def _api(self, endpoint):
-        proc = subprocess.run(
-            [self.gh, "api", "-H", "Accept: application/vnd.github+json", endpoint],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            universal_newlines=True,
-            timeout=120,
-        )
+        try:
+            proc = subprocess.run(
+                [self.gh, "api", "-H", "Accept: application/vnd.github+json", endpoint],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                universal_newlines=True,
+                timeout=120,
+            )
+        except subprocess.TimeoutExpired:
+            raise Inaccessible("gh api {} timed out".format(endpoint))
+        except OSError as exc:
+            raise Inaccessible("gh api {} failed to start: {}".format(endpoint, exc))
         if proc.returncode != 0:
             raise Inaccessible("gh api {} failed: {}".format(endpoint, " ".join(proc.stderr.split())))
         try:
@@ -338,11 +342,6 @@ class GhApiClient:
         if not isinstance(data, dict) or not isinstance(data.get("tree"), list):
             raise Inaccessible("tree response is incomplete for {}".format(repo))
         return data
-
-
-def _load_fixture_client(path):
-    with open(path, "r", encoding="utf-8") as handle:
-        return FixtureClient(json.load(handle))
 
 
 def _walk_tree(client, organization, repo, sha, recursive):
@@ -407,6 +406,14 @@ def discover(manifest, client, scope, per_page=100):
         for repo in page:
             if not isinstance(repo, dict) or not isinstance(repo.get("name"), str):
                 raise InventoryError("repository list entry has no name")
+            raw_visibility = repo.get("visibility", "public")
+            repo_visibility = (
+                "private"
+                if repo.get("private") is True or raw_visibility != "public"
+                else "public"
+            )
+            if repo_visibility != scope:
+                continue
             name = repo["name"]
             if name in repositories_seen:
                 continue
@@ -455,7 +462,7 @@ def discover(manifest, client, scope, per_page=100):
             "default_branch": None,
             "sha": None,
             "cargo_manifests": [],
-            "visibility": "public",
+            "visibility": scope,
         }
         if archived:
             report["status"] = "archived"
@@ -503,7 +510,7 @@ def discover(manifest, client, scope, per_page=100):
             missing_reviewed.append({"repo": repo_name, "path": cargo_path, "kind": "root"})
         else:
             report = next(r for r in repo_reports if r["name"] == repo_name)
-            if report["status"] == "active" and cargo_path not in report["cargo_manifests"]:
+            if cargo_path not in report["cargo_manifests"]:
                 missing_reviewed.append({"repo": repo_name, "path": cargo_path, "kind": "root"})
     for (repo_name, cargo_path) in sorted(reviewed_exclusions):
         if repo_name not in repositories_seen:
@@ -512,15 +519,28 @@ def discover(manifest, client, scope, per_page=100):
             )
         else:
             report = next(r for r in repo_reports if r["name"] == repo_name)
-            if report["status"] == "active" and cargo_path not in report["cargo_manifests"]:
+            if cargo_path not in report["cargo_manifests"]:
                 missing_reviewed.append(
                     {"repo": repo_name, "path": cargo_path, "kind": "exclusion"}
                 )
+    unresolved_report = sorted(
+        [
+            {
+                "repo": item["repo"],
+                "manifest": item.get("manifest"),
+                "reason": item["reason"],
+            }
+            for item in manifest["unresolved"]
+            if _in_scope(item, scope)
+        ],
+        key=lambda item: (item["repo"], item.get("manifest") or "", item["reason"]),
+    )
 
     complete = (
         not unknown
         and not unmapped_manifests
         and not missing_reviewed
+        and not unresolved_report
         and not any(r.get("unregistered") for r in repo_reports)
     )
     sorted_repo_reports = sorted(repo_reports, key=lambda item: item["name"])
@@ -558,6 +578,7 @@ def discover(manifest, client, scope, per_page=100):
         "missing_reviewed": sorted(
             missing_reviewed, key=lambda item: (item["repo"], item["path"], item["kind"])
         ),
+        "unresolved": unresolved_report,
         "unknown": sorted(unknown, key=lambda item: item["repo"]),
     }
 
@@ -568,13 +589,18 @@ def discover(manifest, client, scope, per_page=100):
 
 
 def _git_revision(checkout):
-    proc = subprocess.run(
-        ["git", "-C", checkout, "rev-parse", "HEAD"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-        timeout=60,
-    )
+    try:
+        proc = subprocess.run(
+            ["git", "-C", checkout, "rev-parse", "HEAD"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            timeout=60,
+        )
+    except subprocess.TimeoutExpired:
+        raise InventoryError("git rev-parse timed out in {}".format(checkout))
+    except OSError as exc:
+        raise InventoryError("git rev-parse failed in {}: {}".format(checkout, exc))
     if proc.returncode != 0:
         raise InventoryError(
             "cannot read git revision in {}: {}".format(checkout, " ".join(proc.stderr.split()))
@@ -592,24 +618,33 @@ def _run_metadata(checkout, manifest_path):
     cargo = shutil.which("cargo")
     if cargo is None:
         raise InventoryError("cargo executable not found on PATH")
-    proc = subprocess.run(
-        [
-            cargo,
-            "metadata",
-            "--no-deps",
-            "--offline",
-            "--format-version",
-            "1",
-            "--manifest-path",
-            os.path.join(checkout, manifest_path),
-        ],
-        cwd=checkout,
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        universal_newlines=True,
-        timeout=180,
-    )
+    try:
+        proc = subprocess.run(
+            [
+                cargo,
+                "metadata",
+                "--no-deps",
+                "--offline",
+                "--format-version",
+                "1",
+                "--manifest-path",
+                os.path.join(checkout, manifest_path),
+            ],
+            cwd=checkout,
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            timeout=180,
+        )
+    except subprocess.TimeoutExpired:
+        raise InventoryError(
+            "cargo metadata timed out for {} in {}".format(manifest_path, checkout)
+        )
+    except OSError as exc:
+        raise InventoryError(
+            "cargo metadata failed to start for {}: {}".format(manifest_path, exc)
+        )
     if proc.returncode != 0:
         raise InventoryError(
             "cargo metadata failed for {} in {}: {}".format(
@@ -629,7 +664,7 @@ def _canonical_json_bytes(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
-def generate(manifest, checkouts_dir, scope, previous_owned=None):
+def generate(manifest, checkouts_dir, scope, previous_owned=None, previous_coverage=None):
     organization = manifest["organization"]
     roots_out = []
     packages_detail = []
@@ -726,6 +761,22 @@ def generate(manifest, checkouts_dir, scope, previous_owned=None):
             root_record["sha"] = repo_sha
             try:
                 metadata = _run_metadata(checkout, root["manifest"])
+                expected_root = os.path.join(checkout, root["manifest"])
+                expected_root_dir = os.path.realpath(os.path.dirname(expected_root))
+                workspace_root = metadata.get("workspace_root")
+                if not isinstance(workspace_root, str) or os.path.realpath(
+                    workspace_root
+                ) != expected_root_dir:
+                    resolved_root = (
+                        os.path.relpath(workspace_root, checkout).replace(os.sep, "/")
+                        if isinstance(workspace_root, str)
+                        else "unknown"
+                    )
+                    raise InventoryError(
+                        "manifest {} belongs to workspace root {} instead of the reviewed root".format(
+                            root["manifest"], resolved_root
+                        )
+                    )
                 members = set(metadata.get("workspace_members") or [])
                 if not members:
                     raise InventoryError(
@@ -807,35 +858,97 @@ def generate(manifest, checkouts_dir, scope, previous_owned=None):
             )
     preserved_previous = []
     previous_names = []
+    if unresolved_out and previous_owned is None:
+        raise InventoryError(
+            "partial inventory has unresolved roots; pass --previous-owned with its "
+            "matching coverage report to preserve previously owned names"
+        )
     if previous_owned is not None:
         try:
             with open(previous_owned, "r", encoding="utf-8") as handle:
                 previous = json.load(handle)
-            previous_names = list(previous.get("packages", []))
-        except (OSError, ValueError, AttributeError) as exc:
+        except (OSError, ValueError) as exc:
             raise InventoryError(
                 "cannot read previous owned list {}: {}".format(previous_owned, exc)
             )
-    for previous_name in sorted(set(previous_names)):
-        if previous_name not in names:
-            if unresolved_out:
-                # An unresolved root must never silently drop a previously owned name.
-                preserved_previous.append(previous_name)
-                names.add(previous_name)
-                packages_detail.append(
-                    {
-                        "name": previous_name,
-                        "repo": None,
-                        "manifest": None,
-                        "version": None,
-                        "publishable": None,
-                        "sha": None,
-                        "historical": False,
-                        "preserved_previous": True,
-                    }
+        if (
+            not isinstance(previous, dict)
+            or previous.get("schema") != SCHEMA
+            or isinstance(previous.get("schema"), bool)
+            or not isinstance(previous.get("packages"), list)
+            or not previous["packages"]
+        ):
+            raise InventoryError("previous owned list is not a valid schema-1 inventory")
+        seen_previous = set()
+        for item in previous["packages"]:
+            if (
+                not isinstance(item, str)
+                or not PACKAGE_NAME_RE.match(item)
+                or item in seen_previous
+            ):
+                raise InventoryError(
+                    "previous owned list contains an invalid or duplicate package name: {!r}".format(item)
                 )
-            if previous_name not in names:
-                continue
+            seen_previous.add(item)
+        previous_names = list(previous["packages"])
+    to_preserve = [
+        name for name in sorted(set(previous_names)) if name not in names
+    ] if unresolved_out else []
+    if to_preserve:
+        coverage_path = previous_coverage
+        if coverage_path is None and previous_owned:
+            sibling = os.path.join(os.path.dirname(os.path.abspath(previous_owned)), "coverage.json")
+            if os.path.isfile(sibling):
+                coverage_path = sibling
+        if coverage_path is None:
+            raise InventoryError(
+                "cannot verify the scope of the previous owned list; pass --previous-coverage"
+            )
+        try:
+            with open(coverage_path, "r", encoding="utf-8") as handle:
+                prior_coverage = json.load(handle)
+        except (OSError, ValueError) as exc:
+            raise InventoryError(
+                "cannot read previous coverage {}: {}".format(coverage_path, exc)
+            )
+        if not isinstance(prior_coverage, dict) or prior_coverage.get("visibility") != scope:
+            raise InventoryError(
+                "previous coverage {} does not confirm visibility {!r}".format(
+                    coverage_path, scope
+                )
+            )
+        previous_owned_sorted = {"schema": SCHEMA, "packages": sorted(set(previous_names))}
+        previous_digest = "sha256:" + hashlib.sha256(
+            _canonical_json_bytes(previous_owned_sorted)
+        ).hexdigest()
+        if prior_coverage.get("content_digest") != previous_digest:
+            raise InventoryError(
+                "previous coverage {} does not match the previous owned list digest".format(
+                    coverage_path
+                )
+            )
+    for previous_name in to_preserve:
+        # An unresolved root must never silently drop a previously owned name.
+        preserved_previous.append(previous_name)
+        names.add(previous_name)
+        packages_detail.append(
+            {
+                "name": previous_name,
+                "repo": None,
+                "manifest": None,
+                "version": None,
+                "publishable": None,
+                "sha": None,
+                "historical": False,
+                "preserved_previous": True,
+            }
+        )
+    if not names:
+        raise InventoryError(
+            "no package names found for scope {!r}; refusing to write an empty inventory".format(
+                scope
+            )
+        )
 
     packages_detail.sort(
         key=lambda item: (
@@ -1065,6 +1178,7 @@ def build_parser():
     generate_parser.add_argument("--coverage-json", default=None)
     generate_parser.add_argument("--coverage-md", default=None)
     generate_parser.add_argument("--previous-owned", default=None)
+    generate_parser.add_argument("--previous-coverage", default=None)
     return parser
 
 
@@ -1098,7 +1212,11 @@ def main(argv=None):
         if not os.path.isdir(checkouts):
             raise InventoryError("checkouts directory not found: {}".format(checkouts))
         owned, coverage = generate(
-            manifest, checkouts, scope, previous_owned=args.previous_owned
+            manifest,
+            checkouts,
+            scope,
+            previous_owned=args.previous_owned,
+            previous_coverage=args.previous_coverage,
         )
         if args.owned_out:
             _write_json(args.owned_out, owned)

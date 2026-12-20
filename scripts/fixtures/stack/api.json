@@ -2,6 +2,7 @@
   "commits": {
     "tensor4all/mixed-language": "cccccccccccccccccccccccccccccccccccccccc",
     "tensor4all/mixed-rs": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tensor4all/private-lab": "9999999999999999999999999999999999999999",
     "tensor4all/upstream-fork": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   },
   "repository_pages": [
@@ -39,6 +40,16 @@
         },
         "isFork": false,
         "name": "mixed-language"
+      },
+      {
+        "archived": false,
+        "default_branch": {
+          "name": "main"
+        },
+        "isFork": false,
+        "name": "private-lab",
+        "private": true,
+        "visibility": "private"
       }
     ]
   ],
@@ -81,6 +92,18 @@
           {
             "path": "README.md",
             "sha": "5555555555555555555555555555555555555555",
+            "type": "blob"
+          }
+        ],
+        "truncated": false
+      }
+    },
+    "tensor4all/private-lab@9999999999999999999999999999999999999999": {
+      "recursive": {
+        "tree": [
+          {
+            "path": "Cargo.toml",
+            "sha": "8888888888888888888888888888888888888888",
             "type": "blob"
           }
         ],

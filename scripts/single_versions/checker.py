@@ -76,10 +76,6 @@ def load_inventory(path: str) -> List[str]:
     return sorted(result)
 
 
-def _cargo_command(args: Sequence[str], cwd: str, manifest_path: str) -> List[str]:
-    return list(args) + ["--manifest-path", manifest_path]
-
-
 def run_cargo(args: Sequence[str], cwd: str) -> Tuple[int, str, str]:
     env = os.environ.copy()
     env["CARGO_TERM_COLOR"] = "never"
@@ -252,7 +248,7 @@ def _hint_matches(pkg: dict, hint: Optional[str]) -> bool:
         return False
     if hint == source:
         return True
-    if source.startswith("git+") and "?" in source:
+    if source.startswith("git+"):
         source_url = source[len("git+"):]
         if source_url == hint:
             return True
@@ -293,27 +289,32 @@ def _resolve_packages(data: dict) -> Tuple[Dict[str, dict], Dict[str, dict], Dic
     return packages_by_id, nodes_by_id, roots
 
 
-def _normal_aliases(node: dict, child_id: str) -> List[str]:
-    aliases = []
+def _normal_edges(node: dict, child_id: str) -> List[Tuple[str, object]]:
+    edges = set()
     for dep in node.get("deps", []):
         if dep.get("pkg") != child_id:
             continue
-        kinds = dep.get("dep_kinds") or []
-        if any(kind.get("kind") in (None, "normal") for kind in kinds):
-            name = dep.get("name")
-            if isinstance(name, str):
-                aliases.append(name)
-    return sorted(set(aliases))
+        name = dep.get("name")
+        if not isinstance(name, str):
+            continue
+        for kind in dep.get("dep_kinds") or []:
+            if kind.get("kind") in (None, "normal"):
+                edges.add((name, kind.get("target")))
+    return sorted(edges, key=lambda item: (item[0], item[1] is not None, str(item[1])))
 
 
 def _normalize_alias(name: str) -> str:
     return name.replace("-", "_")
 
 
-def _edge_requirements(parent_pkg: dict, child_pkg: dict, aliases: Sequence[str]) -> List[str]:
+def _edge_requirements(
+    parent_pkg: dict, child_pkg: dict, edges: Sequence[Tuple[str, object]]
+) -> List[str]:
     """Return the matching normal manifest declarations for one tree edge."""
     child_name = child_pkg.get("name")
-    normalized_aliases = {_normalize_alias(alias) for alias in aliases}
+    edge_alias_targets = {
+        (_normalize_alias(alias), target) for alias, target in edges
+    }
     candidates = [
         decl
         for decl in parent_pkg.get("dependencies", [])
@@ -322,13 +323,23 @@ def _edge_requirements(parent_pkg: dict, child_pkg: dict, aliases: Sequence[str]
     matched = [
         decl
         for decl in candidates
-        if _normalize_alias(decl.get("rename") or decl.get("name") or "")
-        in normalized_aliases
+        if (
+            _normalize_alias(decl.get("rename") or decl.get("name") or ""),
+            decl.get("target"),
+        )
+        in edge_alias_targets
     ]
-    if not matched and len(candidates) == 1:
-        # A library target name may differ from the package name, so cargo's
-        # resolve dep name need not equal either the package name or the rename.
-        matched = candidates
+    if not matched:
+        active_targets = {target for _, target in edges}
+        target_matched = [
+            decl for decl in candidates if decl.get("target") in active_targets
+        ]
+        if len(target_matched) == 1:
+            # A library target name may differ from the package name, so cargo's
+            # resolve dep name need not equal either the package name or the rename.
+            matched = target_matched
+        elif len(candidates) == 1:
+            matched = candidates
     if not matched:
         raise CheckError(
             "cannot map tree edge {} -> {} to a normal manifest requirement".format(
@@ -386,12 +397,18 @@ def build_graph(tree_text: str, metadata: dict):
     edges: Dict[str, List[str]] = {}
     seen_roots = set()
     requirements: Dict[Tuple[str, str], List[str]] = {}
-    entries_by_id = {}
+    expanded = set()
 
     for entry in entries:
         depth = entry["depth"]
         pkg = resolve_entry(entry)
         pkg_id = pkg["id"]
+        if entry["repeated"] and pkg_id not in expanded:
+            raise CheckError(
+                "cargo tree repeated subtree (*) for {} has no earlier expansion".format(
+                    pkg_id
+                )
+            )
         if depth == 0:
             stack = {0: pkg}
             seen_roots.add(pkg_id)
@@ -399,7 +416,8 @@ def build_graph(tree_text: str, metadata: dict):
                 raise CheckError(
                     "depth-zero tree root {} is not a workspace member".format(pkg_id)
                 )
-            entries_by_id.setdefault(pkg_id, entry)
+            if not entry["repeated"]:
+                expanded.add(pkg_id)
             continue
         parent = stack.get(depth - 1)
         if parent is None:
@@ -409,14 +427,14 @@ def build_graph(tree_text: str, metadata: dict):
         parent_node = nodes_by_id.get(parent_id)
         if parent_node is None:
             raise CheckError("parent {} missing from metadata resolve".format(parent_id))
-        aliases = _normal_aliases(parent_node, pkg_id)
-        if not aliases:
+        normal_edges = _normal_edges(parent_node, pkg_id)
+        if not normal_edges:
             raise CheckError(
                 "cargo tree edge {} -> {} is not a normal edge in cargo metadata".format(
                     parent_id, pkg_id
                 )
             )
-        labels = _edge_requirements(packages_by_id[parent_id], pkg, aliases)
+        labels = _edge_requirements(packages_by_id[parent_id], pkg, normal_edges)
         edge_key = (parent_id, pkg_id)
         if edge_key in requirements:
             requirements[edge_key] = sorted(set(requirements[edge_key]) | set(labels))
@@ -428,7 +446,8 @@ def build_graph(tree_text: str, metadata: dict):
         stack[depth] = pkg
         for stale in [d for d in stack if d > depth]:
             del stack[stale]
-        entries_by_id.setdefault(pkg_id, entry)
+        if not entry["repeated"]:
+            expanded.add(pkg_id)
 
     missing_roots = sorted(set(roots) - seen_roots)
     if missing_roots:

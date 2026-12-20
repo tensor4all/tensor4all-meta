@@ -9,6 +9,7 @@ there is no network, registry or GitHub access.
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import pathlib
@@ -147,6 +148,20 @@ class StackInventoryTest(unittest.TestCase):
         self.assertEqual(report["unmapped_manifests"], [])
         self.assertEqual(report["unregistered_repositories"], [])
         self.assertEqual(report["unknown"], [])
+        self.assertNotIn("private-lab", [r["name"] for r in report["repositories"]])
+        self.assertNotIn("private-lab", json.dumps(report))
+
+    def test_private_discovery_scope_contains_only_private_repo(self):
+        manifest = inventory.load_manifest(FIXTURES / "manifest.json")
+        client = inventory.FixtureClient(read_json(FIXTURES / "api.json"))
+        report = inventory.discover(manifest, client, "private", per_page=2)
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["visibility"], "private")
+        self.assertEqual(report["summary"]["repositories_total"], 1)
+        self.assertEqual(
+            [r["name"] for r in report["repositories"]], ["private-lab"]
+        )
+        self.assertEqual(report["repositories"][0]["visibility"], "private")
 
     def test_discovery_descends_truncated_tree_listing(self):
         manifest = inventory.load_manifest(FIXTURES / "manifest-truncated.json")
@@ -200,6 +215,17 @@ class StackInventoryTest(unittest.TestCase):
             ],
         )
         self.assertIn("new-rs", report["unregistered_repositories"])
+        manifest_with_unresolved = inventory.load_manifest(FIXTURES / "manifest.json")
+        manifest_with_unresolved["unresolved"] = [
+            {"repo": "mixed-rs", "manifest": "Cargo.toml", "reason": "fixture", "scope": "public"}
+        ]
+        report2 = inventory.discover(
+            manifest_with_unresolved,
+            inventory.FixtureClient(read_json(FIXTURES / "api.json")),
+            "public",
+        )
+        self.assertFalse(report2["complete"])
+        self.assertEqual([u["repo"] for u in report2["unresolved"]], ["mixed-rs"])
 
     def test_generate_public_baseline(self):
         manifest = inventory.load_manifest(FIXTURES / "manifest.json")
@@ -357,13 +383,28 @@ class StackInventoryTest(unittest.TestCase):
             "archived-probe/src/lib.rs": "",
         }
         self.make_repo("mixed-rs", mixed_files)
-        previous = self.write_json(
-            "previous-owned.json",
-            {"schema": 1, "packages": ["alpha-core", "old-crate"]},
+        previous_obj = {"schema": 1, "packages": ["alpha-core", "old-crate"]}
+        previous = self.write_json("previous-owned.json", previous_obj)
+        prev_digest = "sha256:" + hashlib.sha256(
+            inventory._canonical_json_bytes(
+                {"schema": 1, "packages": sorted(previous_obj["packages"])}
+            )
+        ).hexdigest()
+        previous_coverage = self.write_json(
+            "previous-coverage.json",
+            {
+                "schema": 1,
+                "visibility": "public",
+                "content_digest": prev_digest,
+            },
         )
         checkouts_dir = self.root / "checkouts"
         owned, coverage = inventory.generate(
-            manifest, str(checkouts_dir), "public", previous_owned=str(previous)
+            manifest,
+            str(checkouts_dir),
+            "public",
+            previous_owned=str(previous),
+            previous_coverage=str(previous_coverage),
         )
         self.assertFalse(coverage["complete"])
         self.assertEqual(coverage["status"], "partial")
@@ -377,6 +418,119 @@ class StackInventoryTest(unittest.TestCase):
         markdown = inventory.render_coverage_markdown(coverage)
         self.assertIn("partial (not 100%", markdown)
         self.assertNotIn("100% (complete)", markdown)
+
+    def test_partial_generation_refuses_without_previous_and_rejects_wrong_scope(self):
+        manifest = inventory.load_manifest(FIXTURES / "manifest.json")
+        mixed_files = {
+            "Cargo.toml": (
+                '[workspace]\nmembers = ["crates/a"]\n'
+                'exclude = ["tests", "vendor", "archived-probe"]\nresolver = "2"\n'
+            ),
+            "crates/a/Cargo.toml": (
+                '[package]\nname = "alpha-core"\nversion = "0.1.0"\nedition = "2021"\n'
+            ),
+            "crates/a/src/lib.rs": "",
+        }
+        self.make_repo("mixed-rs", mixed_files)
+        checkouts_dir = self.root / "checkouts"
+        with self.assertRaises(inventory.InventoryError):
+            inventory.generate(manifest, str(checkouts_dir), "public")
+        previous_obj = {"schema": 1, "packages": ["alpha-core", "private-old"]}
+        previous = self.write_json("previous-owned.json", previous_obj)
+        digest = "sha256:" + hashlib.sha256(
+            inventory._canonical_json_bytes(
+                {"schema": 1, "packages": sorted(previous_obj["packages"])}
+            )
+        ).hexdigest()
+        wrong_scope = self.write_json(
+            "wrong-scope.json",
+            {"schema": 1, "visibility": "private", "content_digest": digest},
+        )
+        with self.assertRaises(inventory.InventoryError):
+            inventory.generate(
+                manifest,
+                str(checkouts_dir),
+                "public",
+                previous_owned=str(previous),
+                previous_coverage=str(wrong_scope),
+            )
+        existing = self.write_json("existing-owned.json", {"schema": 1, "packages": ["alpha-core"]})
+        before = existing.read_text(encoding="utf-8")
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "generate",
+                "--manifest",
+                str(FIXTURES / "manifest.json"),
+                "--checkouts",
+                str(checkouts_dir),
+                "--scope",
+                "public",
+                "--owned-out",
+                str(existing),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertEqual(existing.read_text(encoding="utf-8"), before)
+
+    def test_member_manifest_registered_as_root_is_unresolved(self):
+        manifest = inventory.load_manifest(FIXTURES / "manifest.json")
+        files = {
+            "Cargo.toml": (
+                '[workspace]\nmembers = ["crates/a"]\nresolver = "2"\n'
+            ),
+            "crates/a/Cargo.toml": (
+                '[package]\nname = "alpha-core"\nversion = "0.1.0"\nedition = "2021"\n'
+            ),
+            "crates/a/src/lib.rs": "",
+        }
+        self.make_repo("mixed-rs", files)
+        mixed = [r for r in manifest["repositories"] if r["name"] == "mixed-rs"][0]
+        mixed["roots"].append(
+            {
+                "manifest": "crates/a/Cargo.toml",
+                "role": "both",
+                "lock_policy": "tracked",
+                "supported_configurations": [
+                    {
+                        "id": "manifest-default",
+                        "target": "x86_64-unknown-linux-gnu",
+                        "default_features": True,
+                        "features": [],
+                    }
+                ],
+                "existing_checks": [],
+                "owner": "shinaoka",
+                "scope": "public",
+            }
+        )
+        previous = self.write_json(
+            "previous-owned.json", {"schema": 1, "packages": ["alpha-core"]}
+        )
+        owned, coverage = inventory.generate(
+            manifest,
+            str(self.root / "checkouts"),
+            "public",
+            previous_owned=str(previous),
+        )
+        self.assertFalse(coverage["complete"])
+        reasons = " ".join(item["reason"] for item in coverage["unresolved"])
+        self.assertIn("belongs to workspace root", reasons)
+        self.assertIn("alpha-core", owned["packages"])
+
+    def test_empty_scope_generation_is_refused(self):
+        manifest = inventory.load_manifest(FIXTURES / "manifest.json")
+        # Remove the only private repository so the private scope has no names.
+        manifest["repositories"] = [
+            r for r in manifest["repositories"] if r["scope"] == "public"
+        ]
+        self.public_checkouts()
+        with self.assertRaises(inventory.InventoryError):
+            inventory.generate(manifest, str(self.root / "checkouts"), "private")
 
     def test_discovery_cli_with_fixture_and_partial_exit_code(self):
         report_out = self.root / "discovery.json"

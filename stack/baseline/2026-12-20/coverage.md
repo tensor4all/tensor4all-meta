@@ -4,13 +4,13 @@
 - Organization: `tensor4all`
 - Status: `complete`
 - Coverage: 100% (complete)
-- Content digest: `sha256:a2542f386709325afd081d2af7a943f2272131d6ee505566976de6a30e45473b`
-- Repositories (denominator): 101
-- Repositories with roots: 32
-- Repositories scanned: 32
+- Content digest: `sha256:74c0e4243369f165edb4522f0d4c5d06a57f46e4b1a491060ac697dcf65a334f`
+- Repositories (denominator): 81
+- Repositories with roots: 31
+- Repositories scanned: 31
 - Repositories unresolved: 0
-- Workspace roots: 38 scanned / 38 total
-- Packages: 154 total, 98 publishable, 58 unpublished
+- Workspace roots: 37 scanned / 37 total
+- Packages: 153 total, 97 publishable, 58 unpublished
 - Exclusions: 234
 - Historical names: 0
 - Preserved previous names: 0
@@ -268,7 +268,6 @@
 - `elem-simd-math-rs` at `691d72662c2de6646c400c695e231a823ac7a145`
 - `hataori-rs` at `6f5a595afedc6de6a48c5b40ed4a71f360f72841`
 - `hdf5-rt` at `bf09fe76a0c8584665ae5b63361096144f930304`
-- `hello-world-runpod` at `3fd3e3fceb9bf05a88fda69e2092e3a0daf11648`
 - `hostbuf-rs` at `f292eb08745875a32c47c574143ce5d58d18c517`
 - `pencil-benchmark` at `b8eeb9106855ff4d12dd9bf371c08ec90c5c40b0`
 - `pencil-rs` at `26c11b0275b19c76314bd4e845537907de28d997`
@@ -303,7 +302,6 @@
 - `elem-simd-math-rs` `Cargo.toml` [scanned]: sha `691d72662c2de6646c400c695e231a823ac7a145`; members: elem-simd-math
 - `hataori-rs` `Cargo.toml` [scanned]: sha `6f5a595afedc6de6a48c5b40ed4a71f360f72841`; members: hataori, hataori-algorithms, hataori-runtime, hataori-runtime-foundation, hataori-tenferro
 - `hdf5-rt` `Cargo.toml` [scanned]: sha `bf09fe76a0c8584665ae5b63361096144f930304`; members: hdf5-rt, hdf5-rt-types
-- `hello-world-runpod` `Cargo.toml` [scanned]: sha `3fd3e3fceb9bf05a88fda69e2092e3a0daf11648`; members: hello_world_runpod
 - `hostbuf-rs` `Cargo.toml` [scanned]: sha `f292eb08745875a32c47c574143ce5d58d18c517`; members: hostbuf
 - `pencil-benchmark` `Cargo.toml` [scanned]: sha `b8eeb9106855ff4d12dd9bf371c08ec90c5c40b0`; members: pbench
 - `pencil-rs` `Cargo.toml` [scanned]: sha `26c11b0275b19c76314bd4e845537907de28d997`; members: pencil-array, pencil-fft, pencil-fftw, pencil-io

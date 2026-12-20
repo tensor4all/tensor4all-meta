@@ -4,9 +4,9 @@
 - Visibility: `public`
 - Complete: `true`
 - Coverage: 100%
-- Repository denominator: 101
-- Active / archived / no-Cargo / inaccessible: 33 / 28 / 40 / 0
-- Tracked Cargo.toml paths: 272
+- Repository denominator: 81
+- Active / archived / no-Cargo / inaccessible: 32 / 17 / 32 / 0
+- Tracked Cargo.toml paths: 271
 - API pages read: 2
 - Unregistered repositories: (none)
 - Unmapped manifests: (none)
@@ -27,24 +27,13 @@
 - `Quantics.jl` [no-cargo] sha `8c15ea3dfb293368cec85b445fc3fe7abeb16cdb` manifests: (none)
 - `QuanticsGrids.jl` [no-cargo] sha `425872724654b622249ea48b3be7f7cb35fa568c` manifests: (none)
 - `QuanticsTCI.jl` [no-cargo] sha `af2443986e8c4a2ccd43d46baadf71516acc9bc2` manifests: (none)
-- `QuanticsTools.jl` [archived] sha `unknown` manifests: (none)
 - `SimpleTensorNetworks.jl` [no-cargo] sha `2703cfbe960fd2ddce5f4ad67554bfc9883d1d85` manifests: (none)
 - `SimpleTensorTrains.jl` [no-cargo] sha `cf00f07002a92c3a40fa066cbe9ce7fb46093b9f` manifests: (none)
-- `T4AAdaptivePatchedTCI.jl` [archived] sha `unknown` manifests: (none)
-- `T4AITensorCompat.jl` [archived] sha `unknown` manifests: (none)
 - `T4AJuliaTutorials` [archived] sha `unknown` manifests: (none)
 - `T4AMPOContractions.jl` [archived] sha `unknown` manifests: (none)
-- `T4AMakieExamples` [archived] sha `unknown` manifests: (none)
 - `T4AMatrixCI.jl` [archived] sha `unknown` manifests: (none)
-- `T4ANightlyPackageCI.jl` [archived] sha `unknown` manifests: (none)
 - `T4APartitionedMPSs.jl` [archived] sha `unknown` manifests: (none)
-- `T4APartitionedTT.jl` [archived] sha `unknown` manifests: (none)
-- `T4APkgBump.jl` [archived] sha `unknown` manifests: (none)
-- `T4APlotsExamples` [archived] sha `unknown` manifests: (none)
 - `T4APlutoExamples` [archived] sha `unknown` manifests: (none)
-- `T4APythonPlotExamples` [archived] sha `unknown` manifests: (none)
-- `T4AQuantics.jl` [archived] sha `unknown` manifests: (none)
-- `T4AQuanticsTCI.jl` [archived] sha `unknown` manifests: (none)
 - `T4ARegistrator.jl` [archived] sha `unknown` manifests: (none)
 - `T4ARegistry` [no-cargo] sha `7914496915c4c11910a95554cfa3cce371039a78` manifests: (none)
 - `T4ATCIAlgorithms.jl` [archived] sha `unknown` manifests: (none)
@@ -53,14 +42,10 @@
 - `T4ATensorTrain.jl` [archived] sha `unknown` manifests: (none)
 - `TCIAlgorithms.jl` [no-cargo] sha `e501032278c9dd41b46c5851d8238169c8d178c5` manifests: (none)
 - `TCIITensorConversion.jl` [no-cargo] sha `62dfd2c2f25eeb6db9415bfe2653dca3570009b5` manifests: (none)
-- `TTContractions.jl` [no-cargo] sha `e083188efd25f4b3016cde4a4cf2dce6bbe42394` manifests: (none)
 - `Tensor4all.jl` [no-cargo] sha `c23f649221692e095c86253d3ee11d095f5910ae` manifests: (none)
 - `TensorCrossInterpolation.jl` [no-cargo] sha `9df8af401f2eb32d629ad54166ef4a70acaf77c6` manifests: (none)
-- `Tensoratu.jl` [no-cargo] sha `034a6a5811c7cf62cbcfb7879fa7155fcd958b93` manifests: (none)
-- `TensorizingFlows.jl` [no-cargo] sha `acede5815bc5dba2e1c62b9de6ab97f5b4b857cf` manifests: (none)
 - `TreeTCI.jl` [no-cargo] sha `7bcf562f13bc8da5a919a599fac0df1f7c4f4605` manifests: (none)
 - `ad-tensors-rs` [archived] sha `unknown` manifests: (none)
-- `automerge-draft-probe` [no-cargo] sha `437565d8e3c4ba0c201d6c34154571a463bd7b0b` manifests: (none)
 - `campaign-toolkit` [no-cargo] sha `5b95e98c89d13ab5e2de2727aa7e2cd5c916af78` manifests: (none)
 - `chainrules-rs` [archived] sha `unknown` manifests: (none)
 - `colmat-benchmark` [active] sha `f840770b301118ad7b904c0fbd352a28de9d7324` manifests: `Cargo.toml`, `ci/evo2/smoke/Cargo.toml`, `data/probes/20261018-owned-copy/Cargo.toml`, `driver-bench/colmat-next/Cargo.toml`, `driver-bench/colmat-rs/Cargo.toml`, `fbench/Cargo.toml`
@@ -72,13 +57,10 @@
 - `cpueinsum-rs` [active] sha `b9ff16bc1ec3ee7cbab5441b98929d03adf41b60` manifests: `Cargo.toml`, `crates/cpueinsum-bench/Cargo.toml`, `crates/cpueinsum-blas/Cargo.toml`, `crates/cpueinsum-capi/Cargo.toml`, `crates/cpueinsum-replay/Cargo.toml`, `crates/cpueinsum/Cargo.toml`
 - `cubecl` [archived] sha `unknown` manifests: (none)
 - `cubek` [archived] sha `unknown` manifests: (none)
-- `demo-repository` [no-cargo] sha `e156edbce69a9eadebc66c75404fcd39e0b49350` manifests: (none)
 - `docker-images` [no-cargo] sha `88d606335eea7495857bc1774d2a0e15556c61f1` manifests: (none)
 - `elem-simd-math-rs` [active] sha `691d72662c2de6646c400c695e231a823ac7a145` manifests: `Cargo.toml`
-- `gh-action-bot` [no-cargo] sha `4b05ea97d38178c3fc8b6542cbdf9cf9cb76cee3` manifests: (none)
 - `hataori-rs` [active] sha `6f5a595afedc6de6a48c5b40ed4a71f360f72841` manifests: `Cargo.toml`, `adapters/tenferro/Cargo.toml`, `benchmarks/legacy-runner/Cargo.toml`, `crates/hataori-algorithms/Cargo.toml`, `crates/hataori-runtime-foundation/Cargo.toml`, `crates/hataori-runtime/Cargo.toml`
 - `hdf5-rt` [active] sha `bf09fe76a0c8584665ae5b63361096144f930304` manifests: `Cargo.toml`, `hdf5-types/Cargo.toml`, `hdf5/Cargo.toml`
-- `hello-world-runpod` [active] sha `3fd3e3fceb9bf05a88fda69e2092e3a0daf11648` manifests: `Cargo.toml`
 - `hostbuf-rs` [active] sha `f292eb08745875a32c47c574143ce5d58d18c517` manifests: `Cargo.toml`
 - `omeinsum-rs` [archived] sha `unknown` manifests: (none)
 - `pencil-benchmark` [active] sha `b8eeb9106855ff4d12dd9bf371c08ec90c5c40b0` manifests: `Cargo.toml`, `pbench/Cargo.toml`
@@ -107,12 +89,10 @@
 - `tensor4all-benchmark` [active] sha `771235a6df094e97051120b03026a6b643527e8d` manifests: `Cargo.toml`
 - `tensor4all-meta` [no-cargo] sha `cea311dd6cce61bd9e7bf9b2b5458e11b2bbdaab` manifests: (none)
 - `tensor4all-rs` [active] sha `c4045e2a07f36e4707936629e8550ac87259f773` manifests: `Cargo.toml`, `benchmarks/rust/Cargo.toml`, `crates/tensor4all-aci/Cargo.toml`, `crates/tensor4all-capi/Cargo.toml`, `crates/tensor4all-core/Cargo.toml`, `crates/tensor4all-hdf5/Cargo.toml`, `crates/tensor4all-interpolativeqtt/Cargo.toml`, `crates/tensor4all-itensorlike/Cargo.toml`, `crates/tensor4all-partitionedtreetn/Cargo.toml`, `crates/tensor4all-py/Cargo.toml`, `crates/tensor4all-quanticstci/Cargo.toml`, `crates/tensor4all-quanticstransform/Cargo.toml`, `crates/tensor4all-simplett/Cargo.toml`, `crates/tensor4all-tensorbackend/Cargo.toml`, `crates/tensor4all-tensorci/Cargo.toml`, `crates/tensor4all-treeaci/Cargo.toml`, `crates/tensor4all-treersi/Cargo.toml`, `crates/tensor4all-treetci/Cargo.toml`, `crates/tensor4all-treetn/Cargo.toml`, `docs/book-tests/Cargo.toml`, `docs/tutorial-code/Cargo.toml`, `tests/feature-configurations/core-backend-cuda/Cargo.toml`, `tests/feature-configurations/explicit-only/Cargo.toml`, `tools/api-dump/Cargo.toml`, `tools/library-panic-audit/Cargo.toml`, `xtask/Cargo.toml`
-- `tensor4all-self-hosted-runner-workflows` [no-cargo] sha `8063e34061cf8e3980fe2598be203a2dba39aba2` manifests: (none)
 - `tensor4all.github.io` [no-cargo] sha `f6296638cde48cbe282355282515970a7a182aaf` manifests: (none)
-- `tensorizingflows` [no-cargo] sha `4d2934dfaeed9e227e507d450e7fea1d314977ac` manifests: (none)
 - `threadteam-rs` [active] sha `daacabc56660a464811ff0c502286b122ddc46e6` manifests: `Cargo.toml`
 - `tidu-rs` [active] sha `f77654422f6a3017aaaf813b2fe4069af2248c8b` manifests: `Cargo.toml`
 - `tlinalg-benchmark` [no-cargo] sha `6ab52a29369d5fd79318a4aedb1679d66c353da9` manifests: (none)
 - `tlinalg-blas-rs` [archived] sha `unknown` manifests: (none)
-- `tlinalg-rs` [active] sha `35e2fa00d6755c70de004a89652c2c9f18086889` manifests: `Cargo.toml`, `crates/tlinalg-bench/Cargo.toml`, `crates/tlinalg-blas/Cargo.toml`, `crates/tlinalg-capi/Cargo.toml`, `crates/tlinalg-gpu/Cargo.toml`, `crates/tlinalg-parity/Cargo.toml`, `crates/tlinalg-testkit/Cargo.toml`, `crates/tlinalg/Cargo.toml`
+- `tlinalg-rs` [active] sha `68d84a80f7aad8f35bf326b7b29e79b778db2a58` manifests: `Cargo.toml`, `crates/tlinalg-bench/Cargo.toml`, `crates/tlinalg-blas/Cargo.toml`, `crates/tlinalg-capi/Cargo.toml`, `crates/tlinalg-gpu/Cargo.toml`, `crates/tlinalg-parity/Cargo.toml`, `crates/tlinalg-testkit/Cargo.toml`, `crates/tlinalg/Cargo.toml`
 - `xfac` [no-cargo] sha `659758a74615597b4bc4b1ef05834c1d085346e1` manifests: (none)

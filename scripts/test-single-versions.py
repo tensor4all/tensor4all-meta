@@ -245,6 +245,66 @@ class CheckedInFixtureTests(FixtureCase):
         self.assertFalse(
             checker._hint_matches(pkg, "https://example.invalid/r.git?rev=abcdef0123456789#deadbeef")
         )
+        queryless = {
+            "name": "r",
+            "version": "1.0.0",
+            "source": "git+https://example.invalid/r.git#abcdef0123456789",
+            "manifest_path": None,
+        }
+        self.assertTrue(
+            checker._hint_matches(queryless, "https://example.invalid/r.git#abcdef01")
+        )
+
+    def test_target_specific_requirement_uses_active_target_only(self):
+        parent = {
+            "id": "p",
+            "dependencies": [
+                {
+                    "name": "tt",
+                    "rename": None,
+                    "req": "=2.0.0",
+                    "kind": None,
+                    "target": None,
+                    "path": None,
+                },
+                {
+                    "name": "tt",
+                    "rename": None,
+                    "req": "=1.0.0",
+                    "kind": None,
+                    "target": 'cfg(target_os = "macos")',
+                    "path": None,
+                },
+            ],
+        }
+        child = {"id": "c", "name": "tt"}
+        self.assertEqual(
+            checker._edge_requirements(parent, child, [("tt", None)]), ["=2.0.0"]
+        )
+        self.assertEqual(
+            checker._edge_requirements(
+                parent, child, [("tt", 'cfg(target_os = "macos")')]
+            ),
+            ["=1.0.0"],
+        )
+
+    def test_orphan_repeated_subtree_marker_exits_2(self):
+        metadata, tree = fixture_metadata_tree("diamond")
+        tree = tree.replace(
+            "2d v1.0.0 (/fx/diamond/d)\n",
+            "2d v1.0.0 (/fx/diamond/d) (*)\n",
+            1,
+        )
+        with self.assertRaises(checker.CheckError):
+            checker.evaluate(
+                str(FIXTURES / "threadteam-clean" / "Cargo.toml"),
+                ["d"],
+                TARGET,
+                [],
+                True,
+                metadata=metadata,
+                tree_text=tree,
+            )
 
     def test_synthetic_diamond_repeated_subtree_is_clean(self):
         metadata, tree = fixture_metadata_tree("diamond")
@@ -640,6 +700,22 @@ edition = "2021"
             expect=2,
         )
         self.assertEqual(missing["status"], "error")
+
+    def test_invalid_cli_argument_emits_json_error(self):
+        env = os.environ.copy()
+        env["CARGO_HOME"] = str(self.cargo_home)
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--format", "json", "--manifest-path", "x"],
+            cwd=str(self.cwd),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+        )
+        self.assertEqual(proc.returncode, 2)
+        data = json.loads(proc.stdout)
+        self.assertEqual(data["status"], "error")
+        self.assertTrue(data["errors"])
 
     def test_target_validation_and_json_error_shape(self):
         inventory = pathlib.Path(self.tempdir.name) / "owned.json"

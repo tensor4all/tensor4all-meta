@@ -126,16 +126,6 @@
       "visibility": "public"
     },
     {
-      "archived": true,
-      "cargo_manifests": [],
-      "default_branch": null,
-      "fork": false,
-      "name": "QuanticsTools.jl",
-      "sha": null,
-      "status": "archived",
-      "visibility": "public"
-    },
-    {
       "archived": false,
       "cargo_manifests": [],
       "default_branch": "main",
@@ -153,26 +143,6 @@
       "name": "SimpleTensorTrains.jl",
       "sha": "cf00f07002a92c3a40fa066cbe9ce7fb46093b9f",
       "status": "no-cargo",
-      "visibility": "public"
-    },
-    {
-      "archived": true,
-      "cargo_manifests": [],
-      "default_branch": null,
-      "fork": false,
-      "name": "T4AAdaptivePatchedTCI.jl",
-      "sha": null,
-      "status": "archived",
-      "visibility": "public"
-    },
-    {
-      "archived": true,
-      "cargo_manifests": [],
-      "default_branch": null,
-      "fork": false,
-      "name": "T4AITensorCompat.jl",
-      "sha": null,
-      "status": "archived",
       "visibility": "public"
     },
     {
@@ -200,27 +170,7 @@
       "cargo_manifests": [],
       "default_branch": null,
       "fork": false,
-      "name": "T4AMakieExamples",
-      "sha": null,
-      "status": "archived",
-      "visibility": "public"
-    },
-    {
-      "archived": true,
-      "cargo_manifests": [],
-      "default_branch": null,
-      "fork": false,
       "name": "T4AMatrixCI.jl",
-      "sha": null,
-      "status": "archived",
-      "visibility": "public"
-    },
-    {
-      "archived": true,
-      "cargo_manifests": [],
-      "default_branch": null,
-      "fork": false,
-      "name": "T4ANightlyPackageCI.jl",
       "sha": null,
       "status": "archived",
       "visibility": "public"
@@ -240,67 +190,7 @@
       "cargo_manifests": [],
       "default_branch": null,
       "fork": false,
-      "name": "T4APartitionedTT.jl",
-      "sha": null,
-      "status": "archived",
-      "visibility": "public"
-    },
-    {
-      "archived": true,
-      "cargo_manifests": [],
-      "default_branch": null,
-      "fork": false,
-      "name": "T4APkgBump.jl",
-      "sha": null,
-      "status": "archived",
-      "visibility": "public"
-    },
-    {
-      "archived": true,
-      "cargo_manifests": [],
-      "default_branch": null,
-      "fork": false,
-      "name": "T4APlotsExamples",
-      "sha": null,
-      "status": "archived",
-      "visibility": "public"
-    },
-    {
-      "archived": true,
-      "cargo_manifests": [],
-      "default_branch": null,
-      "fork": false,
       "name": "T4APlutoExamples",
-      "sha": null,
-      "status": "archived",
-      "visibility": "public"
-    },
-    {
-      "archived": true,
-      "cargo_manifests": [],
-      "default_branch": null,
-      "fork": false,
-      "name": "T4APythonPlotExamples",
-      "sha": null,
-      "status": "archived",
-      "visibility": "public"
-    },
-    {
-      "archived": true,
-      "cargo_manifests": [],
-      "default_branch": null,
-      "fork": false,
-      "name": "T4AQuantics.jl",
-      "sha": null,
-      "status": "archived",
-      "visibility": "public"
-    },
-    {
-      "archived": true,
-      "cargo_manifests": [],
-      "default_branch": null,
-      "fork": false,
-      "name": "T4AQuanticsTCI.jl",
       "sha": null,
       "status": "archived",
       "visibility": "public"
@@ -390,16 +280,6 @@
       "cargo_manifests": [],
       "default_branch": "main",
       "fork": false,
-      "name": "TTContractions.jl",
-      "sha": "e083188efd25f4b3016cde4a4cf2dce6bbe42394",
-      "status": "no-cargo",
-      "visibility": "public"
-    },
-    {
-      "archived": false,
-      "cargo_manifests": [],
-      "default_branch": "main",
-      "fork": false,
       "name": "Tensor4all.jl",
       "sha": "c23f649221692e095c86253d3ee11d095f5910ae",
       "status": "no-cargo",
@@ -412,26 +292,6 @@
       "fork": false,
       "name": "TensorCrossInterpolation.jl",
       "sha": "9df8af401f2eb32d629ad54166ef4a70acaf77c6",
-      "status": "no-cargo",
-      "visibility": "public"
-    },
-    {
-      "archived": false,
-      "cargo_manifests": [],
-      "default_branch": "main",
-      "fork": false,
-      "name": "Tensoratu.jl",
-      "sha": "034a6a5811c7cf62cbcfb7879fa7155fcd958b93",
-      "status": "no-cargo",
-      "visibility": "public"
-    },
-    {
-      "archived": false,
-      "cargo_manifests": [],
-      "default_branch": "main",
-      "fork": false,
-      "name": "TensorizingFlows.jl",
-      "sha": "acede5815bc5dba2e1c62b9de6ab97f5b4b857cf",
       "status": "no-cargo",
       "visibility": "public"
     },
@@ -453,16 +313,6 @@
       "name": "ad-tensors-rs",
       "sha": null,
       "status": "archived",
-      "visibility": "public"
-    },
-    {
-      "archived": false,
-      "cargo_manifests": [],
-      "default_branch": "main",
-      "fork": false,
-      "name": "automerge-draft-probe",
-      "sha": "437565d8e3c4ba0c201d6c34154571a463bd7b0b",
-      "status": "no-cargo",
       "visibility": "public"
     },
     {
@@ -679,16 +529,6 @@
       "cargo_manifests": [],
       "default_branch": "main",
       "fork": false,
-      "name": "demo-repository",
-      "sha": "e156edbce69a9eadebc66c75404fcd39e0b49350",
-      "status": "no-cargo",
-      "visibility": "public"
-    },
-    {
-      "archived": false,
-      "cargo_manifests": [],
-      "default_branch": "main",
-      "fork": false,
       "name": "docker-images",
       "sha": "88d606335eea7495857bc1774d2a0e15556c61f1",
       "status": "no-cargo",
@@ -704,16 +544,6 @@
       "name": "elem-simd-math-rs",
       "sha": "691d72662c2de6646c400c695e231a823ac7a145",
       "status": "active",
-      "visibility": "public"
-    },
-    {
-      "archived": false,
-      "cargo_manifests": [],
-      "default_branch": "main",
-      "fork": false,
-      "name": "gh-action-bot",
-      "sha": "4b05ea97d38178c3fc8b6542cbdf9cf9cb76cee3",
-      "status": "no-cargo",
       "visibility": "public"
     },
     {
@@ -744,18 +574,6 @@
       "fork": false,
       "name": "hdf5-rt",
       "sha": "bf09fe76a0c8584665ae5b63361096144f930304",
-      "status": "active",
-      "visibility": "public"
-    },
-    {
-      "archived": false,
-      "cargo_manifests": [
-        "Cargo.toml"
-      ],
-      "default_branch": "main",
-      "fork": false,
-      "name": "hello-world-runpod",
-      "sha": "3fd3e3fceb9bf05a88fda69e2092e3a0daf11648",
       "status": "active",
       "visibility": "public"
     },
@@ -1222,28 +1040,8 @@
       "cargo_manifests": [],
       "default_branch": "main",
       "fork": false,
-      "name": "tensor4all-self-hosted-runner-workflows",
-      "sha": "8063e34061cf8e3980fe2598be203a2dba39aba2",
-      "status": "no-cargo",
-      "visibility": "public"
-    },
-    {
-      "archived": false,
-      "cargo_manifests": [],
-      "default_branch": "main",
-      "fork": false,
       "name": "tensor4all.github.io",
       "sha": "f6296638cde48cbe282355282515970a7a182aaf",
-      "status": "no-cargo",
-      "visibility": "public"
-    },
-    {
-      "archived": false,
-      "cargo_manifests": [],
-      "default_branch": "main",
-      "fork": false,
-      "name": "tensorizingflows",
-      "sha": "4d2934dfaeed9e227e507d450e7fea1d314977ac",
       "status": "no-cargo",
       "visibility": "public"
     },
@@ -1306,7 +1104,7 @@
       "default_branch": "main",
       "fork": false,
       "name": "tlinalg-rs",
-      "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+      "sha": "68d84a80f7aad8f35bf326b7b29e79b778db2a58",
       "status": "active",
       "visibility": "public"
     },
@@ -1323,17 +1121,18 @@
   ],
   "schema": 1,
   "summary": {
-    "cargo_manifest_paths": 272,
+    "cargo_manifest_paths": 271,
     "pages": 2,
-    "repositories_active": 33,
-    "repositories_archived": 28,
+    "repositories_active": 32,
+    "repositories_archived": 17,
     "repositories_inaccessible": 0,
-    "repositories_no_cargo": 40,
-    "repositories_scanned": 73,
-    "repositories_total": 101
+    "repositories_no_cargo": 32,
+    "repositories_scanned": 64,
+    "repositories_total": 81
   },
   "unknown": [],
   "unmapped_manifests": [],
   "unregistered_repositories": [],
+  "unresolved": [],
   "visibility": "public"
 }

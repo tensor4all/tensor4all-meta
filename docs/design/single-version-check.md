@@ -158,7 +158,7 @@ duplicate: threadteam
 
 ## Verification results
 
-- `python3 scripts/test-single-versions.py`: 21 tests pass offline with an empty
+- `python3 scripts/test-single-versions.py`: 24 tests pass offline with an empty
   temporary `CARGO_HOME` and no sibling repositories. The suite covers the
   reduced threadteam split (exit 1, both IDs, paths, requirements), the
   coordinated 0.7.4 clean fixture (exit 0), the upstream-clean becoming a
