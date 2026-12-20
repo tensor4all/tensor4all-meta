@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "inventory": "inventory.json",
+  "registry_packages": [
+    "threadteam",
+    "colmat",
+    "strided",
+    "tcontract-exec",
+    "cpueinsum",
+    "tlinalg",
+    "hostbuf"
+  ],
+  "downstreams": [
+    {
+      "id": "tensor4all-rs",
+      "repository": "https://github.com/tensor4all/tensor4all-rs.git",
+      "ref": "main",
+      "manifest": "Cargo.toml",
+      "configurations": [
+        {
+          "id": "linux-x86_64",
+          "target": "x86_64-unknown-linux-gnu",
+          "features": [],
+          "default_features": true
+        }
+      ]
+    },
+    {
+      "id": "tenferro-examples",
+      "repository": "https://github.com/tensor4all/tenferro-examples.git",
+      "ref": "main",
+      "manifest": "Cargo.toml",
+      "configurations": [
+        {
+          "id": "linux-x86_64",
+          "target": "x86_64-unknown-linux-gnu",
+          "features": [],
+          "default_features": true
+        }
+      ]
+    }
+  ]
+}

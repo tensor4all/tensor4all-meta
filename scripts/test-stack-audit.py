@@ -63,14 +63,93 @@ class AuditCase(unittest.TestCase):
         self.tempdir = tempfile.TemporaryDirectory()
         self.addCleanup(self.tempdir.cleanup)
         self.tmp = pathlib.Path(self.tempdir.name)
+        self._checkouts = {}
+        self._config_counter = 0
+
+    def _git(self, cwd, *args, env=None):
+        proc = subprocess.run(
+            ["git", "-C", str(cwd)] + list(args),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            check=True,
+        )
+        return proc.stdout.strip()
+
+    def prepare_checkout(self, source):
+        """Return an immutable git checkout copy and its HEAD commit."""
+        source = pathlib.Path(source).resolve()
+        if (source / ".git").exists():
+            return source, self._git(source, "rev-parse", "HEAD")
+        if source in self._checkouts:
+            dest = self._checkouts[source][0]
+            sha = self._git(dest, "rev-parse", "HEAD")
+            self._checkouts[source] = (dest, sha)
+            return dest, sha
+        dest = self.tmp / "git-checkouts" / source.name
+        if not dest.exists():
+            shutil.copytree(
+                source, dest, symlinks=True,
+                ignore=shutil.ignore_patterns(".git", "target"),
+            )
+            env = os.environ.copy()
+            env.update(
+                {
+                    "GIT_AUTHOR_NAME": "fixture",
+                    "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
+                    "GIT_COMMITTER_NAME": "fixture",
+                    "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
+                    "GIT_AUTHOR_DATE": "2026-12-20T00:00:00Z",
+                    "GIT_COMMITTER_DATE": "2026-12-20T00:00:00Z",
+                }
+            )
+            self._git(dest, "init", "-q", env=env)
+            self._git(dest, "add", "-A", env=env)
+            self._git(dest, "commit", "-q", "-m", "fixture snapshot", env=env)
+        sha = self._git(dest, "rev-parse", "HEAD")
+        self._checkouts[source] = (dest, sha)
+        return dest, sha
+
+    def prepared_sha(self, fixture_name):
+        return self.prepare_checkout(FIXTURES / fixture_name)[1]
+
+    def prepare_config(self, config):
+        raw = read_json(config)
+        base = pathlib.Path(config).resolve().parent
+        for field in (
+            "registry", "inventory", "checker", "requirements", "exceptions",
+            "prior_results", "cargo_home",
+        ):
+            value = raw.get(field)
+            if isinstance(value, str) and not pathlib.Path(value).is_absolute():
+                raw[field] = str((base / value).resolve())
+        for consumer in raw.get("consumers", []):
+            checkout = consumer.get("checkout")
+            if not checkout:
+                continue
+            path = pathlib.Path(checkout)
+            if not path.is_absolute():
+                path = (base / checkout).resolve()
+            dest, sha = self.prepare_checkout(path)
+            if not (path / ".git").exists():
+                consumer["checkout"] = str(dest)
+                consumer["sha"] = sha
+            else:
+                consumer["checkout"] = str(path)
+        self._config_counter += 1
+        out = self.tmp / "prepared-config-{}.json".format(self._config_counter)
+        out.write_text(json.dumps(raw, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        return out
 
     def run_cli(self, config, extra=(), expect=None, format="json"):
         env = os.environ.copy()
+        prepared = self.prepare_config(config)
         cmd = [
             sys.executable,
             str(SCRIPT),
             "--config",
-            str(config),
+            str(prepared),
             "--format",
             format,
         ] + list(extra)
@@ -184,6 +263,14 @@ class Replay195Tests(AuditCase):
         self.assertIn("Cargo.lock", dec["evidence"]["lock_diff"])
         self.assertLessEqual(dec["evidence"]["search"]["attempts"], 20)
         self.assertFalse(dec["evidence"]["search"]["exhausted"])
+        targeted = dec["evidence"]["targeted_lock_update"]
+        self.assertEqual(targeted["method"], "cargo-update-offline")
+        self.assertEqual(targeted["command"], "cargo update --offline")
+        self.assertTrue(targeted["disposable_copy"])
+        self.assertTrue(targeted["resolved"])
+        self.assertTrue(targeted["validated"])
+        self.assertEqual(targeted["checker_status"], "clean")
+        self.assertFalse(targeted["satisfies_target"])
 
     def test_current_split_alerts_immediately(self):
         _, report = self.run_cli(FIXTURES / "config-split.json", expect=0)
@@ -200,7 +287,7 @@ class Replay195Tests(AuditCase):
         )
         self.assertFalse(dec["evidence"]["source_only"])
         self.assertEqual(dec["baseline"]["kind"], "git")
-        self.assertEqual(dec["baseline"]["value"], "b" * 40)
+        self.assertEqual(dec["baseline"]["value"], self.prepared_sha("consumer-split"))
 
     def test_missing_parent_names_blocking_requirement(self):
         _, report = self.run_cli(FIXTURES / "config-195-missing-parent.json", expect=0)
@@ -280,9 +367,70 @@ class PolicyAndReportingTests(AuditCase):
                 for item in report["coverage"]["tested"])
         )
 
+    def test_published_probe_waivers_follow_scoped_identity_rules(self):
+        _, base = self.run_cli(FIXTURES / "config-stale.json", expect=0)
+        stale = self.decisions(
+            base, reason="stale_published_downstream", status="actionable"
+        )[0]
+        ids = stale["canonical_ids"]
+        self.assertEqual(len(ids), 2)
+
+        def run_with_exception(exc):
+            raw = self.abspath_fixture_config("config-stale.json")
+            exc_path = self.tmp / "{}.json".format(exc["id"])
+            exc_path.write_text(
+                json.dumps({"schema": 1, "exceptions": [exc]}), encoding="utf-8"
+            )
+            raw["exceptions"] = str(exc_path)
+            config_path = self.write_config("stale-{}.json".format(exc["id"]), raw)
+            return self.run_cli(config_path, expect=0)[1]
+
+        def exception(eid, expiry, exc_ids):
+            return {
+                "id": eid,
+                "consumer": "stale",
+                "root": ".",
+                "configuration": "default",
+                "managed_name": "threadteam",
+                "ids": exc_ids,
+                "owner": "tensor4all",
+                "reason": "temporary migration",
+                "tracking": "https://example.invalid/198",
+                "expiry": expiry,
+                "removal_condition": "remove after coordinated update",
+            }
+
+        valid = run_with_exception(exception("EXC-PUB-VALID", "2099-01-01T00:00:00Z", ids))
+        waived = self.decisions(valid, reason="waived_split", status="report-only")
+        self.assertEqual(len(waived), 1)
+        self.assertEqual(waived[0]["waiver"], "EXC-PUB-VALID")
+        self.assertEqual(waived[0]["evidence"]["published_probe"], "library@0.2.0")
+        self.assertFalse(self.decisions(valid, status="actionable"))
+
+        expired = run_with_exception(exception("EXC-PUB-EXPIRED", "2020-01-01T00:00:00Z", ids))
+        expired_dec = self.decisions(expired, reason="expired_exception", status="actionable")
+        self.assertEqual(len(expired_dec), 1)
+        self.assertEqual(expired_dec[0]["waiver"], "EXC-PUB-EXPIRED")
+        self.assertEqual(expired_dec[0]["evidence"]["exception_state"], "expired")
+        self.assertFalse(self.decisions(expired, reason="waived_split"))
+
+        mismatched = run_with_exception(
+            exception("EXC-PUB-MISMATCH", "2099-01-01T00:00:00Z", ["other-a", "other-b"])
+        )
+        still = self.decisions(
+            mismatched, reason="stale_published_downstream", status="actionable"
+        )
+        self.assertEqual(len(still), 1)
+        self.assertEqual(still[0]["waiver"], "EXC-PUB-MISMATCH")
+        self.assertEqual(still[0]["evidence"]["exception_state"], "broadened")
+        self.assertFalse(self.decisions(mismatched, reason="waived_split"))
+
     def test_source_only_split_uses_prior_197_result_and_checks_reuse_key(self):
         raw = self.abspath_fixture_config("config-split.json")
         consumer = raw["consumers"][0]
+        prepared_checkout, prepared_sha = self.prepare_checkout(consumer["checkout"])
+        consumer["checkout"] = str(prepared_checkout)
+        consumer["sha"] = prepared_sha
         inventory_digest = hashlib.sha256(INVENTORY.read_bytes()).hexdigest()
         lock_digest = hashlib.sha256(
             (FIXTURES / consumer["checkout"] / "Cargo.lock").read_bytes()
@@ -379,6 +527,65 @@ class UnknownAndIncompleteTests(AuditCase):
         self.assertEqual(len(found), 1)
         self.assertFalse(found[0]["evidence"]["scan_complete"])
 
+    def test_mismatched_checkout_commit_is_incomplete(self):
+        raw = self.abspath_fixture_config("config-split.json")
+        checkout, _sha = self.prepare_checkout(raw["consumers"][0]["checkout"])
+        raw["consumers"][0]["checkout"] = str(checkout)
+        raw["consumers"][0]["sha"] = "0" * 40
+        config_path = self.write_config("config-mismatch.json", raw)
+        proc, report = self.run_cli(config_path, expect=1)
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["scopes"]["missing"][0]["reason"], "partial_scan")
+        found = self.decisions(report, reason="partial_scan", status="unknown")
+        self.assertEqual(len(found), 1)
+        self.assertTrue(
+            any("does not match configured consumer sha" in e
+                for e in found[0]["evidence"]["errors"])
+        )
+        self.assertFalse(self.decisions(report, reason="confirmed_split", status="actionable"))
+
+    def test_dirty_checkout_is_incomplete_before_reuse_or_failure(self):
+        raw = self.abspath_fixture_config("config-split.json")
+        checkout, sha = self.prepare_checkout(raw["consumers"][0]["checkout"])
+        raw["consumers"][0]["checkout"] = str(checkout)
+        raw["consumers"][0]["sha"] = sha
+        cfg = raw["consumers"][0]["configurations"][0]
+        key = {
+            "consumer": "split",
+            "consumer_sha": sha,
+            "root": ".",
+            "configuration": {
+                "target": cfg["target"],
+                "features": sorted(cfg.get("features", [])),
+                "default_features": bool(cfg.get("default_features", True)),
+            },
+            "inventory_digest": hashlib.sha256(INVENTORY.read_bytes()).hexdigest(),
+            "lock_digest": hashlib.sha256((checkout / "Cargo.lock").read_bytes()).hexdigest(),
+            "checker_digest": audit_module.compute_checker_digest(CHECKER),
+        }
+        result = read_json(FIXTURES / "prior-source-only-result.json")
+        prior_path = self.tmp / "prior-dirty.json"
+        prior_path.write_text(
+            json.dumps({"schema": 1, "results": [{"key": key, "result": result}]}),
+            encoding="utf-8",
+        )
+        raw["prior_results"] = str(prior_path)
+        manifest = checkout / "Cargo.toml"
+        manifest.write_text(
+            manifest.read_text(encoding="utf-8") + "\n# uncommitted edit\n",
+            encoding="utf-8",
+        )
+        config_path = self.write_config("config-dirty.json", raw)
+        proc, report = self.run_cli(config_path, expect=1)
+        self.assertFalse(report["complete"])
+        found = self.decisions(report, reason="partial_scan", status="unknown")
+        self.assertEqual(len(found), 1)
+        self.assertTrue(
+            any("dirty" in e for e in found[0]["evidence"]["errors"])
+        )
+        self.assertFalse(any(item.get("reused") for item in report["coverage"]["tested"]))
+        self.assertFalse(self.decisions(report, reason="confirmed_split", status="actionable"))
+
     def test_bounded_search_reports_incomplete_not_impossible(self):
         _, report = self.run_cli(FIXTURES / "config-bounded.json", expect=1)
         found = self.decisions(report, reason="bounded_search_exhausted", status="unknown")
@@ -435,8 +642,31 @@ class DeterminismAndReuseTests(AuditCase):
         )
         self.assertEqual(daily_same["scopes"]["checked"], [])
         self.assertEqual(len(daily_same["scopes"]["unchanged"]), 2)
-        # Change one consumer's recorded SHA; only that one is rescanned.
-        raw["consumers"][0]["sha"] = "c" * 40
+        # Change one consumer checkout commit; only that one is rescanned.
+        baseline_checkout, old_sha = self.prepare_checkout(
+            (FIXTURES / "consumer-baseline").resolve()
+        )
+        manifest = baseline_checkout / "Cargo.toml"
+        manifest.write_text(
+            manifest.read_text(encoding="utf-8") + "\n# changed input\n",
+            encoding="utf-8",
+        )
+        env = os.environ.copy()
+        env.update(
+            {
+                "GIT_AUTHOR_NAME": "fixture",
+                "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
+                "GIT_COMMITTER_NAME": "fixture",
+                "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
+                "GIT_AUTHOR_DATE": "2026-12-21T00:00:00Z",
+                "GIT_COMMITTER_DATE": "2026-12-21T00:00:00Z",
+            }
+        )
+        self._git(baseline_checkout, "add", "Cargo.toml", env=env)
+        self._git(baseline_checkout, "commit", "-q", "-m", "changed input", env=env)
+        new_sha = self._git(baseline_checkout, "rev-parse", "HEAD")
+        self.assertNotEqual(new_sha, old_sha)
+        raw["consumers"][0]["sha"] = new_sha
         changed_path = self.write_config("daily-config-changed.json", raw)
         _, daily_changed = self.run_cli(
             changed_path,
@@ -640,6 +870,105 @@ class ReviewRegressionTests(AuditCase):
         self.assertEqual(roots[0]["req"], "=0.6.1")
         self.assertEqual(roots[0]["features"], ["f"])
 
+    def test_validated_targeted_lock_update_precedes_manifest_edits(self):
+        registry = audit_module.load_registry(FIXTURES / "registry.json")
+        _package, roots = audit_module.read_workspace_roots(
+            FIXTURES / "consumer-baseline" / "Cargo.toml"
+        )
+        lock = audit_module.read_lock_versions(
+            FIXTURES / "consumer-baseline" / "Cargo.lock"
+        )
+        selected = {
+            "colmat": ["0.37.0"],
+            "cpueinsum": ["0.21.0"],
+            "hostbuf": ["1.0.0"],
+            "strided": ["0.19.0"],
+            "tcontract-exec": ["0.18.0"],
+            "threadteam": ["0.7.4"],
+            "tlinalg": ["0.17.0"],
+        }
+
+        def fake_targeted(*args, **kwargs):
+            return {
+                "method": "cargo-update-offline",
+                "command": "cargo update --offline",
+                "disposable_copy": True,
+                "resolved": True,
+                "validated": True,
+                "checker_status": "clean",
+                "checker": {"status": "clean"},
+                "satisfies_target": True,
+                "clean": True,
+                "selected": selected,
+                "lock_diff": "diff",
+            }
+
+        original = audit_module._run_targeted_lock_update
+        audit_module._run_targeted_lock_update = fake_targeted
+        try:
+            work = self.tmp / "search-work"
+            work.mkdir()
+            result = audit_module.search_fix(
+                registry,
+                roots,
+                "threadteam",
+                {"min": "0.7.4", "line": None},
+                lock,
+                ["colmat", "cpueinsum", "hostbuf", "strided", "tcontract-exec",
+                 "threadteam", "tlinalg"],
+                False,
+                20,
+                work=work,
+                baseline_lock_text=(FIXTURES / "consumer-baseline" / "Cargo.lock").read_text(
+                    encoding="utf-8"
+                ),
+                baseline_checkout=FIXTURES / "consumer-baseline",
+            )
+        finally:
+            audit_module._run_targeted_lock_update = original
+        self.assertEqual(result["outcome"], "proposed")
+        self.assertEqual(result["edits"], {})
+        self.assertEqual(result["verification_level"], "resolver+checker")
+        self.assertEqual(result["attempts"], 1)
+        self.assertEqual(
+            result["targeted_lock_update"]["method"], "cargo-update-offline"
+        )
+
+    def test_candidate_search_charges_every_resolver_call(self):
+        registry = audit_module.load_registry(FIXTURES / "registry-bounded.json")
+        _package, roots = audit_module.read_workspace_roots(
+            FIXTURES / "consumer-bounded" / "Cargo.toml"
+        )
+        lock = audit_module.read_lock_versions(
+            FIXTURES / "consumer-bounded" / "Cargo.lock"
+        )
+        calls = []
+        original = audit_module.resolve_registry
+
+        def counting_resolve(*args, **kwargs):
+            calls.append(1)
+            return original(*args, **kwargs)
+
+        audit_module.resolve_registry = counting_resolve
+        try:
+            result = audit_module.search_fix(
+                registry,
+                roots,
+                "threadteam",
+                {"min": "0.7.4", "line": None},
+                lock,
+                ["colmat", "cpueinsum", "strided", "tcontract-exec", "threadteam",
+                 "tlinalg", "hostbuf"],
+                False,
+                20,
+            )
+        finally:
+            audit_module.resolve_registry = original
+        self.assertEqual(result["outcome"], "bounded_exhausted")
+        self.assertTrue(result["exhausted"])
+        self.assertEqual(result["attempts"], 20)
+        self.assertEqual(len(calls), result["attempts"])
+
     def test_search_orders_numeric_versions_and_prefers_minimal(self):
         registry = {
             "schema": 1,
@@ -696,26 +1025,52 @@ class ReviewRegressionTests(AuditCase):
         self.assertEqual(result["proposed_version_set"]["colmat"], ["0.9.0"])
         self.assertEqual(result["proposed_version_set"]["threadteam"], ["0.10.0"])
 
-    def test_checked_in_baseline_reproduces_and_workflow_is_read_only(self):
-        proc, generated = self.run_cli(FIXTURES / "config-baseline.json", expect=1)
-        baseline = read_json(ROOT / "stack" / "audit" / "baseline-2026-12-20" / "audit.json")
-        # The frozen run records the Cargo version it actually used; that string
-        # varies with the host toolchain, so compare everything else exactly and
-        # keep the recorded Cargo version visible in both reports.
-        generated_cargo = generated["frozen"].pop("cargo_version")
-        baseline_cargo = baseline["frozen"].pop("cargo_version")
-        self.assertTrue(generated_cargo.startswith("cargo "))
-        self.assertTrue(baseline_cargo.startswith("cargo "))
-        self.assertEqual(generated, baseline)
+    def test_checked_in_baseline_is_real_pinned_and_workflow_is_read_only(self):
+        baseline_dir = ROOT / "stack" / "audit" / "baseline-2026-12-20"
+        baseline = read_json(baseline_dir / "audit.json")
+        snapshot = read_json(baseline_dir / "snapshot.json")
+        pins = read_json(baseline_dir / "pins.json")
+        registry = read_json(baseline_dir / "registry.json")
+        self.assertTrue(baseline["complete"])
+        self.assertEqual(baseline["coverage"]["untested"], [])
+        self.assertEqual(
+            [(item["consumer"], item["configuration"], item["state"])
+             for item in baseline["coverage"]["tested"]],
+            [("tenferro-examples", "darwin-aarch64", "clean")],
+        )
+        self.assertNotIn("fixture", json.dumps(baseline["frozen"]))
+        consumer = baseline["frozen"]["consumers"][0]
+        self.assertEqual(consumer["id"], "tenferro-examples")
+        self.assertEqual(snapshot["downstreams"][0]["sha"], consumer["sha"])
+        self.assertEqual(
+            pins["downstreams"][0]["commit"], consumer["sha"]
+        )
+        self.assertNotIn("stub", json.dumps(registry).lower())
+        self.assertIn("crates.io sparse index", registry["source"])
+        self.assertIn("colmat", registry["crates"])
+        self.assertNotIn("library-renamed", registry["crates"])
         workflow = (ROOT / ".github" / "workflows" / "stack-audit.yml").read_text(
             encoding="utf-8"
         )
         self.assertIn("permissions:\n  contents: read", workflow)
         self.assertNotIn("issues: write", workflow)
         self.assertNotIn("contents: write", workflow)
+        self.assertIn("prepare-audit-snapshot.py", workflow)
+        self.assertIn("snapshot/config.json", workflow)
+        self.assertNotIn("config-195-clean.json", workflow)
+        self.assertIn("if: always()", workflow)
         self.assertIn("upload-artifact", workflow)
         self.assertIn("previous-state", workflow)
-
+        for line in workflow.splitlines():
+            if "uses:" in line:
+                ref = line.split("uses:", 1)[1].strip().split()[0]
+                self.assertRegex(
+                    ref, r"^actions/[a-z-]+@[0-9a-f]{40}$",
+                    "action tag must be pinned to a full commit SHA: {}".format(line),
+                )
+        self.assertTrue(
+            (ROOT / "scripts" / "stack" / "prepare-audit-snapshot.py").is_file()
+        )
 
 if __name__ == "__main__":
     unittest.main()

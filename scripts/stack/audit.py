@@ -279,7 +279,12 @@ def load_registry(path: pathlib.Path) -> dict:
     renames = raw.get("renames", {})
     if not isinstance(renames, dict):
         raise AuditError("registry 'renames' must be an object")
-    normalized = {"schema": SCHEMA, "renames": dict(renames), "crates": {}}
+    normalized = {
+        "schema": SCHEMA,
+        "source": raw.get("source", "fixture"),
+        "renames": dict(renames),
+        "crates": {},
+    }
     for name, entry in crates.items():
         if not isinstance(name, str) or not NAME_RE.match(name):
             raise AuditError("invalid registry package name: {!r}".format(name))
@@ -513,6 +518,9 @@ def load_config(path: pathlib.Path) -> dict:
                 raise AuditError("configuration default_features must be boolean")
         if "scope" in consumer and consumer["scope"] not in ("public", "private"):
             raise AuditError("consumer scope must be public or private")
+    if "cargo_home" in raw and raw["cargo_home"] is not None:
+        if not isinstance(raw["cargo_home"], str) or not raw["cargo_home"]:
+            raise AuditError("audit config cargo_home must be a nonempty path string")
     return raw
 
 
@@ -1378,6 +1386,96 @@ def _finding_for_missing_parent(
     }
 
 
+def _run_targeted_lock_update(
+    checkout: pathlib.Path,
+    manifest_rel: str,
+    lock_rel: Optional[str],
+    baseline_lock_text: str,
+    work: pathlib.Path,
+    cargo_home: Optional[pathlib.Path],
+    timeout: int,
+    checker: Optional[pathlib.Path],
+    inventory: Optional[pathlib.Path],
+    target_triple: str,
+    features: Sequence[str],
+    default_features: bool,
+) -> dict:
+    """Run an offline targeted Cargo update on a disposable copy of the lock."""
+    copy_root = work / "targeted-lock"
+    if copy_root.exists():
+        shutil.rmtree(copy_root)
+    shutil.copytree(
+        checkout,
+        copy_root,
+        symlinks=True,
+        ignore=shutil.ignore_patterns(".git", "target"),
+    )
+    copy_manifest = copy_root / manifest_rel
+    copy_lock = (
+        copy_root / lock_rel
+        if lock_rel
+        else copy_manifest.parent / "Cargo.lock"
+    )
+    home = cargo_home or (work / "cargo-home")
+    home.mkdir(parents=True, exist_ok=True)
+    cargo = shutil.which("cargo")
+    result = {
+        "method": "cargo-update-offline",
+        "disposable_copy": True,
+        "resolved": False,
+        "validated": False,
+        "satisfies_target": False,
+        "clean": False,
+        "selected": {},
+        "lock_diff": "",
+        "checker": None,
+    }
+    if cargo is None:
+        result["error"] = "cargo executable not found on PATH"
+        return result
+    proc = run_command(
+        [cargo, "update", "--offline"],
+        copy_manifest.parent,
+        cargo_env(home),
+        timeout=timeout,
+    )
+    result["command"] = "cargo update --offline"
+    result["returncode"] = proc["returncode"]
+    if proc["returncode"] != 0:
+        result["error"] = proc["stderr"].strip()[:800]
+        return result
+    result["resolved"] = True
+    lock_text = copy_lock.read_text(encoding="utf-8") if copy_lock.exists() else ""
+    result["lock_diff"] = "".join(
+        difflib.unified_diff(
+            baseline_lock_text.splitlines(keepends=True),
+            lock_text.splitlines(keepends=True),
+            fromfile="baseline/Cargo.lock",
+            tofile="targeted-update/Cargo.lock",
+        )
+    )
+    lock_versions = read_lock_versions(copy_lock) if copy_lock.exists() else {}
+    result["selected"] = {
+        name: sorted({entry["version"] for entry in entries}, key=parse_semver)
+        for name, entries in sorted(lock_versions.items())
+    }
+    if checker and inventory:
+        checker_result = run_checker_offline(
+            checker,
+            copy_manifest,
+            inventory,
+            target_triple,
+            features,
+            default_features,
+            home,
+            timeout,
+        )
+        result["checker"] = checker_result
+        result["checker_status"] = checker_result.get("status")
+        result["validated"] = checker_result.get("status") in ("clean", "duplicate")
+    return result
+
+
 def search_fix(
     registry: dict,
     roots: Sequence[dict],
@@ -1394,12 +1492,18 @@ def search_fix(
     default_features: bool = True,
     work: Optional[pathlib.Path] = None,
     baseline_lock_text: str = "",
+    baseline_checkout: Optional[pathlib.Path] = None,
+    baseline_manifest: str = "Cargo.toml",
+    baseline_lock: Optional[str] = None,
+    cargo_home: Optional[pathlib.Path] = None,
+    timeout: int = 120,
 ) -> dict:
     """Try targeted and coordinated published-version fixes, bounded."""
     allow_prerelease = bool(allow_prerelease)
     attempts = 0
     managed = set(managed_names)
-    # 1. Resolve current roots unchanged (targeted lock update).
+    # 1. Resolve current roots unchanged and record the targeted lock update.
+    attempts += 1
     try:
         current_graph = resolve_registry(registry, roots, allow_prerelease)
     except ResolveFailure as exc:
@@ -1412,7 +1516,7 @@ def search_fix(
                 "path": exc.path,
                 "available": exc.available,
             },
-            "attempts": 0,
+            "attempts": attempts,
             "exhausted": False,
             "cap": max_resolutions,
         }
@@ -1427,8 +1531,13 @@ def search_fix(
                 return False
         return True
 
+    # The targeted lock update is always an offline `cargo update` on a
+    # disposable copy of the original checkout/lock, validated before any
+    # manifest edit is attempted.
     targeted_lock_update = {
+        "method": "registry-resolution",
         "resolved": True,
+        "validated": False,
         "satisfies_target": graph_satisfies(current_graph),
         "clean": graph_clean(current_graph),
         "selected": {
@@ -1437,6 +1546,68 @@ def search_fix(
             if name in managed
         },
     }
+    targeted_lock_text = ""
+    if baseline_checkout is not None and work is not None:
+        targeted = _run_targeted_lock_update(
+            baseline_checkout,
+            baseline_manifest,
+            baseline_lock,
+            baseline_lock_text,
+            work,
+            cargo_home,
+            timeout,
+            checker,
+            inventory,
+            target_triple,
+            features,
+            default_features,
+        )
+        targeted_lock_text = targeted.get("lock_diff", "")
+        lock_selected = targeted.get("selected", {})
+        target_versions = lock_selected.get(target_pkg, [])
+        targeted["satisfies_target"] = bool(target_versions) and all(
+            version_satisfies_policy(v, target) for v in target_versions
+        )
+        targeted["clean"] = all(
+            len(set(lock_selected.get(name, []))) <= 1 for name in managed
+        )
+        targeted_lock_update = targeted
+        if (
+            targeted.get("resolved")
+            and targeted.get("satisfies_target")
+            and targeted.get("clean")
+            and targeted.get("checker_status") == "clean"
+        ):
+            proposed = {
+                name: sorted(set(lock_selected.get(name, [])), key=parse_semver)
+                for name in managed
+                if lock_selected.get(name)
+            }
+            changed_lock = []
+            for name, versions in sorted(lock_selected.items()):
+                old = sorted(
+                    {entry["version"] for entry in baseline_lock_versions.get(name, [])}
+                )
+                if sorted(set(versions)) != old:
+                    changed_lock.append(name)
+            result = {
+                "outcome": "proposed",
+                "proposed_version_set": proposed,
+                "selected": lock_selected,
+                "edits": {},
+                "changed_lock_packages": changed_lock,
+                "constraint_paths": constraint_paths(current_graph, target_pkg),
+                "attempts": attempts,
+                "cap": max_resolutions,
+                "exhausted": False,
+                "evaluated_combinations": 0,
+                "score": [0, len(changed_lock)],
+                "verification_level": "resolver+checker",
+                "lock_diff": targeted_lock_text,
+                "checker": targeted.get("checker"),
+                "targeted_lock_update": targeted_lock_update,
+            }
+            return result
 
     # Find blocking nodes/edges: selected target below policy and its parents.
     blockers: List[Tuple[Tuple[str, str], dict]] = []
@@ -1492,19 +1663,47 @@ def search_fix(
     # Candidate version lists for blocking root dependencies.  A direct root
     # requirement on the target below policy must be edited even when no
     # non-root parent blocks it.
-    candidate_lists: List[List[Tuple[str, dict]]] = []
     must_edit_aliases = list(blocking_root_aliases)
     if not graph_satisfies(current_graph):
         for alias in sorted(root_by_alias):
             dep = root_by_alias[alias]
             if dep["package"] == target_pkg and alias not in must_edit_aliases:
                 must_edit_aliases.append(alias)
+
+    raw_candidate_lists: List[Tuple[str, List[Tuple[str, dict]]]] = []
     for alias in sorted(set(must_edit_aliases)):
         dep = root_by_alias[alias]
+        versions = [
+            (version, dep)
+            for version in _candidate_versions(
+                registry, dep["package"], target_pkg, target, allow_prerelease
+            )
+        ]
+        raw_candidate_lists.append((alias, versions))
+    raw_total = 1
+    for _alias, versions in raw_candidate_lists:
+        raw_total *= max(1, len(versions))
+
+    def bounded_precheck_result(evaluated_combinations: int) -> dict:
+        return {
+            "outcome": "bounded_exhausted",
+            "attempts": attempts,
+            "cap": max_resolutions,
+            "exhausted": True,
+            "evaluated_combinations": evaluated_combinations,
+            "blocking_root_dependencies": blocking_root_aliases,
+            "remaining_combinations": max(1, raw_total - evaluated_combinations),
+            "targeted_lock_update": targeted_lock_update,
+        }
+
+    candidate_lists: List[List[Tuple[str, dict]]] = []
+    for alias, versions in raw_candidate_lists:
+        dep = root_by_alias[alias]
         options = []
-        for version in _candidate_versions(
-            registry, dep["package"], target_pkg, target, allow_prerelease
-        ):
+        for version, _ in versions:
+            if attempts >= max_resolutions:
+                return bounded_precheck_result(0)
+            attempts += 1
             # Check whether this single root dependency version can reach a
             # policy-satisfying target without violating requirements.
             solo_roots = [dict(dep, req="={}".format(version))]
@@ -1541,25 +1740,27 @@ def search_fix(
         # Options are sorted ascending (minimal fixed version first).
         candidate_lists.append(options)
 
-    # Build combinations (only changed blockers), deterministic and bounded.
-    combos = [()] if not candidate_lists else list(
-        itertools.product(*[range(len(options)) for options in candidate_lists])
-    )
+    # Enumerate combinations lazily (itertools.product over ascending option
+    # lists is already in minimal-version-first order); every resolution is
+    # charged to the same 20-attempt budget.
+    total_combinations = 1
+    for options in candidate_lists:
+        total_combinations *= len(options)
 
-    def combo_key(indices):
-        return tuple(
-            parse_semver(idx[pos][0])
-            for idx, pos in zip(candidate_lists, indices)
-        )
-
-    combos.sort(key=combo_key)
-
-    attempts = 0
     evaluated = 0
     candidates = []
-    for indices in combos:
+    for indices in itertools.product(*[range(len(options)) for options in candidate_lists]):
         if attempts >= max_resolutions:
-            break
+            return {
+                "outcome": "bounded_exhausted",
+                "attempts": attempts,
+                "cap": max_resolutions,
+                "exhausted": True,
+                "evaluated_combinations": evaluated,
+                "blocking_root_dependencies": blocking_root_aliases,
+                "remaining_combinations": max(1, total_combinations - evaluated),
+                "targeted_lock_update": targeted_lock_update,
+            }
         overrides = {}
         for options, pos in zip(candidate_lists, indices):
             version, dep = options[pos]
@@ -1600,18 +1801,6 @@ def search_fix(
                 "changed_lock": changed_lock,
             }
         )
-
-    if attempts >= max_resolutions and len(combos) > evaluated:
-        return {
-            "outcome": "bounded_exhausted",
-            "attempts": attempts,
-            "cap": max_resolutions,
-            "exhausted": True,
-            "evaluated_combinations": evaluated,
-            "blocking_root_dependencies": blocking_root_aliases,
-            "remaining_combinations": len(combos) - evaluated,
-            "targeted_lock_update": targeted_lock_update,
-        }
 
     candidates.sort(key=lambda item: item["score"])
     for candidate in candidates:
@@ -1696,6 +1885,56 @@ def search_fix(
 # Locked graph scan with #197 result reuse
 
 
+def verify_checkout_commit(checkout: pathlib.Path, expected_sha: str) -> dict:
+    """Verify the checkout HEAD matches the configured pinned commit and is clean."""
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    head = run_command(
+        ["git", "-C", str(checkout), "rev-parse", "HEAD"], checkout, env, timeout=30
+    )
+    if head["returncode"] != 0:
+        return {
+            "ok": False,
+            "errors": [
+                "checkout is not a verifiable git checkout: {}".format(
+                    head["stderr"].strip()[:400]
+                )
+            ],
+        }
+    actual_sha = head["stdout"].strip()
+    status = run_command(
+        ["git", "-C", str(checkout), "status", "--porcelain", "--untracked-files=normal"],
+        checkout,
+        env,
+        timeout=30,
+    )
+    if status["returncode"] != 0:
+        return {
+            "ok": False,
+            "actual_sha": actual_sha,
+            "errors": [
+                "cannot inspect checkout status: {}".format(status["stderr"].strip()[:400])
+            ],
+        }
+    dirty = [
+        line
+        for line in status["stdout"].splitlines()
+        if line.strip() and not line.strip().startswith("?? target/")
+    ]
+    errors = []
+    if actual_sha != expected_sha:
+        errors.append(
+            "checkout HEAD {} does not match configured consumer sha {}".format(
+                actual_sha, expected_sha
+            )
+        )
+    if dirty:
+        errors.append(
+            "checkout working tree is dirty: {}".format("; ".join(dirty[:5]))
+        )
+    return {"ok": not errors, "actual_sha": actual_sha, "errors": errors}
+
+
 def run_locked_scan(
     consumer: dict,
     configuration: dict,
@@ -1715,6 +1954,14 @@ def run_locked_scan(
             "status": "missing",
             "reason_code": "partial_scan",
             "errors": ["consumer checkout not found: {}".format(checkout)],
+        }
+    verification = verify_checkout_commit(checkout, consumer["sha"])
+    if not verification["ok"]:
+        return {
+            "status": "missing",
+            "reason_code": "partial_scan",
+            "errors": verification["errors"],
+            "checkout_verified": False,
         }
     manifest_rel = consumer["manifest"]
     manifest_path = checkout / manifest_rel
@@ -1758,6 +2005,8 @@ def run_locked_scan(
             result["reused_from"] = "issue-197"
             result["reuse_key"] = reuse_key
             result["inputs_unchanged"] = True
+            result["checkout_verified"] = True
+            result["checkout_sha"] = verification["actual_sha"]
             result["lock_digest"] = lock_digest
             result["manifest_digest"] = manifest_digest
             result["lock_versions"] = (
@@ -1795,6 +2044,8 @@ def run_locked_scan(
         return result
 
     first = normalize_audit_obj(run_once("copy1"))
+    first["checkout_verified"] = True
+    first["checkout_sha"] = verification["actual_sha"]
     if first["status"] == "error":
         error_text = " ".join(first.get("errors", []))
         kind = classify_cargo_error(error_text)
@@ -2078,7 +2329,16 @@ def audit(
     with tempfile.TemporaryDirectory(prefix="stack-audit-") as temp_name:
         work_root = pathlib.Path(temp_name)
         cargo_home = work_root / "cargo-home"
-        cargo_home.mkdir()
+        config_cargo_home = config.get("cargo_home")
+        if config_cargo_home:
+            prepared_home = (config_dir / config_cargo_home).resolve()
+            if not prepared_home.exists():
+                raise AuditError(
+                    "prepared offline Cargo cache not found: {}".format(prepared_home)
+                )
+            shutil.copytree(prepared_home, cargo_home, symlinks=True)
+        else:
+            cargo_home.mkdir()
         for consumer in consumers:
             checkout = (config_dir / consumer["checkout"]).resolve()
             lock_rel = consumer.get("lock")
@@ -2145,7 +2405,6 @@ def audit(
                     prior_results,
                     cargo_home,
                 )
-                checked_scopes.append(scope_id)
                 if scan.get("status") == "missing":
                     missing_scopes.append(
                         {
@@ -2173,6 +2432,7 @@ def audit(
                         )
                     )
                     continue
+                checked_scopes.append(scope_id)
 
                 for pin in scan.get("git_pins", []):
                     entry = dict(pin)
@@ -2441,6 +2701,11 @@ def audit(
                                 consumer["id"], configuration["id"], target_pkg
                             ),
                             baseline_lock_text,
+                            baseline_checkout=checkout,
+                            baseline_manifest=consumer["manifest"],
+                            baseline_lock=lock_rel,
+                            cargo_home=cargo_home,
+                            timeout=timeout,
                         )
                         outcome = search.get("outcome")
                         if outcome == "proposed":
@@ -2795,31 +3060,92 @@ def audit(
                                     for duplicate in probe_result.get("duplicates", []):
                                         name = duplicate["name"]
                                         ids = sorted(
-                                            inst["id"] for inst in duplicate["instances"]
+                                            normalize_audit_text(inst["id"])
+                                            for inst in duplicate["instances"]
                                         )
-                                        paths = [inst["path"] for inst in duplicate["instances"]]
-                                        decisions.append(
-                                            make_decision(
-                                                run, consumer, configuration, "published",
-                                                "{}@{}".format(pub_pkg, pub_ver),
-                                                "actionable", "stale_published_downstream",
-                                                managed_name=name,
-                                                canonical_ids=ids,
-                                                constraint_paths=paths,
-                                                evidence={
-                                                    "duplicates": duplicate["instances"],
-                                                    "selected": probe_graph["selected"],
-                                                    "lock_diff": probe_results[-1][
-                                                        "lock_diff"
-                                                    ],
-                                                    "source_only": duplicate_source_only(
-                                                        duplicate
+                                        paths = [
+                                            [
+                                                normalize_audit_text(part)
+                                                if isinstance(part, str)
+                                                else part
+                                                for part in inst["path"]
+                                            ]
+                                            for inst in duplicate["instances"]
+                                        ]
+                                        source_only = duplicate_source_only(duplicate)
+                                        state, exception = match_exception(
+                                            exceptions,
+                                            consumer,
+                                            configuration,
+                                            name,
+                                            ids,
+                                            parse_utc(run_time, "run_time"),
+                                        )
+                                        base_evidence = {
+                                            "duplicates": duplicate["instances"],
+                                            "selected": probe_graph["selected"],
+                                            "lock_diff": probe_results[-1]["lock_diff"],
+                                            "source_only": source_only,
+                                            "published_probe": "{}@{}".format(
+                                                pub_pkg, pub_ver
+                                            ),
+                                        }
+                                        if state == "exact":
+                                            evidence = dict(base_evidence)
+                                            evidence["exception"] = exception
+                                            decisions.append(
+                                                make_decision(
+                                                    run, consumer, configuration, "published",
+                                                    "{}@{}".format(pub_pkg, pub_ver),
+                                                    "report-only", "waived_split",
+                                                    managed_name=name,
+                                                    canonical_ids=ids,
+                                                    constraint_paths=paths,
+                                                    evidence=evidence,
+                                                    waiver_id=exception["id"],
+                                                    verification_level="checker",
+                                                    next_action="valid until {}; {}".format(
+                                                        exception["expiry"],
+                                                        exception["removal_condition"],
                                                     ),
-                                                },
-                                                verification_level="checker",
-                                                next_action="publish coordinated upstream version; current published requirements split downstream",
+                                                )
                                             )
-                                        )
+                                        elif state in ("expired", "broadened"):
+                                            evidence = dict(base_evidence)
+                                            evidence["exception"] = exception
+                                            evidence["exception_state"] = state
+                                            decisions.append(
+                                                make_decision(
+                                                    run, consumer, configuration, "published",
+                                                    "{}@{}".format(pub_pkg, pub_ver),
+                                                    "actionable",
+                                                    "expired_exception"
+                                                    if state == "expired"
+                                                    else "stale_published_downstream",
+                                                    managed_name=name,
+                                                    canonical_ids=ids,
+                                                    constraint_paths=paths,
+                                                    evidence=evidence,
+                                                    waiver_id=exception["id"],
+                                                    verification_level="checker",
+                                                    next_action="remove expired or broadened exception and fix split",
+                                                )
+                                            )
+                                        else:
+                                            decisions.append(
+                                                make_decision(
+                                                    run, consumer, configuration, "published",
+                                                    "{}@{}".format(pub_pkg, pub_ver),
+                                                    "actionable",
+                                                    "stale_published_downstream",
+                                                    managed_name=name,
+                                                    canonical_ids=ids,
+                                                    constraint_paths=paths,
+                                                    evidence=base_evidence,
+                                                    verification_level="checker",
+                                                    next_action="publish coordinated upstream version; current published requirements split downstream",
+                                                )
+                                            )
                                 elif probe_result.get("status") == "clean":
                                     tested_coverage.append(
                                         {

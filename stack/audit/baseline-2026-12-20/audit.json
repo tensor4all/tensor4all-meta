@@ -1,42 +1,41 @@
 {
-  "complete": false,
+  "complete": true,
   "coverage": {
     "tested": [
       {
         "configuration": "darwin-aarch64",
-        "consumer": "baseline",
+        "consumer": "tenferro-examples",
         "kind": "locked",
         "reused": false,
         "state": "clean"
       }
     ],
-    "untested": [
-      {
-        "configuration": "linux-x86_64",
-        "consumer": "baseline",
-        "kind": "locked",
-        "reason": "not executed in this offline fixture baseline",
-        "state": "unknown"
-      }
-    ]
+    "untested": []
   },
   "decisions": [
     {
       "baseline": {
         "kind": "git",
-        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "value": "5b8bb243c8649926bc4115240627811128c1d468"
       },
       "canonical_ids": [],
       "configuration": "darwin-aarch64",
       "constraint_paths": [],
-      "consumer": "baseline",
-      "consumer_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "consumer": "tenferro-examples",
+      "consumer_sha": "5b8bb243c8649926bc4115240627811128c1d468",
       "evidence": {
         "checked": [
           "colmat",
-          "consumer",
           "cpueinsum",
-          "strided",
+          "deeponet",
+          "fno_burgers",
+          "ipt_dmft",
+          "kdv_pinn",
+          "neural_ode",
+          "nonlinear_pinn",
+          "nqs_rbm",
+          "pinn_gauss_newton",
+          "sciml-kit",
           "tcontract-exec",
           "threadteam",
           "tlinalg"
@@ -51,387 +50,10 @@
       "reason_code": "clean_locked_graph",
       "root": ".",
       "run_time": "2026-12-20T00:00:00Z",
-      "run_url": "https://example.invalid/tensor4all-meta/audit/baseline-2026-12-20",
+      "run_url": null,
       "status": "clean",
       "target": "aarch64-apple-darwin",
       "verification_level": "checker",
-      "waiver": null
-    },
-    {
-      "baseline": {
-        "kind": "git",
-        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      },
-      "canonical_ids": [],
-      "configuration": "darwin-aarch64",
-      "constraint_paths": [
-        [
-          "colmat@0.37.0"
-        ]
-      ],
-      "consumer": "baseline",
-      "consumer_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "evidence": {
-        "current_version": "0.36.0",
-        "hypothetical_version": "0.37.0",
-        "selected": {
-          "colmat": [
-            "0.37.0"
-          ],
-          "cpueinsum": [
-            "0.20.0"
-          ],
-          "strided": [
-            "0.18.0"
-          ],
-          "tcontract-exec": [
-            "0.17.0"
-          ],
-          "threadteam": [
-            "0.6.1",
-            "0.7.4"
-          ],
-          "tlinalg": [
-            "0.16.0"
-          ]
-        },
-        "split_names": [
-          "threadteam"
-        ]
-      },
-      "managed_name": "colmat",
-      "next_action": "informational only; no mandatory rule applies",
-      "policy_id": null,
-      "proposed_version_set": {},
-      "reason_code": "single_package_hypothetical_split",
-      "root": ".",
-      "run_time": "2026-12-20T00:00:00Z",
-      "run_url": "https://example.invalid/tensor4all-meta/audit/baseline-2026-12-20",
-      "status": "report-only",
-      "target": "aarch64-apple-darwin",
-      "verification_level": "resolution",
-      "waiver": null
-    },
-    {
-      "baseline": {
-        "kind": "git",
-        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      },
-      "canonical_ids": [],
-      "configuration": "darwin-aarch64",
-      "constraint_paths": [
-        [
-          "cpueinsum@0.21.0"
-        ]
-      ],
-      "consumer": "baseline",
-      "consumer_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "evidence": {
-        "current_version": "0.20.0",
-        "hypothetical_version": "0.21.0",
-        "selected": {
-          "colmat": [
-            "0.36.0"
-          ],
-          "cpueinsum": [
-            "0.21.0"
-          ],
-          "strided": [
-            "0.18.0"
-          ],
-          "tcontract-exec": [
-            "0.17.0"
-          ],
-          "threadteam": [
-            "0.6.1",
-            "0.7.4"
-          ],
-          "tlinalg": [
-            "0.16.0"
-          ]
-        },
-        "split_names": [
-          "threadteam"
-        ]
-      },
-      "managed_name": "cpueinsum",
-      "next_action": "informational only; no mandatory rule applies",
-      "policy_id": null,
-      "proposed_version_set": {},
-      "reason_code": "single_package_hypothetical_split",
-      "root": ".",
-      "run_time": "2026-12-20T00:00:00Z",
-      "run_url": "https://example.invalid/tensor4all-meta/audit/baseline-2026-12-20",
-      "status": "report-only",
-      "target": "aarch64-apple-darwin",
-      "verification_level": "resolution",
-      "waiver": null
-    },
-    {
-      "baseline": {
-        "kind": "git",
-        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      },
-      "canonical_ids": [],
-      "configuration": "darwin-aarch64",
-      "constraint_paths": [
-        [
-          "strided@0.19.0"
-        ]
-      ],
-      "consumer": "baseline",
-      "consumer_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "evidence": {
-        "current_version": "0.18.0",
-        "hypothetical_version": "0.19.0",
-        "selected": {
-          "colmat": [
-            "0.36.0"
-          ],
-          "cpueinsum": [
-            "0.20.0"
-          ],
-          "strided": [
-            "0.19.0"
-          ],
-          "tcontract-exec": [
-            "0.17.0"
-          ],
-          "threadteam": [
-            "0.6.1",
-            "0.7.4"
-          ],
-          "tlinalg": [
-            "0.16.0"
-          ]
-        },
-        "split_names": [
-          "threadteam"
-        ]
-      },
-      "managed_name": "strided",
-      "next_action": "informational only; no mandatory rule applies",
-      "policy_id": null,
-      "proposed_version_set": {},
-      "reason_code": "single_package_hypothetical_split",
-      "root": ".",
-      "run_time": "2026-12-20T00:00:00Z",
-      "run_url": "https://example.invalid/tensor4all-meta/audit/baseline-2026-12-20",
-      "status": "report-only",
-      "target": "aarch64-apple-darwin",
-      "verification_level": "resolution",
-      "waiver": null
-    },
-    {
-      "baseline": {
-        "kind": "git",
-        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      },
-      "canonical_ids": [],
-      "configuration": "darwin-aarch64",
-      "constraint_paths": [
-        [
-          "tcontract-exec@0.18.0"
-        ]
-      ],
-      "consumer": "baseline",
-      "consumer_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "evidence": {
-        "current_version": "0.17.0",
-        "hypothetical_version": "0.18.0",
-        "selected": {
-          "colmat": [
-            "0.36.0"
-          ],
-          "cpueinsum": [
-            "0.20.0"
-          ],
-          "strided": [
-            "0.18.0"
-          ],
-          "tcontract-exec": [
-            "0.18.0"
-          ],
-          "threadteam": [
-            "0.6.1",
-            "0.7.4"
-          ],
-          "tlinalg": [
-            "0.16.0"
-          ]
-        },
-        "split_names": [
-          "threadteam"
-        ]
-      },
-      "managed_name": "tcontract-exec",
-      "next_action": "informational only; no mandatory rule applies",
-      "policy_id": null,
-      "proposed_version_set": {},
-      "reason_code": "single_package_hypothetical_split",
-      "root": ".",
-      "run_time": "2026-12-20T00:00:00Z",
-      "run_url": "https://example.invalid/tensor4all-meta/audit/baseline-2026-12-20",
-      "status": "report-only",
-      "target": "aarch64-apple-darwin",
-      "verification_level": "resolution",
-      "waiver": null
-    },
-    {
-      "baseline": {
-        "kind": "git",
-        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      },
-      "canonical_ids": [],
-      "configuration": "darwin-aarch64",
-      "constraint_paths": [
-        [
-          "threadteam@0.6.1",
-          "colmat@0.36.0"
-        ],
-        [
-          "threadteam@0.6.1",
-          "cpueinsum@0.20.0"
-        ],
-        [
-          "threadteam@0.6.1",
-          "strided@0.18.0"
-        ],
-        [
-          "threadteam@0.6.1",
-          "tcontract-exec@0.17.0"
-        ],
-        [
-          "threadteam@0.6.1",
-          "tlinalg@0.16.0"
-        ],
-        [
-          "threadteam@0.7.4"
-        ]
-      ],
-      "consumer": "baseline",
-      "consumer_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "evidence": {
-        "current_version": "0.6.1",
-        "hypothetical_version": "0.7.4",
-        "selected": {
-          "colmat": [
-            "0.36.0"
-          ],
-          "cpueinsum": [
-            "0.20.0"
-          ],
-          "strided": [
-            "0.18.0"
-          ],
-          "tcontract-exec": [
-            "0.17.0"
-          ],
-          "threadteam": [
-            "0.6.1",
-            "0.7.4"
-          ],
-          "tlinalg": [
-            "0.16.0"
-          ]
-        },
-        "split_names": [
-          "threadteam"
-        ]
-      },
-      "managed_name": "threadteam",
-      "next_action": "informational only; no mandatory rule applies",
-      "policy_id": null,
-      "proposed_version_set": {},
-      "reason_code": "single_package_hypothetical_split",
-      "root": ".",
-      "run_time": "2026-12-20T00:00:00Z",
-      "run_url": "https://example.invalid/tensor4all-meta/audit/baseline-2026-12-20",
-      "status": "report-only",
-      "target": "aarch64-apple-darwin",
-      "verification_level": "resolution",
-      "waiver": null
-    },
-    {
-      "baseline": {
-        "kind": "git",
-        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      },
-      "canonical_ids": [],
-      "configuration": "darwin-aarch64",
-      "constraint_paths": [
-        [
-          "tlinalg@0.17.1"
-        ]
-      ],
-      "consumer": "baseline",
-      "consumer_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "evidence": {
-        "current_version": "0.16.0",
-        "hypothetical_version": "0.17.1",
-        "selected": {
-          "colmat": [
-            "0.36.0"
-          ],
-          "cpueinsum": [
-            "0.20.0"
-          ],
-          "strided": [
-            "0.18.0"
-          ],
-          "tcontract-exec": [
-            "0.17.0"
-          ],
-          "threadteam": [
-            "0.6.1",
-            "0.7.4"
-          ],
-          "tlinalg": [
-            "0.17.1"
-          ]
-        },
-        "split_names": [
-          "threadteam"
-        ]
-      },
-      "managed_name": "tlinalg",
-      "next_action": "informational only; no mandatory rule applies",
-      "policy_id": null,
-      "proposed_version_set": {},
-      "reason_code": "single_package_hypothetical_split",
-      "root": ".",
-      "run_time": "2026-12-20T00:00:00Z",
-      "run_url": "https://example.invalid/tensor4all-meta/audit/baseline-2026-12-20",
-      "status": "report-only",
-      "target": "aarch64-apple-darwin",
-      "verification_level": "resolution",
-      "waiver": null
-    },
-    {
-      "baseline": {
-        "kind": "git",
-        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      },
-      "canonical_ids": [],
-      "configuration": "linux-x86_64",
-      "constraint_paths": [],
-      "consumer": "baseline",
-      "consumer_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "evidence": {
-        "reason": "not executed in this offline fixture baseline",
-        "scan_complete": false
-      },
-      "managed_name": null,
-      "next_action": "supply missing inputs and rerun",
-      "policy_id": null,
-      "proposed_version_set": {},
-      "reason_code": "partial_scan",
-      "root": ".",
-      "run_time": "2026-12-20T00:00:00Z",
-      "run_url": "https://example.invalid/tensor4all-meta/audit/baseline-2026-12-20",
-      "status": "unknown",
-      "target": "x86_64-unknown-linux-gnu",
-      "verification_level": "none",
       "waiver": null
     }
   ],
@@ -448,30 +70,24 @@
             "features": [],
             "id": "darwin-aarch64",
             "target": "aarch64-apple-darwin"
-          },
-          {
-            "default_features": true,
-            "features": [],
-            "id": "linux-x86_64",
-            "target": "x86_64-unknown-linux-gnu"
           }
         ],
-        "id": "baseline",
-        "lock_digest": "a316e96dd9ea47f9d6d35933bf09d6b90417d92c0ef708c70bd3d647601c9e3f",
-        "manifest_digest": "43d05d9a3f766b7d931a6fdd8a0f37a34d162007e0cc5d5fd71ba8222c294775",
+        "id": "tenferro-examples",
+        "lock_digest": "a7a3dd4658f4b32e60aa0b4778b36c0c4c4233d80d0610f872e4096a6331f3b1",
+        "manifest_digest": "772a66c11e4d0064b5938ee8d3af75e1b8816b67093a154ac5367546419becc2",
         "published": null,
         "published_probe": null,
-        "repository": "tensor4all/fixture-baseline",
+        "repository": "https://github.com/tensor4all/tenferro-examples.git",
         "root": ".",
-        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        "sha": "5b8bb243c8649926bc4115240627811128c1d468"
       }
     ],
     "exceptions_source": null,
-    "inventory_digest": "5bb68fdd52b888b95abcca31616f4863579bfcb12470e9f687fc7aec4370598a",
+    "inventory_digest": "6164ed877aabcce7437f2eeaadb336eff2ff02e2b34831ae83e494438bc1ab3b",
     "max_candidate_resolutions": 20,
     "policy_digest": "d229a2f97b53a462f1a5a5b6a449d7adeaf5659c1abbb2469d20ac164ad0b114",
-    "registry_digest": "0978cf49589cf5f7a6dea3e44fa47e667f8223f27d42ac33f640f93418a8e047",
-    "registry_source": "fixture",
+    "registry_digest": "cc60ca72aa86154b1f2897f35c1e169cc385df0b0318a6b7815d2bf34b269fd1",
+    "registry_source": "crates.io sparse index snapshot",
     "requirements_source": null
   },
   "git_pins": [],
@@ -481,30 +97,24 @@
   "run": {
     "time": "2026-12-20T00:00:00Z",
     "trigger": "manual",
-    "url": "https://example.invalid/tensor4all-meta/audit/baseline-2026-12-20"
+    "url": null
   },
   "schema": 1,
   "scopes": {
     "checked": [
       {
         "configuration": "darwin-aarch64",
-        "consumer": "baseline"
+        "consumer": "tenferro-examples"
       }
     ],
-    "missing": [
-      {
-        "configuration": "linux-x86_64",
-        "consumer": "baseline",
-        "reason": "not executed in this offline fixture baseline"
-      }
-    ],
+    "missing": [],
     "unchanged": []
   },
   "state": {
     "consumers": {
-      "baseline": "5f2ecc3ee7e41c40d3cea39e945a92b6b2623ae1f503a3e843029d0f7eac2990"
+      "tenferro-examples": "134c2d4fbbdc04ede1593641ae9bfffcf0004e64ef434c763cc383dbc91329b4"
     },
-    "global_fingerprint": "da08625db6e77c39944a0fefb596943f16e1a398ff9dc5e21d23ebcf97b9e644",
+    "global_fingerprint": "b02a21305bba3bd67017ca20e730bd8b5c0084400560a0c4290ebdd27c94bb7d",
     "schema": 1
   },
   "visibility": "public"

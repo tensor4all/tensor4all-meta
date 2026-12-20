@@ -31,10 +31,13 @@ Every run records a frozen snapshot in `frozen`:
   (`registry_digest`); crates.io names are resolved after renaming (for example
   `faer` → `colmat`) for both published requirements and consumer roots;
 - consumer SHA, root, configuration (target, features, default features),
-  manifest digest and lock digest;
+  manifest and lock digests, and the verified checkout commit (dirty or
+  mismatched checkouts are rejected as incomplete before reuse or failure
+  reporting);
 - optional published identity (`published` / `published_probe`, including
   probe extra dependencies and version) for the fresh downstream probe;
-- Cargo version actually used;
+- Cargo version actually used and the prepared offline Cargo cache when one is
+  supplied;
 - reviewed policy digest (`policy_digest`), inventory digest
   (`inventory_digest`) and checker digest (`checker_digest`, covering both the
   CLI and `scripts/single_versions/checker.py`);
@@ -77,10 +80,14 @@ are identity-only and never waive a mandatory policy requirement.
 The two results are always distinct in the output:
 
 1. **Current locked graph (`coverage.tested[*].kind = "locked"`).** Each
-   consumer checkout is copied to a disposable directory. The #195 checker runs
-   offline with `--locked` against the tracked manifest/lock and frozen
-   inventory for each supported target/feature configuration. The manifest/lock input-tree
-   digest is verified unchanged. A confirmed split is actionable immediately
+   consumer checkout is verified first: its actual `HEAD` must equal the pinned
+   consumer SHA and its working tree must be clean, otherwise the scope is
+   rejected as incomplete before any #197 evidence is reused or a confirmed
+   failure is reported. The checkout is then copied to a disposable directory.
+   The #195 checker runs offline with `--locked` against the tracked
+   manifest/lock and frozen inventory for each supported target/feature
+   configuration. The manifest/lock input-tree digest is verified unchanged. A
+   confirmed split is actionable immediately
    with both canonical IDs, shortest constraint paths and final requirements
    (including same-version different-source splits). A resolution failure must
    reproduce independently twice in separate copies with complete inputs and
@@ -92,15 +99,20 @@ The two results are always distinct in the output:
    published library the audit materializes a *scratch* downstream consumer
    from the frozen registry snapshot using the **published** version (plus any
    declared probe dependencies), generates a fresh lock offline, and runs the
-   #195 checker in that scratch directory. This can alert (`stale_published_downstream`)
-   even when the repository's own locked graph is clean. Selected versions and
-   the lock diff against the baseline lock are stored for replay. Resolver
-   success is not a claim of build, test, numerical or published-adoption
-   success; the report labels verification level explicitly.
+   #195 checker in that scratch directory. This can alert
+   (`stale_published_downstream`) even when the repository's own locked graph is
+   clean. Published-probe splits go through the same scoped identity-waiver
+   matching as locked graphs: an exact valid exception is report-only
+   (`waived_split`), while expired or mismatched/broadened exceptions remain
+   actionable. Selected versions and the lock diff against the baseline lock are
+   stored for replay. Resolver success is not a claim of build, test, numerical
+   or published-adoption success; the report labels verification level
+   explicitly.
 
-`#197` scan results are reused only when consumer SHA, configuration,
-inventory digest, lock digest and checker digest all match. Any mismatch
-re-resolves, and final consumers are always rechecked even if upstream
+`#197` scan results are reused only after the checkout commit is verified and
+consumer SHA, configuration, inventory digest, lock digest and checker digest
+all match. Any mismatch or dirty/mismatched checkout re-resolves or marks the
+scan incomplete, and final consumers are always rechecked even if upstream
 repositories are green. Reused scans still carry the lock's git pins.
 
 Policy diagnosis collects normal dependency roots from single-crate manifests
@@ -121,19 +133,25 @@ and feature configuration.
 
 ## Diagnosing an actionable migration
 
-For an actionable policy target the audit first resolves the current manifest
-requirements fresh and records `targeted_lock_update` (whether current
-requirements already permit the target, whether the graph is clean, and the
-selected versions). When a manifest floor is needed it follows actual
-constraint paths to published parent versions that allow the target and retries
-as a coordinated group in scratch manifests. Aliases, features, default-feature
-selection and source policy are preserved. Candidate sets are ranked by fewer
-direct requirement edits, then fewer changed lock entries, then lexical package
-order, and capped at 20 candidate resolutions per finding. The preferred
-candidate is materialized as a fresh lock, run through the offline #195 checker,
-and reported with its exact selected versions, edits, lock diff, checker result
-and verification level (`resolver+checker`). This simulates a fix only; it does
-not compile, test numerics, bump a consumer branch or publish anything.
+For an actionable policy target the audit first does the targeted lock update
+as an offline `cargo update` on a disposable copy of the original checkout and
+lock, never on the tracked files, and validates the updated lock through the
+offline #195 checker before trying any manifest edit. It records
+`targeted_lock_update` (whether current requirements already permit the target,
+whether the graph is clean, the selected versions, lock diff and checker
+result). When a manifest floor is needed it follows actual constraint paths to
+published parent versions that allow the target and retries as a coordinated
+group in scratch manifests. Aliases, features, default-feature selection and
+source policy are preserved. Candidate combinations are enumerated lazily, and
+every candidate resolution (including single-root prechecks) is charged to the
+same 20-attempt budget per finding rather than precomputing the full Cartesian
+product off-budget. Candidate sets are ranked by fewer direct requirement
+edits, then fewer changed lock entries, then lexical package order. The
+preferred candidate is materialized as a fresh lock, run through the offline
+#195 checker, and reported with its exact selected versions, edits, lock diff,
+checker result and verification level (`resolver+checker`). This simulates a
+fix only; it does not compile, test numerics, bump a consumer branch or publish
+anything.
 
 If no published parent meets the requirement, the finding reports
 `missing_parent` with the exact edge (`colmat@0.36.0 -> threadteam`), the
@@ -168,7 +186,13 @@ consumer/config/lock/registry/policy/inventory/checker fingerprints with
 registry, policy, inventory or checker change reopens all consumers.
 `.github/workflows/stack-audit.yml` runs the offline tests and read-only
 scheduled/manual scans with `permissions: contents: read` only (no issue-write,
-no contents-write, no release permissions).
+no contents-write, no release permissions). Scheduled runs do not scan the
+static #195 fixture: they run `scripts/stack/prepare-audit-snapshot.py` against
+`stack/audit/downstreams.json` to fetch the real downstream repositories at
+concrete immutable commit SHAs, build a crates.io registry snapshot and prepare
+an offline Cargo cache, then audit `snapshot/config.json`. The fixture replay
+stays in the test suite. Workflow actions are pinned to full commit SHAs and
+the report upload uses `if: always()` so failed scans retain their reports.
 
 Replaying a run uses the frozen registry snapshot and input tree digests in the
 JSON, plus the stored selected versions and lock diffs. The offline fixture
@@ -199,13 +223,17 @@ python3 scripts/test-stack-audit.py
 ## Baseline and remaining limits
 
 `stack/audit/baseline-2026-12-20/audit.json` and `.md` are one real read-only
-run over the checked-in frozen fixture work tree: tested coverage is the
-locked darwin-aarch64 configuration, and untested coverage is the explicitly
-skipped linux-x86_64 configuration (so the baseline is honestly incomplete).
-The fixture registry is a fake crates.io snapshot, not a live registry crawl;
-live crates.io candidates, private repositories and live component builds were
-not tested in this baseline. The audit checks resolution and identity only:
-build, tests, numerics, performance and published adoption remain separate
-steps, and existing stricter local release gates are preserved. Repository
-owners/next actions are recorded, but the next stage that writes GitHub issues
-is intentionally out of scope.
+run against the pinned public consumer `tensor4all/tenferro-examples` at commit
+`5b8bb243c8649926bc4115240627811128c1d468`, with a prepared offline Cargo cache
+and the crates.io sparse-index registry snapshot for the managed packages
+recorded in `registry.json`, `inventory.json`, `pins.json` and `snapshot.json`.
+The executed configuration is the locked `darwin-aarch64` build for
+`tenferro-examples`; it is the only entry listed as tested (`clean`), and there
+are no unexecuted configurations claimed as tested. The registry snapshot is a
+frozen crates.io index slice for the managed packages, not a live crawl during
+the audit; private repositories and live component builds were not tested in
+this baseline. The audit checks resolution and identity only: build, tests,
+numerics, performance and published adoption remain separate steps, and
+existing stricter local release gates are preserved. Repository owners/next
+actions are recorded, but the next stage that writes GitHub issues is
+intentionally out of scope.
