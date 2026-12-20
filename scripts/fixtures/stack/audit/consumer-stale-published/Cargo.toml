@@ -1,0 +1,12 @@
+[package]
+name = "stale-published-consumer"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+exclude = ["vendor"]
+
+[dependencies]
+colmat = { version = "=0.37.0", path = "vendor/colmat-0.37.0" }
+threadteam = { version = "=0.7.4", path = "vendor/threadteam-0.7.4" }
+tlinalg = { version = "=0.17.0", path = "vendor/tlinalg-0.17.0" }

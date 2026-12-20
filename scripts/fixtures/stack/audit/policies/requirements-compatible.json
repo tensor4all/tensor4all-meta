@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "requirements": [
+    {
+      "id": "REQ-198-002",
+      "package": "tlinalg",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "consumers": [
+        "compatible"
+      ],
+      "configurations": [
+        "default"
+      ],
+      "kind": "minimum",
+      "reference": "https://github.com/tensor4all/tensor4all-meta/issues/198",
+      "owner": "tensor4all",
+      "release_line": "0.17",
+      "minimum_fixed_version": "0.17.1",
+      "due": "2020-01-01T00:00:00Z"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "exceptions": [
+    {
+      "id": "EXC-198-002",
+      "consumer": "split",
+      "root": ".",
+      "configuration": "default",
+      "managed_name": "threadteam",
+      "ids": [
+        "path+file://audit/split-default-copy1/vendor/threadteam-0.6.1#threadteam@0.6.1",
+        "path+file://audit/split-default-copy1/vendor/threadteam-0.7.4#threadteam@0.7.4"
+      ],
+      "owner": "tensor4all",
+      "reason": "temporary migration",
+      "tracking": "https://github.com/tensor4all/tensor4all-meta/issues/198",
+      "expiry": "2020-01-01T00:00:00Z",
+      "removal_condition": "remove after coordinated update"
+    }
+  ]
+}

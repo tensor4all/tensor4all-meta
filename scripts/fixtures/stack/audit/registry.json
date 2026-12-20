@@ -1,0 +1,146 @@
+{
+  "crates": {
+    "colmat": {
+      "versions": [
+        {
+          "requirements": {
+            "threadteam": "=0.6.1"
+          },
+          "version": "0.36.0"
+        },
+        {
+          "requirements": {
+            "threadteam": "=0.7.4"
+          },
+          "version": "0.37.0"
+        },
+        {
+          "requirements": {
+            "threadteam": "=0.7.4"
+          },
+          "version": "0.37.2",
+          "yanked": true
+        }
+      ]
+    },
+    "cpueinsum": {
+      "versions": [
+        {
+          "requirements": {
+            "threadteam": "=0.6.1"
+          },
+          "version": "0.20.0"
+        },
+        {
+          "requirements": {
+            "threadteam": "=0.7.4"
+          },
+          "version": "0.21.0"
+        }
+      ]
+    },
+    "hostbuf": {
+      "versions": [
+        {
+          "requirements": {},
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "library": {
+      "versions": [
+        {
+          "requirements": {
+            "colmat": "=0.36.0"
+          },
+          "version": "0.2.0"
+        }
+      ]
+    },
+    "library-renamed": {
+      "versions": [
+        {
+          "requirements": {
+            "faer": "=0.37.0"
+          },
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "strided": {
+      "versions": [
+        {
+          "requirements": {
+            "threadteam": "=0.6.1"
+          },
+          "version": "0.18.0"
+        },
+        {
+          "requirements": {
+            "threadteam": "=0.7.4"
+          },
+          "version": "0.19.0"
+        }
+      ]
+    },
+    "tcontract-exec": {
+      "versions": [
+        {
+          "requirements": {
+            "threadteam": "=0.6.1"
+          },
+          "version": "0.17.0"
+        },
+        {
+          "requirements": {
+            "threadteam": "=0.7.4"
+          },
+          "version": "0.18.0"
+        }
+      ]
+    },
+    "threadteam": {
+      "versions": [
+        {
+          "requirements": {},
+          "version": "0.6.1"
+        },
+        {
+          "requirements": {},
+          "version": "0.7.4"
+        },
+        {
+          "requirements": {},
+          "version": "0.8.0-rc.1"
+        }
+      ]
+    },
+    "tlinalg": {
+      "versions": [
+        {
+          "requirements": {
+            "threadteam": "=0.6.1"
+          },
+          "version": "0.16.0"
+        },
+        {
+          "requirements": {
+            "threadteam": "=0.7.4"
+          },
+          "version": "0.17.0"
+        },
+        {
+          "requirements": {
+            "threadteam": "=0.7.4"
+          },
+          "version": "0.17.1"
+        }
+      ]
+    }
+  },
+  "renames": {
+    "faer": "colmat"
+  },
+  "schema": 1,
+  "source": "fixture-fake-registry"
+}

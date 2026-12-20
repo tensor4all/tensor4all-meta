@@ -1,0 +1,81 @@
+name: stack migration audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/stack/audit.py"
+      - "scripts/test-stack-audit.py"
+      - "scripts/fixtures/stack/audit/**"
+      - "stack/requirements.json"
+      - "docs/design/stack-audit.md"
+      - ".github/workflows/stack-audit.yml"
+  pull_request:
+    paths:
+      - "scripts/stack/audit.py"
+      - "scripts/test-stack-audit.py"
+      - "scripts/fixtures/stack/audit/**"
+      - "stack/requirements.json"
+      - "docs/design/stack-audit.md"
+      - ".github/workflows/stack-audit.yml"
+  schedule:
+    # Daily read-only changed-input scan over the checked-in frozen fixture
+    # snapshot; a live deployment supplies its own frozen config and state.
+    - cron: "17 3 * * *"
+    # Weekly full reconciliation.
+    - cron: "43 4 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "manual, daily or weekly"
+        default: "manual"
+        type: choice
+        options: [manual, daily, weekly]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: offline audit tests (stdlib, fake registry, empty Cargo home)
+        run: python3 scripts/test-stack-audit.py
+
+  readonly-scan:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: restore previous audit state
+        uses: actions/cache@v4
+        with:
+          path: audit-state.json
+          key: stack-audit-state-${{ github.run_id }}
+          restore-keys: |
+            stack-audit-state-
+      - name: read-only frozen audit
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ inputs.mode }}"
+          elif [ "${{ github.event.schedule }}" = "43 4 * * 0" ]; then
+            MODE=weekly
+          else
+            MODE=daily
+          fi
+          python3 scripts/stack/audit.py \
+            --config scripts/fixtures/stack/audit/config-195-clean.json \
+            --mode "$MODE" \
+            --previous-state audit-state.json --state-out audit-state.json \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --format json --output audit.json --markdown-out audit.md
+      - name: upload read-only audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: stack-audit-report
+          path: |
+            audit.json
+            audit.md

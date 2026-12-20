@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "requirements": [
+    {
+      "id": "REQ-198-003",
+      "package": "threadteam",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "consumers": [
+        "missing-parent"
+      ],
+      "configurations": [
+        "default"
+      ],
+      "kind": "migration",
+      "reference": "https://github.com/tensor4all/tensor4all-meta/issues/198",
+      "owner": "tensor4all",
+      "migration_target": {
+        "threadteam": "0.7.4"
+      },
+      "due": "2020-01-01T00:00:00Z"
+    }
+  ]
+}
