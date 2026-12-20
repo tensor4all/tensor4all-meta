@@ -240,6 +240,33 @@ class StackInventoryTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 2)
         self.assertIn("--per-page", proc.stderr)
 
+    def test_fatal_listing_error_exits_2_without_report(self):
+        api = read_json(FIXTURES / "api.json")
+        api["repository_pages"] = [{"not": "a page"}]
+        fixture = self.write_json("api-malformed.json", api)
+        report_out = self.root / "malformed.json"
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "discover",
+                "--manifest",
+                str(FIXTURES / "manifest.json"),
+                "--api-fixture",
+                str(fixture),
+                "--scope",
+                "public",
+                "--report-out",
+                str(report_out),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("error:", proc.stderr)
+        self.assertFalse(report_out.exists())
+
     def test_contradictory_scope_and_visibility_are_rejected(self):
         raw = read_json(FIXTURES / "manifest.json")
         private_public_scope = copy.deepcopy(raw)

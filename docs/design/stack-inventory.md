@@ -96,9 +96,14 @@ manifests, missing reviewed entries and incomplete/truncated listings, and
 compares them with the reviewed manifest. Every in-scope reviewed repository
 is reconciled against the listing including its archived and fork flags; a
 missing repository or a flag mismatch is a reviewed entry mismatch and makes
-the report incomplete. A denied permission, inaccessible
-revision or incomplete listing is **unknown** (non-clean, exit 1), never a clean
-result. The CLI exits 0 only when the discovery report is complete.
+the report incomplete. A per-repository inaccessible revision or
+incomplete/truncated tree listing is **unknown**: the report is still written
+with `complete: false`, and the CLI exits 1. A failure that prevents the
+listing itself from being read or validated (a denied organization repository
+listing, a malformed listing page or entry, or invalid input such as
+`--per-page < 1`) escapes `discover` as an error: the CLI writes no report,
+prints the error to stderr, and exits 2. Neither path ever reports a clean
+result; the CLI exits 0 only when the discovery report is complete.
 
 ## Offline generation
 
@@ -165,13 +170,14 @@ rather than picking one owner.
 
 ## Offline tests and CI
 
-`python3 scripts/test-stack-inventory.py` runs 17 offline tests in about a
+`python3 scripts/test-stack-inventory.py` runs 18 offline tests in about a
 second with checked-in fixtures and generated local git checkouts: pagination,
 mixed-language/no-Cargo repository, nested independent workspace, member sharing
 the root lock, unpublished crate, historical renamed name, fork classification,
 excluded archived probe, truncated listing descent, partial/unknown listing,
 unmapped/unregistered detection, missing reviewed repository, archived/fork
-flag mismatch, rejected per-page/scope-visibility inputs, public/private
+flag mismatch, rejected per-page/scope-visibility inputs, fatal listing error
+exit 2 without a report, public/private
 separation, deterministic output, unresolved-root preservation and the
 generated list feeding `scripts/check-single-versions.py`. `.github/workflows/stack-inventory.yml` runs
 this suite on the relevant paths with read-only permissions.
