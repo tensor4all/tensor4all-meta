@@ -191,7 +191,12 @@ from offline generation keeps CI reproducible without live organization
 enumeration and keeps volatile revisions out of the stable name list. The
 baseline records one reviewed `manifest-default` configuration per root as a
 conservative starting point; per-repository CI configurations still need to be
-audited before pinned CI adoption. Discovery uses `gh` in live mode and requires
-the slot's access to be complete; any denied or truncated response is reported
-as unknown. The inventory is observational: it does not enroll repositories in
-CI, enforce checks, bump dependencies, edit consumers or publish anything.
+audited before pinned CI adoption. Discovery uses `gh` in live mode. A denied,
+malformed or otherwise unreadable organization repository listing escapes
+`discover` as an error: the error is printed to stderr, no report is written,
+and the CLI exits 2. A truncated recursive tree listing is normally descended
+with non-recursive tree calls; a per-repository inaccessible revision or an
+unresolved truncated tree listing is **unknown**: the report is written with
+`complete: false`, and the CLI exits 1. The inventory is observational: it does
+not enroll repositories in CI, enforce checks, bump dependencies, edit consumers
+or publish anything.
