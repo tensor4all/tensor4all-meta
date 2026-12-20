@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "registry": "registry.json",
+  "inventory": "inventory.json",
+  "run_time": "2026-12-20T00:00:00Z",
+  "run_url": "https://example.invalid/run/config-valid-waiver",
+  "consumers": [
+    {
+      "id": "split",
+      "repository": "tensor4all/fixture",
+      "root": ".",
+      "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "checkout": "consumer-split",
+      "manifest": "Cargo.toml",
+      "configurations": [
+        {
+          "id": "default",
+          "target": "aarch64-apple-darwin",
+          "features": [],
+          "default_features": true
+        }
+      ]
+    }
+  ],
+  "exceptions": "policies/exceptions-valid.json"
+}

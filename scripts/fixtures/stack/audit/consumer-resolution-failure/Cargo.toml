@@ -1,0 +1,15 @@
+[package]
+name = "consumer"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+exclude = ["vendor"]
+
+[dependencies]
+colmat = { version = "=0.36.0", path = "vendor/colmat-0.36.0" }
+cpueinsum = { version = "=0.20.0", path = "vendor/cpueinsum-0.20.0" }
+strided = { version = "=0.18.0", path = "vendor/strided-0.18.0" }
+tcontract-exec = { version = "=0.17.0", path = "vendor/tcontract-exec-0.17.0" }
+threadteam = { version = "=9.9.9", path = "vendor/threadteam-0.6.1" }
+tlinalg = { version = "=0.16.0", path = "vendor/tlinalg-0.16.0" }

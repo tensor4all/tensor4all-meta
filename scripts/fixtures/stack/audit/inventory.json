@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "packages": [
+    "threadteam",
+    "colmat",
+    "strided",
+    "tcontract-exec",
+    "cpueinsum",
+    "tlinalg",
+    "hostbuf",
+    "library",
+    "library-renamed"
+  ]
+}

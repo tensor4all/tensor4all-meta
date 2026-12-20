@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "registry": "registry.json",
+  "inventory": "inventory.json",
+  "run_time": "2026-12-20T00:00:00Z",
+  "run_url": "https://example.invalid/run/config-no-due",
+  "consumers": [
+    {
+      "id": "baseline",
+      "repository": "tensor4all/fixture",
+      "root": ".",
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "checkout": "consumer-baseline",
+      "manifest": "Cargo.toml",
+      "configurations": [
+        {
+          "id": "default",
+          "target": "aarch64-apple-darwin",
+          "features": [],
+          "default_features": true
+        }
+      ]
+    }
+  ],
+  "requirements": "policies/requirements-no-due.json"
+}

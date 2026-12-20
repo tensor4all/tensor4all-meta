@@ -1,0 +1,19 @@
+{
+  "downstreams": [
+    {
+      "configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "darwin-aarch64",
+          "target": "aarch64-apple-darwin"
+        }
+      ],
+      "id": "tenferro-examples",
+      "manifest": "Cargo.toml",
+      "repository": "https://github.com/tensor4all/tenferro-examples.git",
+      "sha": "5b8bb243c8649926bc4115240627811128c1d468"
+    }
+  ],
+  "schema": 1
+}

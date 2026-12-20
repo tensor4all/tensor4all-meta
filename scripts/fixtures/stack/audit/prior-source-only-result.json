@@ -1,0 +1,42 @@
+{
+  "checked": [
+    "hostbuf"
+  ],
+  "default_features": true,
+  "duplicates": [
+    {
+      "instances": [
+        {
+          "id": "path+file:///hostbuf-a#hostbuf@1.0.0",
+          "path": [
+            "path+file:///root#consumer@0.1.0",
+            "path+file:///hostbuf-a#hostbuf@1.0.0"
+          ],
+          "requirements": [
+            "path"
+          ],
+          "source": null,
+          "version": "1.0.0"
+        },
+        {
+          "id": "git+https://example.invalid/hostbuf#abcdef1#hostbuf@1.0.0",
+          "path": [
+            "path+file:///root#consumer@0.1.0",
+            "git+https://example.invalid/hostbuf#abcdef1#hostbuf@1.0.0"
+          ],
+          "requirements": [
+            "git"
+          ],
+          "source": "git+https://example.invalid/hostbuf#abcdef1",
+          "version": "1.0.0"
+        }
+      ],
+      "name": "hostbuf"
+    }
+  ],
+  "errors": [],
+  "features": [],
+  "schema": 1,
+  "status": "duplicate",
+  "target": "aarch64-apple-darwin"
+}

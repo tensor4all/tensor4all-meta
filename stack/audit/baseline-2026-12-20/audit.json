@@ -1,0 +1,121 @@
+{
+  "complete": true,
+  "coverage": {
+    "tested": [
+      {
+        "configuration": "darwin-aarch64",
+        "consumer": "tenferro-examples",
+        "kind": "locked",
+        "reused": false,
+        "state": "clean"
+      }
+    ],
+    "untested": []
+  },
+  "decisions": [
+    {
+      "baseline": {
+        "kind": "git",
+        "value": "5b8bb243c8649926bc4115240627811128c1d468"
+      },
+      "canonical_ids": [],
+      "configuration": "darwin-aarch64",
+      "constraint_paths": [],
+      "consumer": "tenferro-examples",
+      "consumer_sha": "5b8bb243c8649926bc4115240627811128c1d468",
+      "evidence": {
+        "checked": [
+          "colmat",
+          "cpueinsum",
+          "deeponet",
+          "fno_burgers",
+          "ipt_dmft",
+          "kdv_pinn",
+          "neural_ode",
+          "nonlinear_pinn",
+          "nqs_rbm",
+          "pinn_gauss_newton",
+          "sciml-kit",
+          "tcontract-exec",
+          "threadteam",
+          "tlinalg"
+        ],
+        "inputs_unchanged": true,
+        "reused_from": null
+      },
+      "managed_name": null,
+      "next_action": "none",
+      "policy_id": null,
+      "proposed_version_set": {},
+      "reason_code": "clean_locked_graph",
+      "root": ".",
+      "run_time": "2026-12-20T00:00:00Z",
+      "run_url": null,
+      "status": "clean",
+      "target": "aarch64-apple-darwin",
+      "verification_level": "checker",
+      "waiver": null
+    }
+  ],
+  "exceptions": [],
+  "frozen": {
+    "allow_prerelease": false,
+    "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "checker_digest": "3adb51862d641fc30462c18973d3791d708a7487ea1b193e399bf7fc9d272c44",
+    "consumers": [
+      {
+        "configurations": [
+          {
+            "default_features": true,
+            "features": [],
+            "id": "darwin-aarch64",
+            "target": "aarch64-apple-darwin"
+          }
+        ],
+        "id": "tenferro-examples",
+        "lock_digest": "a7a3dd4658f4b32e60aa0b4778b36c0c4c4233d80d0610f872e4096a6331f3b1",
+        "manifest_digest": "772a66c11e4d0064b5938ee8d3af75e1b8816b67093a154ac5367546419becc2",
+        "published": null,
+        "published_probe": null,
+        "repository": "https://github.com/tensor4all/tenferro-examples.git",
+        "root": ".",
+        "sha": "5b8bb243c8649926bc4115240627811128c1d468"
+      }
+    ],
+    "exceptions_source": null,
+    "inventory_digest": "6164ed877aabcce7437f2eeaadb336eff2ff02e2b34831ae83e494438bc1ab3b",
+    "max_candidate_resolutions": 20,
+    "policy_digest": "d229a2f97b53a462f1a5a5b6a449d7adeaf5659c1abbb2469d20ac164ad0b114",
+    "registry_digest": "cc60ca72aa86154b1f2897f35c1e169cc385df0b0318a6b7815d2bf34b269fd1",
+    "registry_source": "crates.io sparse index snapshot",
+    "requirements_source": null
+  },
+  "git_pins": [],
+  "kind": "stack-audit",
+  "published_probes": [],
+  "requirements": [],
+  "run": {
+    "time": "2026-12-20T00:00:00Z",
+    "trigger": "manual",
+    "url": null
+  },
+  "schema": 1,
+  "scopes": {
+    "checked": [
+      {
+        "configuration": "darwin-aarch64",
+        "consumer": "tenferro-examples"
+      }
+    ],
+    "missing": [],
+    "unchanged": []
+  },
+  "state": {
+    "consumers": {
+      "tenferro-examples": "134c2d4fbbdc04ede1593641ae9bfffcf0004e64ef434c763cc383dbc91329b4"
+    },
+    "global_fingerprint": "b02a21305bba3bd67017ca20e730bd8b5c0084400560a0c4290ebdd27c94bb7d",
+    "schema": 1
+  },
+  "visibility": "public"
+}

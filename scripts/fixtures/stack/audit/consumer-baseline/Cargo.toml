@@ -1,0 +1,14 @@
+[package]
+name = "consumer"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+colmat = "=0.36.0"
+cpueinsum = "=0.20.0"
+strided = "=0.18.0"
+tcontract-exec = "=0.17.0"
+threadteam = "=0.6.1"
+tlinalg = "=0.16.0"

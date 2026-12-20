@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "inventory": "inventory.json",
+  "run_time": "2026-12-20T00:00:00Z",
+  "registry_packages": [
+    "threadteam",
+    "colmat",
+    "strided",
+    "tcontract-exec",
+    "cpueinsum",
+    "tlinalg",
+    "hostbuf"
+  ],
+  "downstreams": [
+    {
+      "id": "tenferro-examples",
+      "repository": "https://github.com/tensor4all/tenferro-examples.git",
+      "commit": "5b8bb243c8649926bc4115240627811128c1d468",
+      "manifest": "Cargo.toml",
+      "configurations": [
+        {
+          "id": "darwin-aarch64",
+          "target": "aarch64-apple-darwin",
+          "features": [],
+          "default_features": true
+        }
+      ]
+    }
+  ]
+}

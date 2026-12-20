@@ -1,0 +1,107 @@
+name: stack migration audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/stack/audit.py"
+      - "scripts/stack/prepare-audit-snapshot.py"
+      - "scripts/test-stack-audit.py"
+      - "scripts/fixtures/stack/audit/**"
+      - "stack/requirements.json"
+      - "stack/audit/**"
+      - "docs/design/stack-audit.md"
+      - ".github/workflows/stack-audit.yml"
+  pull_request:
+    paths:
+      - "scripts/stack/audit.py"
+      - "scripts/stack/prepare-audit-snapshot.py"
+      - "scripts/test-stack-audit.py"
+      - "scripts/fixtures/stack/audit/**"
+      - "stack/requirements.json"
+      - "stack/audit/**"
+      - "docs/design/stack-audit.md"
+      - ".github/workflows/stack-audit.yml"
+  schedule:
+    # Daily read-only changed-input scan over freshly prepared immutable
+    # snapshots of the pinned real downstream repositories.
+    - cron: "17 3 * * *"
+    # Weekly full reconciliation.
+    - cron: "43 4 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "manual, daily or weekly"
+        default: "manual"
+        type: choice
+        options: [manual, daily, weekly]
+
+permissions:
+  contents: read
+
+env:
+  AUDIT_RUST_TOOLCHAIN: "1.100.1"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: pin Rust/Cargo toolchain
+        run: |
+          rustup toolchain install "${AUDIT_RUST_TOOLCHAIN}" --profile minimal --no-self-update
+          rustup default "${AUDIT_RUST_TOOLCHAIN}"
+          cargo --version
+      - name: offline audit tests (stdlib, fake registry, empty Cargo home)
+        run: python3 scripts/test-stack-audit.py
+
+  readonly-scan:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: pin Rust/Cargo toolchain
+        run: |
+          rustup toolchain install "${AUDIT_RUST_TOOLCHAIN}" --profile minimal --no-self-update
+          rustup default "${AUDIT_RUST_TOOLCHAIN}"
+          cargo --version
+      - name: restore previous audit state
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: audit-state.json
+          key: stack-audit-state-${{ github.run_id }}
+          restore-keys: |
+            stack-audit-state-
+      - name: prepare immutable downstream snapshots and offline cache
+        run: |
+          python3 scripts/stack/prepare-audit-snapshot.py \
+            --pins stack/audit/downstreams.json \
+            --requirements stack/requirements.json \
+            --output-dir snapshot
+      - name: read-only snapshot audit
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MODE="${{ inputs.mode }}"
+          elif [ "${{ github.event.schedule }}" = "43 4 * * 0" ]; then
+            MODE=weekly
+          else
+            MODE=daily
+          fi
+          python3 scripts/stack/audit.py \
+            --config snapshot/config.json \
+            --requirements stack/requirements.json \
+            --mode "$MODE" \
+            --previous-state audit-state.json --state-out audit-state.json \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --format json --output audit.json --markdown-out audit.md
+      - name: upload read-only audit report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: stack-audit-report
+          path: |
+            audit.json
+            audit.md
+            snapshot/snapshot.json
