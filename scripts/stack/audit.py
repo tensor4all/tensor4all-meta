@@ -1399,6 +1399,9 @@ def _run_targeted_lock_update(
     target_triple: str,
     features: Sequence[str],
     default_features: bool,
+    target_pkg: Optional[str] = None,
+    target: Optional[dict] = None,
+    baseline_lock_versions: Optional[Dict[str, List[dict]]] = None,
 ) -> dict:
     """Run an offline targeted Cargo update on a disposable copy of the lock."""
     copy_root = work / "targeted-lock"
@@ -1433,13 +1436,38 @@ def _run_targeted_lock_update(
     if cargo is None:
         result["error"] = "cargo executable not found on PATH"
         return result
+    if not copy_lock.exists():
+        result["error"] = "original Cargo.lock not found in consumer checkout"
+        return result
+
+    pkg_args: List[str] = []
+    if target_pkg:
+        existing_versions = sorted(
+            {
+                entry["version"]
+                for entry in (baseline_lock_versions or {}).get(target_pkg, [])
+            },
+            key=parse_semver,
+        )
+        if len(existing_versions) > 1:
+            non_satisfying = [
+                ver
+                for ver in existing_versions
+                if not target or not version_satisfies_policy(ver, target)
+            ]
+            for ver in non_satisfying or existing_versions:
+                pkg_args.extend(["-p", "{}@{}".format(target_pkg, ver)])
+        else:
+            pkg_args.extend(["-p", target_pkg])
+
+    cmd = [cargo, "update", "--offline", "--manifest-path", str(copy_manifest)] + pkg_args
     proc = run_command(
-        [cargo, "update", "--offline"],
+        cmd,
         copy_manifest.parent,
         cargo_env(home),
         timeout=timeout,
     )
-    result["command"] = "cargo update --offline"
+    result["command"] = " ".join(["cargo", "update", "--offline"] + pkg_args)
     result["returncode"] = proc["returncode"]
     if proc["returncode"] != 0:
         result["error"] = proc["stderr"].strip()[:800]
@@ -1460,15 +1488,17 @@ def _run_targeted_lock_update(
         for name, entries in sorted(lock_versions.items())
     }
     if checker and inventory:
-        checker_result = run_checker_offline(
-            checker,
-            copy_manifest,
-            inventory,
-            target_triple,
-            features,
-            default_features,
-            home,
-            timeout,
+        checker_result = normalize_audit_obj(
+            run_checker_offline(
+                checker,
+                copy_manifest,
+                inventory,
+                target_triple,
+                features,
+                default_features,
+                home,
+                timeout,
+            )
         )
         result["checker"] = checker_result
         result["checker_status"] = checker_result.get("status")
@@ -1498,55 +1528,15 @@ def search_fix(
     cargo_home: Optional[pathlib.Path] = None,
     timeout: int = 120,
 ) -> dict:
-    """Try targeted and coordinated published-version fixes, bounded."""
+    """Try offline targeted lock update first, then bounded coordinated manifest edits."""
     allow_prerelease = bool(allow_prerelease)
     attempts = 0
     managed = set(managed_names)
-    # 1. Resolve current roots unchanged and record the targeted lock update.
-    attempts += 1
-    try:
-        current_graph = resolve_registry(registry, roots, allow_prerelease)
-    except ResolveFailure as exc:
-        return {
-            "outcome": "resolution_failure",
-            "failure": {
-                "message": exc.message,
-                "package": exc.package,
-                "requirement": exc.req,
-                "path": exc.path,
-                "available": exc.available,
-            },
-            "attempts": attempts,
-            "exhausted": False,
-            "cap": max_resolutions,
-        }
 
-    def graph_satisfies(graph: dict) -> bool:
-        versions = graph["selected"].get(target_pkg, [])
-        return bool(versions) and all(version_satisfies_policy(v, target) for v in versions)
-
-    def graph_clean(graph: dict) -> bool:
-        for name in managed:
-            if len(set(graph["selected"].get(name, []))) > 1:
-                return False
-        return True
-
-    # The targeted lock update is always an offline `cargo update` on a
-    # disposable copy of the original checkout/lock, validated before any
-    # manifest edit is attempted.
-    targeted_lock_update = {
-        "method": "registry-resolution",
-        "resolved": True,
-        "validated": False,
-        "satisfies_target": graph_satisfies(current_graph),
-        "clean": graph_clean(current_graph),
-        "selected": {
-            name: sorted(set(versions), key=parse_semver)
-            for name, versions in sorted(current_graph["selected"].items())
-            if name in managed
-        },
-    }
-    targeted_lock_text = ""
+    # 1. Run an offline targeted `cargo update -p <target>` on a disposable copy
+    #    of the original checkout/lock and validate it before trying any
+    #    manifest edits or scratch registry resolutions.
+    targeted_lock_update = None
     if baseline_checkout is not None and work is not None:
         targeted = _run_targeted_lock_update(
             baseline_checkout,
@@ -1561,6 +1551,9 @@ def search_fix(
             target_triple,
             features,
             default_features,
+            target_pkg=target_pkg,
+            target=target,
+            baseline_lock_versions=baseline_lock_versions,
         )
         targeted_lock_text = targeted.get("lock_diff", "")
         lock_selected = targeted.get("selected", {})
@@ -1596,7 +1589,7 @@ def search_fix(
                 "selected": lock_selected,
                 "edits": {},
                 "changed_lock_packages": changed_lock,
-                "constraint_paths": constraint_paths(current_graph, target_pkg),
+                "constraint_paths": [],
                 "attempts": attempts,
                 "cap": max_resolutions,
                 "exhausted": False,
@@ -1608,6 +1601,51 @@ def search_fix(
                 "targeted_lock_update": targeted_lock_update,
             }
             return result
+
+    # 2. Resolve current roots in the frozen registry snapshot to locate
+    #    blocking constraints for coordinated manifest-edit search.
+    attempts += 1
+    try:
+        current_graph = resolve_registry(registry, roots, allow_prerelease)
+    except ResolveFailure as exc:
+        return {
+            "outcome": "resolution_failure",
+            "failure": {
+                "message": exc.message,
+                "package": exc.package,
+                "requirement": exc.req,
+                "path": exc.path,
+                "available": exc.available,
+            },
+            "attempts": attempts,
+            "exhausted": False,
+            "cap": max_resolutions,
+            "targeted_lock_update": targeted_lock_update,
+        }
+
+    def graph_satisfies(graph: dict) -> bool:
+        versions = graph["selected"].get(target_pkg, [])
+        return bool(versions) and all(version_satisfies_policy(v, target) for v in versions)
+
+    def graph_clean(graph: dict) -> bool:
+        for name in managed:
+            if len(set(graph["selected"].get(name, []))) > 1:
+                return False
+        return True
+
+    if targeted_lock_update is None:
+        targeted_lock_update = {
+            "method": "registry-resolution",
+            "resolved": True,
+            "validated": False,
+            "satisfies_target": graph_satisfies(current_graph),
+            "clean": graph_clean(current_graph),
+            "selected": {
+                name: sorted(set(versions), key=parse_semver)
+                for name, versions in sorted(current_graph["selected"].items())
+                if name in managed
+            },
+        }
 
     # Find blocking nodes/edges: selected target below policy and its parents.
     blockers: List[Tuple[Tuple[str, str], dict]] = []
@@ -2081,8 +2119,9 @@ def run_locked_scan(
             )
             return first
         # Resolution failure: require two independent reproductions with
-        # complete inputs and the same consumer SHA.
+        # complete inputs and the same verified clean consumer SHA.
         second = normalize_audit_obj(run_once("copy2"))
+        after_verification = verify_checkout_commit(checkout, consumer["sha"])
         first_error = " ".join(first.get("errors", []))
         second_error = " ".join(second.get("errors", []))
         def error_signature(text: str) -> str:
@@ -2092,6 +2131,8 @@ def run_locked_scan(
             second.get("status") == "error"
             and error_signature(first_error) == error_signature(second_error)
             and before == after
+            and after_verification["ok"]
+            and after_verification.get("actual_sha") == verification.get("actual_sha")
             and lock_digest is not None
         )
         first.update(
@@ -2101,6 +2142,7 @@ def run_locked_scan(
                 "reproduced": confirmed,
                 "second_error": second_error,
                 "inputs_unchanged": before == after,
+                "checkout_verified": bool(after_verification["ok"]),
                 "lock_digest": lock_digest,
                 "manifest_digest": manifest_digest,
                 "lock_versions": read_lock_versions(lock_path) if lock_path.exists() else {},
@@ -2361,6 +2403,8 @@ def audit(
                     and prev_state.get("global_fingerprint") == global_fingerprint
                     and prev_state.get("consumers", {}).get(consumer["id"])
                     == current_state["consumers"].get(consumer["id"])
+                    and checkout.exists()
+                    and verify_checkout_commit(checkout, consumer["sha"])["ok"]
                 )
                 if skip_reason:
                     missing_scopes.append(
@@ -2464,14 +2508,14 @@ def audit(
                             "reused": scan.get("reused_from") is not None,
                         }
                     )
-                else:
+                elif scan_status == "error" and scan.get("reason_code") == "resolution_failure_confirmed":
                     tested_coverage.append(
                         {
                             "consumer": consumer["id"],
                             "configuration": configuration["id"],
                             "kind": "locked",
-                            "state": "unknown",
-                            "reason": scan.get("reason_code"),
+                            "state": "resolution_failure",
+                            "reused": False,
                         }
                     )
 

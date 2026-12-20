@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import pathlib
@@ -18,6 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
@@ -265,7 +267,7 @@ class Replay195Tests(AuditCase):
         self.assertFalse(dec["evidence"]["search"]["exhausted"])
         targeted = dec["evidence"]["targeted_lock_update"]
         self.assertEqual(targeted["method"], "cargo-update-offline")
-        self.assertEqual(targeted["command"], "cargo update --offline")
+        self.assertEqual(targeted["command"], "cargo update --offline -p threadteam")
         self.assertTrue(targeted["disposable_copy"])
         self.assertTrue(targeted["resolved"])
         self.assertTrue(targeted["validated"])
@@ -585,6 +587,51 @@ class UnknownAndIncompleteTests(AuditCase):
         )
         self.assertFalse(any(item.get("reused") for item in report["coverage"]["tested"]))
         self.assertFalse(self.decisions(report, reason="confirmed_split", status="actionable"))
+
+    def test_dirty_and_mismatched_checkout_rejects_resolution_failure_confirmation(self):
+        # Mismatched SHA must never confirm resolution_failure_confirmed.
+        raw_mm = self.abspath_fixture_config("config-resolution-failure.json")
+        checkout_mm, _sha_mm = self.prepare_checkout(raw_mm["consumers"][0]["checkout"])
+        raw_mm["consumers"][0]["checkout"] = str(checkout_mm)
+        raw_mm["consumers"][0]["sha"] = "f" * 40
+        cfg_mm = self.write_config("config-resfail-mismatch.json", raw_mm)
+        _, rep_mm = self.run_cli(cfg_mm, expect=1)
+        self.assertFalse(rep_mm["complete"])
+        self.assertFalse(
+            self.decisions(rep_mm, reason="resolution_failure_confirmed", status="actionable")
+        )
+        self.assertTrue(self.decisions(rep_mm, reason="partial_scan", status="unknown"))
+
+        # Dirty working tree must never confirm resolution_failure_confirmed.
+        raw_dirty = self.abspath_fixture_config("config-resolution-failure.json")
+        checkout_dirty, sha_dirty = self.prepare_checkout(raw_dirty["consumers"][0]["checkout"])
+        raw_dirty["consumers"][0]["checkout"] = str(checkout_dirty)
+        raw_dirty["consumers"][0]["sha"] = sha_dirty
+        (checkout_dirty / "untracked.txt").write_text("dirty\n", encoding="utf-8")
+        cfg_dirty = self.write_config("config-resfail-dirty.json", raw_dirty)
+        _, rep_dirty = self.run_cli(cfg_dirty, expect=1)
+        self.assertFalse(rep_dirty["complete"])
+        self.assertFalse(
+            self.decisions(rep_dirty, reason="resolution_failure_confirmed", status="actionable")
+        )
+        self.assertTrue(self.decisions(rep_dirty, reason="partial_scan", status="unknown"))
+
+    def test_daily_mode_rejects_dirty_checkout_instead_of_skipping(self):
+        raw = self.abspath_fixture_config("config-195-clean.json")
+        checkout, sha = self.prepare_checkout(raw["consumers"][0]["checkout"])
+        raw["consumers"][0]["checkout"] = str(checkout)
+        raw["consumers"][0]["sha"] = sha
+        cfg = self.write_config("daily-dirty-config.json", raw)
+        state_path = self.tmp / "daily-dirty-state.json"
+        self.run_cli(cfg, extra=["--mode", "manual", "--state-out", str(state_path)], expect=0)
+        # Dirty the checkout without touching Cargo.toml/Cargo.lock.
+        (checkout / "untracked.txt").write_text("dirty\n", encoding="utf-8")
+        _, rep = self.run_cli(
+            cfg, extra=["--mode", "daily", "--previous-state", str(state_path)], expect=1
+        )
+        self.assertFalse(rep["complete"])
+        self.assertEqual(rep["scopes"]["unchanged"], [])
+        self.assertTrue(self.decisions(rep, reason="partial_scan", status="unknown"))
 
     def test_bounded_search_reports_incomplete_not_impossible(self):
         _, report = self.run_cli(FIXTURES / "config-bounded.json", expect=1)
@@ -929,9 +976,150 @@ class ReviewRegressionTests(AuditCase):
         self.assertEqual(result["outcome"], "proposed")
         self.assertEqual(result["edits"], {})
         self.assertEqual(result["verification_level"], "resolver+checker")
-        self.assertEqual(result["attempts"], 1)
+        self.assertEqual(result["attempts"], 0)
         self.assertEqual(
             result["targeted_lock_update"]["method"], "cargo-update-offline"
+        )
+
+    def _add_local_registry_crate(self, reg_dir: pathlib.Path, name: str, version: str):
+        prefix = "{}-{}".format(name, version)
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+            cargo_toml = (
+                '[package]\nname = "{}"\nversion = "{}"\nedition = "2021"\n'.format(
+                    name, version
+                ).encode("utf-8")
+            )
+            info = tarfile.TarInfo(name="{}/Cargo.toml".format(prefix))
+            info.size = len(cargo_toml)
+            tar.addfile(info, io.BytesIO(cargo_toml))
+            lib_rs = b"pub fn f() {}\n"
+            info2 = tarfile.TarInfo(name="{}/src/lib.rs".format(prefix))
+            info2.size = len(lib_rs)
+            tar.addfile(info2, io.BytesIO(lib_rs))
+        crate_bytes = buf.getvalue()
+        cksum = hashlib.sha256(crate_bytes).hexdigest()
+        (reg_dir / "{}.crate".format(prefix)).write_bytes(crate_bytes)
+        if len(name) == 1:
+            idx_path = reg_dir / "index" / "1" / name
+        elif len(name) == 2:
+            idx_path = reg_dir / "index" / "2" / name
+        elif len(name) == 3:
+            idx_path = reg_dir / "index" / "3" / name[0] / name
+        else:
+            idx_path = reg_dir / "index" / name[:2] / name[2:4] / name
+        idx_path.parent.mkdir(parents=True, exist_ok=True)
+        entry = {
+            "name": name,
+            "vers": version,
+            "deps": [],
+            "cksum": cksum,
+            "features": {},
+            "yanked": False,
+        }
+        with open(idx_path, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps(entry, sort_keys=True) + "\n")
+
+    def test_real_offline_targeted_cargo_update_preserves_unrelated_lock_entries(self):
+        reg_dir = self.tmp / "local-registry"
+        reg_dir.mkdir()
+        # Both tlinalg and hostbuf have newer compatible patch releases in the
+        # offline local registry.  A targeted update for tlinalg must advance
+        # tlinalg from 0.17.0 -> 0.17.1 while keeping hostbuf locked at 1.0.0.
+        self._add_local_registry_crate(reg_dir, "tlinalg", "0.17.0")
+        self._add_local_registry_crate(reg_dir, "hostbuf", "1.0.0")
+
+        consumer_dir = self.tmp / "targeted-consumer"
+        (consumer_dir / "src").mkdir(parents=True)
+        (consumer_dir / ".cargo").mkdir(parents=True)
+        (consumer_dir / "src" / "lib.rs").write_text("pub fn app() {}\n", encoding="utf-8")
+        (consumer_dir / "Cargo.toml").write_text(
+            '[package]\nname = "targeted-consumer"\nversion = "0.1.0"\nedition = "2021"\n\n'
+            '[workspace]\n\n'
+            '[dependencies]\ntlinalg = "0.17"\nhostbuf = "1.0"\n',
+            encoding="utf-8",
+        )
+        (consumer_dir / ".cargo" / "config.toml").write_text(
+            '[source.crates-io]\nreplace-with = "local-reg"\n\n'
+            '[source.local-reg]\nlocal-registry = {}\n'.format(json.dumps(str(reg_dir))),
+            encoding="utf-8",
+        )
+        cargo_home = self.tmp / "empty-cargo-home"
+        cargo_home.mkdir()
+        env = audit_module.cargo_env(cargo_home)
+        subprocess.run(
+            ["cargo", "generate-lockfile", "--offline"],
+            cwd=str(consumer_dir),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=True,
+        )
+        # Now publish 0.17.1 and 1.0.1 into the offline local registry.
+        self._add_local_registry_crate(reg_dir, "tlinalg", "0.17.1")
+        self._add_local_registry_crate(reg_dir, "hostbuf", "1.0.1")
+
+        original_lock_text = (consumer_dir / "Cargo.lock").read_text(encoding="utf-8")
+        lock_versions = audit_module.read_lock_versions(consumer_dir / "Cargo.lock")
+        self.assertEqual([e["version"] for e in lock_versions["tlinalg"]], ["0.17.0"])
+        self.assertEqual([e["version"] for e in lock_versions["hostbuf"]], ["1.0.0"])
+
+        _pkg, roots = audit_module.read_workspace_roots(consumer_dir / "Cargo.toml")
+        registry = audit_module.load_registry(FIXTURES / "registry.json")
+        calls = []
+        original_resolve = audit_module.resolve_registry
+
+        def counting_resolve(*args, **kwargs):
+            calls.append(1)
+            return original_resolve(*args, **kwargs)
+
+        audit_module.resolve_registry = counting_resolve
+        try:
+            work = self.tmp / "targeted-work"
+            work.mkdir()
+            result = audit_module.search_fix(
+                registry,
+                roots,
+                "tlinalg",
+                {"min": "0.17.1", "line": "0.17"},
+                lock_versions,
+                ["tlinalg", "hostbuf"],
+                False,
+                20,
+                checker=CHECKER,
+                inventory=INVENTORY,
+                target_triple="aarch64-apple-darwin",
+                features=(),
+                default_features=True,
+                work=work,
+                baseline_lock_text=original_lock_text,
+                baseline_checkout=consumer_dir,
+                baseline_manifest="Cargo.toml",
+                baseline_lock="Cargo.lock",
+                cargo_home=cargo_home,
+            )
+        finally:
+            audit_module.resolve_registry = original_resolve
+
+        self.assertEqual(result["outcome"], "proposed")
+        self.assertEqual(result["edits"], {})
+        self.assertEqual(result["attempts"], 0)
+        self.assertEqual(calls, [])
+        self.assertEqual(result["verification_level"], "resolver+checker")
+        self.assertEqual(result["proposed_version_set"]["tlinalg"], ["0.17.1"])
+        self.assertEqual(result["proposed_version_set"]["hostbuf"], ["1.0.0"])
+        self.assertEqual(
+            result["targeted_lock_update"]["command"],
+            "cargo update --offline -p tlinalg",
+        )
+        self.assertTrue(result["targeted_lock_update"]["satisfies_target"])
+        self.assertTrue(result["targeted_lock_update"]["clean"])
+        self.assertEqual(result["targeted_lock_update"]["checker_status"], "clean")
+        self.assertIn("Cargo.lock", result["lock_diff"])
+        # Original consumer Cargo.lock must never be edited.
+        self.assertEqual(
+            (consumer_dir / "Cargo.lock").read_text(encoding="utf-8"),
+            original_lock_text,
         )
 
     def test_candidate_search_charges_every_resolver_call(self):
@@ -968,6 +1156,105 @@ class ReviewRegressionTests(AuditCase):
         self.assertTrue(result["exhausted"])
         self.assertEqual(result["attempts"], 20)
         self.assertEqual(len(calls), result["attempts"])
+
+        # Huge Cartesian product (8 crates x 20 versions = 20^8 = 25.6B combos)
+        # must enumerate lazily and stop cleanly at the 20-call budget.
+        huge_crates = {
+            "targetpkg": {
+                "versions": [
+                    {"version": "0.1.0", "yanked": False, "dependencies": [],
+                     "features": {}, "source": audit_module.CRATES_IO_SOURCE},
+                    {"version": "0.2.0", "yanked": False, "dependencies": [],
+                     "features": {}, "source": audit_module.CRATES_IO_SOURCE},
+                ]
+            },
+            "conflict": {
+                "versions": [
+                    {"version": "1.0.0", "yanked": False, "dependencies": [],
+                     "features": {}, "source": audit_module.CRATES_IO_SOURCE},
+                    {"version": "2.0.0", "yanked": False, "dependencies": [],
+                     "features": {}, "source": audit_module.CRATES_IO_SOURCE},
+                ]
+            },
+        }
+        huge_roots = [
+            {"alias": "conflict", "package": "conflict", "req": "=1.0.0",
+             "features": [], "default_features": True,
+             "source": audit_module.CRATES_IO_SOURCE}
+        ]
+        huge_lock = {
+            "targetpkg": [{"version": "0.1.0", "source": None}],
+            "conflict": [{"version": "1.0.0", "source": None}],
+        }
+        for i in range(8):
+            cname = "parent{}".format(i)
+            vers = [
+                {
+                    "version": "1.0.0",
+                    "yanked": False,
+                    "dependencies": [
+                        {"alias": "targetpkg", "package": "targetpkg", "req": "=0.1.0",
+                         "features": [], "default_features": True,
+                         "source": audit_module.CRATES_IO_SOURCE}
+                    ],
+                    "features": {},
+                    "source": audit_module.CRATES_IO_SOURCE,
+                }
+            ]
+            for minor in range(1, 20):
+                vers.append(
+                    {
+                        "version": "1.{}.0".format(minor),
+                        "yanked": False,
+                        "dependencies": [
+                            {"alias": "targetpkg", "package": "targetpkg", "req": "=0.2.0",
+                             "features": [], "default_features": True,
+                             "source": audit_module.CRATES_IO_SOURCE},
+                            {"alias": "conflict", "package": "conflict", "req": "=2.0.0",
+                             "features": [], "default_features": True,
+                             "source": audit_module.CRATES_IO_SOURCE},
+                        ],
+                        "features": {},
+                        "source": audit_module.CRATES_IO_SOURCE,
+                    }
+                )
+            huge_crates[cname] = {"versions": vers}
+            huge_roots.append(
+                {"alias": cname, "package": cname, "req": "=1.0.0",
+                 "features": [], "default_features": True,
+                 "source": audit_module.CRATES_IO_SOURCE}
+            )
+            huge_lock[cname] = [{"version": "1.0.0", "source": None}]
+        huge_reg = {
+            "schema": 1,
+            "source": "synthetic-huge",
+            "renames": {},
+            "crates": huge_crates,
+        }
+        huge_calls = []
+
+        def counting_huge(*args, **kwargs):
+            huge_calls.append(1)
+            return original(*args, **kwargs)
+
+        audit_module.resolve_registry = counting_huge
+        try:
+            huge_result = audit_module.search_fix(
+                huge_reg,
+                huge_roots,
+                "targetpkg",
+                {"min": "0.2.0", "line": None},
+                huge_lock,
+                list(huge_crates.keys()),
+                False,
+                20,
+            )
+        finally:
+            audit_module.resolve_registry = original
+        self.assertEqual(huge_result["outcome"], "bounded_exhausted")
+        self.assertTrue(huge_result["exhausted"])
+        self.assertEqual(huge_result["attempts"], 20)
+        self.assertEqual(len(huge_calls), 20)
 
     def test_search_orders_numeric_versions_and_prefers_minimal(self):
         registry = {
@@ -1055,6 +1342,30 @@ class ReviewRegressionTests(AuditCase):
         self.assertIn("permissions:\n  contents: read", workflow)
         self.assertNotIn("issues: write", workflow)
         self.assertNotIn("contents: write", workflow)
+        self.assertIn('AUDIT_RUST_TOOLCHAIN: "1.100.1"', workflow)
+        self.assertEqual(
+            workflow.count('rustup toolchain install "${AUDIT_RUST_TOOLCHAIN}"'),
+            2,
+            "both workflow jobs must pin the exact Rust/Cargo toolchain",
+        )
+        self.assertEqual(
+            workflow.count('rustup default "${AUDIT_RUST_TOOLCHAIN}"'),
+            2,
+            "both workflow jobs must activate the pinned Rust/Cargo toolchain",
+        )
+        self.assertIn("--requirements stack/requirements.json", workflow)
+        cargo_proc = subprocess.run(
+            ["cargo", "--version"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+            check=True,
+        )
+        self.assertEqual(
+            baseline["frozen"]["cargo_version"],
+            cargo_proc.stdout.strip(),
+            "committed baseline cargo_version must match the pinned Cargo toolchain",
+        )
         self.assertIn("prepare-audit-snapshot.py", workflow)
         self.assertIn("snapshot/config.json", workflow)
         self.assertNotIn("config-195-clean.json", workflow)

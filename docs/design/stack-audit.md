@@ -134,9 +134,9 @@ and feature configuration.
 ## Diagnosing an actionable migration
 
 For an actionable policy target the audit first does the targeted lock update
-as an offline `cargo update` on a disposable copy of the original checkout and
-lock, never on the tracked files, and validates the updated lock through the
-offline #195 checker before trying any manifest edit. It records
+as an offline `cargo update --offline -p <target>` on a disposable copy of the
+original checkout and lock, never on the tracked files, and validates the
+updated lock through the offline #195 checker before trying any manifest edit. It records
 `targeted_lock_update` (whether current requirements already permit the target,
 whether the graph is clean, the selected versions, lock diff and checker
 result). When a manifest floor is needed it follows actual constraint paths to
@@ -184,13 +184,15 @@ Manual and weekly runs reconcile every consumer. A daily run compares frozen
 consumer/config/lock/registry/policy/inventory/checker fingerprints with
 `--previous-state` and skips unchanged consumers (`scopes.unchanged`); a global
 registry, policy, inventory or checker change reopens all consumers.
-`.github/workflows/stack-audit.yml` runs the offline tests and read-only
-scheduled/manual scans with `permissions: contents: read` only (no issue-write,
-no contents-write, no release permissions). Scheduled runs do not scan the
+`.github/workflows/stack-audit.yml` pins the exact Rust/Cargo toolchain
+(`1.100.1`) in both the `tests` and `readonly-scan` jobs and runs with
+`permissions: contents: read` only (no issue-write, no contents-write, no
+release permissions). Scheduled runs do not scan the
 static #195 fixture: they run `scripts/stack/prepare-audit-snapshot.py` against
 `stack/audit/downstreams.json` to fetch the real downstream repositories at
 concrete immutable commit SHAs, build a crates.io registry snapshot and prepare
-an offline Cargo cache, then audit `snapshot/config.json`. The fixture replay
+an offline Cargo cache, then audit `snapshot/config.json` with
+`stack/requirements.json`. The fixture replay
 stays in the test suite. Workflow actions are pinned to full commit SHAs and
 the report upload uses `if: always()` so failed scans retain their reports.
 
@@ -223,7 +225,8 @@ python3 scripts/test-stack-audit.py
 ## Baseline and remaining limits
 
 `stack/audit/baseline-2026-12-20/audit.json` and `.md` are one real read-only
-run against the pinned public consumer `tensor4all/tenferro-examples` at commit
+run recorded with the pinned Cargo `1.100.1` toolchain against the pinned
+public consumer `tensor4all/tenferro-examples` at commit
 `5b8bb243c8649926bc4115240627811128c1d468`, with a prepared offline Cargo cache
 and the crates.io sparse-index registry snapshot for the managed packages
 recorded in `registry.json`, `inventory.json`, `pins.json` and `snapshot.json`.

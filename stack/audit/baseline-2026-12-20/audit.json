@@ -60,7 +60,7 @@
   "exceptions": [],
   "frozen": {
     "allow_prerelease": false,
-    "cargo_version": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
     "checker_digest": "3adb51862d641fc30462c18973d3791d708a7487ea1b193e399bf7fc9d272c44",
     "consumers": [
       {

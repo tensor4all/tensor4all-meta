@@ -12,7 +12,7 @@
 - policy digest: `d229a2f97b53a462f1a5a5b6a449d7adeaf5659c1abbb2469d20ac164ad0b114`
 - inventory digest: `6164ed877aabcce7437f2eeaadb336eff2ff02e2b34831ae83e494438bc1ab3b`
 - checker digest: `3adb51862d641fc30462c18973d3791d708a7487ea1b193e399bf7fc9d272c44`
-- Cargo version: `cargo 1.100.0 (3acc79c0c 2026-11-05)`
+- Cargo version: `cargo 1.100.1 (3acc79c0c 2026-11-05)`
 - prerelease candidates allowed: False
 - candidate resolution cap: 20
 
