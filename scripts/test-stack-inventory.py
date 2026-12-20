@@ -61,6 +61,8 @@ class StackInventoryTest(unittest.TestCase):
                 "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
                 "GIT_COMMITTER_NAME": "fixture",
                 "GIT_COMMITTER_EMAIL": "fixture@example.invalid",
+                "GIT_AUTHOR_DATE": "2000-01-01T00:00:00Z",
+                "GIT_COMMITTER_DATE": "2000-01-01T00:00:00Z",
             }
         )
         subprocess.run(["git", "init", "-q"], cwd=str(repo), check=True, env=env)
@@ -150,6 +152,109 @@ class StackInventoryTest(unittest.TestCase):
         self.assertEqual(report["unknown"], [])
         self.assertNotIn("private-lab", [r["name"] for r in report["repositories"]])
         self.assertNotIn("private-lab", json.dumps(report))
+
+    def test_missing_reviewed_repository_fails_closed(self):
+        manifest = inventory.load_manifest(FIXTURES / "manifest.json")
+        api = copy.deepcopy(read_json(FIXTURES / "api.json"))
+        api["repository_pages"] = [
+            [repo for repo in page if repo["name"] != "mixed-language"]
+            for page in api["repository_pages"]
+        ]
+        report = inventory.discover(manifest, inventory.FixtureClient(api), "public", per_page=2)
+        self.assertFalse(report["complete"])
+        self.assertIsNone(report["coverage_percent"])
+        self.assertEqual(report["summary"]["repositories_total"], 3)
+        self.assertIn(
+            {"repo": "mixed-language", "path": None, "kind": "repository"},
+            report["missing_reviewed"],
+        )
+        fixture = self.write_json("api-missing.json", api)
+        report_out = self.root / "missing.json"
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "discover",
+                "--manifest",
+                str(FIXTURES / "manifest.json"),
+                "--api-fixture",
+                str(fixture),
+                "--scope",
+                "public",
+                "--per-page",
+                "2",
+                "--report-out",
+                str(report_out),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+        )
+        self.assertEqual(proc.returncode, 1)
+        self.assertFalse(read_json(report_out)["complete"])
+
+    def test_reviewed_archived_and_fork_mismatch_fails_closed(self):
+        manifest = inventory.load_manifest(FIXTURES / "manifest.json")
+        api = copy.deepcopy(read_json(FIXTURES / "api.json"))
+        for page in api["repository_pages"]:
+            for repo in page:
+                if repo["name"] == "archived-probe":
+                    repo["archived"] = False
+                if repo["name"] == "upstream-fork":
+                    repo["isFork"] = False
+        report = inventory.discover(manifest, inventory.FixtureClient(api), "public", per_page=2)
+        self.assertFalse(report["complete"])
+        self.assertIsNone(report["coverage_percent"])
+        self.assertIn(
+            {"repo": "archived-probe", "path": None, "kind": "archived"},
+            report["missing_reviewed"],
+        )
+        self.assertIn(
+            {"repo": "upstream-fork", "path": None, "kind": "fork"},
+            report["missing_reviewed"],
+        )
+
+    def test_per_page_below_one_is_rejected(self):
+        manifest = inventory.load_manifest(FIXTURES / "manifest.json")
+        client = inventory.FixtureClient(read_json(FIXTURES / "api.json"))
+        with self.assertRaises(inventory.InventoryError):
+            inventory.discover(manifest, client, "public", per_page=0)
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "discover",
+                "--manifest",
+                str(FIXTURES / "manifest.json"),
+                "--api-fixture",
+                str(FIXTURES / "api.json"),
+                "--scope",
+                "public",
+                "--per-page",
+                "0",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("--per-page", proc.stderr)
+
+    def test_contradictory_scope_and_visibility_are_rejected(self):
+        raw = read_json(FIXTURES / "manifest.json")
+        private_public_scope = copy.deepcopy(raw)
+        repo = [
+            r for r in private_public_scope["repositories"] if r["name"] == "mixed-rs"
+        ][0]
+        repo["visibility"] = "private"
+        with self.assertRaises(inventory.InventoryError):
+            inventory.load_manifest(self.write_json("bad1.json", private_public_scope))
+        omitted_scope = copy.deepcopy(raw)
+        repo = [r for r in omitted_scope["repositories"] if r["name"] == "mixed-rs"][0]
+        del repo["scope"]
+        repo["visibility"] = "private"
+        with self.assertRaises(inventory.InventoryError):
+            inventory.load_manifest(self.write_json("bad2.json", omitted_scope))
 
     def test_private_discovery_scope_contains_only_private_repo(self):
         manifest = inventory.load_manifest(FIXTURES / "manifest.json")

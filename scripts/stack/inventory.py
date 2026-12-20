@@ -90,6 +90,13 @@ def load_manifest(path):
             raise InventoryError("duplicate repository in manifest: {}".format(name))
         seen_repos.add(name)
         scope = _require_scope(repo_raw.get("scope"), visibility, where)
+        repo_visibility = _require_scope(repo_raw.get("visibility"), scope, where)
+        if repo_visibility != scope:
+            raise InventoryError(
+                "{} has contradictory scope {!r} and visibility {!r}".format(
+                    where, scope, repo_visibility
+                )
+            )
         roots_raw = repo_raw.get("roots", [])
         exclusions_raw = repo_raw.get("exclusions", [])
         historical_raw = repo_raw.get("historical_names", [])
@@ -196,7 +203,7 @@ def load_manifest(path):
         repositories.append(
             {
                 "name": name,
-                "visibility": _require_scope(repo_raw.get("visibility"), scope, where),
+                "visibility": repo_visibility,
                 "scope": scope,
                 "classification": repo_raw.get("classification", "product"),
                 "role": repo_raw.get("role", "both"),
@@ -397,6 +404,8 @@ def _cargo_paths(tree_entries):
 
 
 def discover(manifest, client, scope, per_page=100):
+    if per_page < 1:
+        raise InventoryError("--per-page must be at least 1")
     organization = manifest["organization"]
     repositories_seen = {}
     pages = 0
@@ -505,6 +514,24 @@ def discover(manifest, client, scope, per_page=100):
         repo_reports.append(report)
 
     missing_reviewed = []
+    for repo_name in sorted(reviewed):
+        expected = reviewed[repo_name]
+        raw = repositories_seen.get(repo_name)
+        if raw is None:
+            missing_reviewed.append(
+                {"repo": repo_name, "path": None, "kind": "repository"}
+            )
+            continue
+        archived = bool(raw.get("archived", False))
+        fork = bool(raw.get("isFork", raw.get("fork", False)))
+        if archived != expected["archived"]:
+            missing_reviewed.append(
+                {"repo": repo_name, "path": None, "kind": "archived"}
+            )
+        if fork != expected["fork"]:
+            missing_reviewed.append(
+                {"repo": repo_name, "path": None, "kind": "fork"}
+            )
     for (repo_name, cargo_path) in sorted(reviewed_roots):
         if repo_name not in repositories_seen:
             missing_reviewed.append({"repo": repo_name, "path": cargo_path, "kind": "root"})
@@ -576,7 +603,8 @@ def discover(manifest, client, scope, per_page=100):
             unmapped_manifests, key=lambda item: (item["repo"], item["path"])
         ),
         "missing_reviewed": sorted(
-            missing_reviewed, key=lambda item: (item["repo"], item["path"], item["kind"])
+            missing_reviewed,
+            key=lambda item: (item["repo"], item.get("path") or "", item["kind"]),
         ),
         "unresolved": unresolved_report,
         "unknown": sorted(unknown, key=lambda item: item["repo"]),
@@ -1266,7 +1294,12 @@ def _discovery_markdown(report):
         ),
         "- Missing reviewed entries: {}".format(
             ", ".join(
-                "`{}:{}`".format(m["repo"], m["path"]) for m in report["missing_reviewed"]
+                (
+                    "`{}:{}` ({})".format(m["repo"], m["path"], m["kind"])
+                    if m.get("path") is not None
+                    else "`{}` ({})".format(m["repo"], m["kind"])
+                )
+                for m in report["missing_reviewed"]
             )
             or "(none)"
         ),
