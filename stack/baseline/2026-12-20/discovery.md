@@ -1,0 +1,98 @@
+# Organization discovery report
+
+- Organization: `tensor4all`
+- Visibility: `public`
+- Complete: `true`
+- Coverage: 100%
+- Repository denominator: 81
+- Active / archived / no-Cargo / inaccessible: 32 / 17 / 32 / 0
+- Tracked Cargo.toml paths: 271
+- API pages read: 2
+- Unregistered repositories: (none)
+- Unmapped manifests: (none)
+- Missing reviewed entries: (none)
+- Unknown / inaccessible: (none)
+
+## Repositories
+
+- `.github` [no-cargo] sha `adf22f47ca008fe508fcadac27c7157b5cc66a17` manifests: (none)
+- `AlternatingCrossInterpolation.jl` [no-cargo] sha `dca6402b30ca2fdee07949b5a46f72d1a72a6660` manifests: (none)
+- `ComputationalGraphs.jl` [no-cargo] sha `f86ee9329a180040ec120b7388385e15f227fb5d` manifests: (none)
+- `FastMPOContractions.jl` [no-cargo] sha `1f20a4d1eecd83c80fa38eddccd2ed0d47e5312d` manifests: (none)
+- `InterpolativeQTT.jl` [no-cargo] sha `5664beaae68b7115dda16c57ea05fbef6c075053` manifests: (none)
+- `JuliaDesign` [no-cargo] sha `3d169207c23790bde02a692ace4d9f9a2c65f0e6` manifests: (none)
+- `JuliaUmbrella` [no-cargo] sha `99f1edc52a73327e853b235ec70fcc2083af1900` manifests: (none)
+- `PartitionedMPSs.jl` [no-cargo] sha `1072bf468b7e39182a6a277fa5e4390c714d6cde` manifests: (none)
+- `ProjMPSs.jl` [no-cargo] sha `76ac0278dea77ad8bd1f6e964def8343f7d7bbcf` manifests: (none)
+- `Quantics.jl` [no-cargo] sha `8c15ea3dfb293368cec85b445fc3fe7abeb16cdb` manifests: (none)
+- `QuanticsGrids.jl` [no-cargo] sha `425872724654b622249ea48b3be7f7cb35fa568c` manifests: (none)
+- `QuanticsTCI.jl` [no-cargo] sha `af2443986e8c4a2ccd43d46baadf71516acc9bc2` manifests: (none)
+- `SimpleTensorNetworks.jl` [no-cargo] sha `2703cfbe960fd2ddce5f4ad67554bfc9883d1d85` manifests: (none)
+- `SimpleTensorTrains.jl` [no-cargo] sha `cf00f07002a92c3a40fa066cbe9ce7fb46093b9f` manifests: (none)
+- `T4AJuliaTutorials` [archived] sha `unknown` manifests: (none)
+- `T4AMPOContractions.jl` [archived] sha `unknown` manifests: (none)
+- `T4AMatrixCI.jl` [archived] sha `unknown` manifests: (none)
+- `T4APartitionedMPSs.jl` [archived] sha `unknown` manifests: (none)
+- `T4APlutoExamples` [archived] sha `unknown` manifests: (none)
+- `T4ARegistrator.jl` [archived] sha `unknown` manifests: (none)
+- `T4ARegistry` [no-cargo] sha `7914496915c4c11910a95554cfa3cce371039a78` manifests: (none)
+- `T4ATCIAlgorithms.jl` [archived] sha `unknown` manifests: (none)
+- `T4ATemplate.jl` [archived] sha `unknown` manifests: (none)
+- `T4ATensorCI.jl` [archived] sha `unknown` manifests: (none)
+- `T4ATensorTrain.jl` [archived] sha `unknown` manifests: (none)
+- `TCIAlgorithms.jl` [no-cargo] sha `e501032278c9dd41b46c5851d8238169c8d178c5` manifests: (none)
+- `TCIITensorConversion.jl` [no-cargo] sha `62dfd2c2f25eeb6db9415bfe2653dca3570009b5` manifests: (none)
+- `Tensor4all.jl` [no-cargo] sha `c23f649221692e095c86253d3ee11d095f5910ae` manifests: (none)
+- `TensorCrossInterpolation.jl` [no-cargo] sha `9df8af401f2eb32d629ad54166ef4a70acaf77c6` manifests: (none)
+- `TreeTCI.jl` [no-cargo] sha `7bcf562f13bc8da5a919a599fac0df1f7c4f4605` manifests: (none)
+- `ad-tensors-rs` [archived] sha `unknown` manifests: (none)
+- `campaign-toolkit` [no-cargo] sha `5b95e98c89d13ab5e2de2727aa7e2cd5c916af78` manifests: (none)
+- `chainrules-rs` [archived] sha `unknown` manifests: (none)
+- `colmat-benchmark` [active] sha `f840770b301118ad7b904c0fbd352a28de9d7324` manifests: `Cargo.toml`, `ci/evo2/smoke/Cargo.toml`, `data/probes/20261018-owned-copy/Cargo.toml`, `driver-bench/colmat-next/Cargo.toml`, `driver-bench/colmat-rs/Cargo.toml`, `fbench/Cargo.toml`
+- `colmat-next-rs` [active] sha `00e48c9575e272853510a1635369df6f6c271ddd` manifests: `Cargo.toml`, `crates/colmat-base/Cargo.toml`, `crates/colmat-core/Cargo.toml`, `crates/colmat-kernels/Cargo.toml`, `crates/colmat-lapack/Cargo.toml`, `crates/colmat-primitives/Cargo.toml`, `crates/colmat-traits/Cargo.toml`, `parity/llt/colmat-rs/Cargo.toml`, `parity/lu/colmat-rs/Cargo.toml`, `probes/f2/colmat-rs/Cargo.toml`
+- `colmat-rs` [active] sha `eaa613cc0d7001742d7e2ae053f2e42dcc994712` manifests: `Cargo.toml`, `docs/worklogs/evidence/2026-11-11-eigh-merge-phases/probe/Cargo.toml`, `docs/worklogs/evidence/2026-11-11-eigh-secular-root-split/probe/Cargo.toml`, `docs/worklogs/evidence/2026-11-12-eigh-mkl-evo2/probe/Cargo.toml`, `docs/worklogs/evidence/2026-11-12-lu-mkl-evo2/probe/Cargo.toml`, `docs/worklogs/evidence/2026-12-19-lahqr-shiftcolumn-inline-285/Cargo.toml`, `docs/worklogs/evidence/2026-12-19-lahqr-shiftcolumn-inline-285/lahqr390/Cargo.toml`, `eigen-bench-setup/Cargo.toml`, `faer-ffi/Cargo.toml`, `faer-macros/Cargo.toml`, `faer-no-std-test/Cargo.toml`, `faer-traits/Cargo.toml`, `faer/Cargo.toml`, `upstream-reports/faer-001-full-piv-lu-lane-tie/Cargo.toml`, `upstream-reports/faer-002-partial-svd-residual/Cargo.toml`, `upstream-reports/faer-003-evd-clamp-grows-with-n/Cargo.toml`, `upstream-reports/faer-004-svd-dc-secular-stagnation/Cargo.toml`, `upstream-reports/faer-005-svd-values-only-zero-subproblem/Cargo.toml`, `upstream-reports/faer-006-lblt-reconstruct-diag/Cargo.toml`, `upstream-reports/faer-007-col-piv-qr-zero-nan/Cargo.toml`, `upstream-reports/faer-008-norm-l2-strided-range/Cargo.toml`, `upstream-reports/faer-009-gevd-reused-output-buffer/Cargo.toml`, `upstream-reports/faer-010-partial-piv-lu-zero-column-nan/Cargo.toml`, `upstream-reports/faer-011-svd-lstsq-zero-singular-value-nan/Cargo.toml`, `upstream-reports/faer-012-svd-full-u-stale-buffer/Cargo.toml`, `upstream-reports/faer-013-evd-2x2-overflow/Cargo.toml`, `upstream-reports/faer-014-trsv-subnormal-pivot/Cargo.toml`, `upstream-reports/faer-015-evd-empty-scratch/Cargo.toml`, `upstream-reports/faer-016-pivoted-llt-rank-exit/Cargo.toml`, `upstream-reports/faer-017-tridiag-evd-range/Cargo.toml`, `upstream-reports/faer-018-lblt-stale-subdiag/Cargo.toml`, `upstream-reports/faer-019-pivoted-llt-zero-matrix/Cargo.toml`, `upstream-reports/faer-020-complex-recip-subnormal/Cargo.toml`, `upstream-reports/faer-021-tridiag-evd-empty-complex/Cargo.toml`, `upstream-reports/faer-022-svd-scratch-too-small/Cargo.toml`, `upstream-reports/faer-023-svd-merge-rotation-nonorthogonal-v/Cargo.toml`, `upstream-reports/faer-024-tridiag-qr-spectrum-accuracy/Cargo.toml`, `upstream-reports/faer-025-evd-norm-sum-overflow/Cargo.toml`, `upstream-reports/faer-026-svd-qr-two-by-two-no-convergence/Cargo.toml`, `upstream-reports/faer-027-qr-near-dependent-column-skip/Cargo.toml`, `upstream-reports/faer-028-sparse-lu-numeric-singular/Cargo.toml`, `upstream-reports/faer-029-evd-input-not-scaled/Cargo.toml`, `upstream-reports/faer-030-real-schur-aed-sort-hang/Cargo.toml`, `upstream-reports/faer-031-real-evd-pair-clamp/Cargo.toml`, `upstream-reports/faer-032-real-evd-defective-double-eigenvalue/Cargo.toml`, `upstream-reports/faer-033-complex-jacobi-rotg-zero-q/Cargo.toml`, `upstream-reports/faer-034-jacobi-right-2x2-conjugate/Cargo.toml`, `upstream-reports/faer-035-lsmr-abs-tolerance-ignored/Cargo.toml`, `upstream-reports/faer-036-gevd-hessenberg-clear-wrong-rectangle/Cargo.toml`, `upstream-reports/faer-037-partial-svd-small-shape/Cargo.toml`, `upstream-reports/faer-038-gevd-repeated-complex-pair-nan/Cargo.toml`, `upstream-reports/faer-039-norm-max-ignores-nan/Cargo.toml`, `upstream-reports/faer-040-stats-negative-output-stride/Cargo.toml`, `upstream-reports/faer-041-zst-capacity-panic/Cargo.toml`, `upstream-reports/faer-042-lu-perf-warn-row-major/Cargo.toml`, `upstream-reports/faer-043-fx128-simd-lanes-mix-elements/Cargo.toml`, `upstream-reports/faer-044-fx128-matmul-panics/Cargo.toml`, `upstream-reports/faer-045-self-adjoint-evd-subnormal-range/Cargo.toml`, `upstream-reports/faer-046-norm-l2-contiguous-range/Cargo.toml`, `upstream-reports/faer-047-qr-underflow-reflector/Cargo.toml`, `upstream-reports/faer-048-thin-svd-input-range/Cargo.toml`, `upstream-reports/faer-049-gevd-1x1-pair-normalization/Cargo.toml`, `upstream-reports/faer-050-qr-half-max-overflow/Cargo.toml`, `upstream-reports/faer-051-mat-resize-panic-double-drop/Cargo.toml`, `upstream-reports/faer-052-zip-triangular-underflow/Cargo.toml`, `upstream-reports/faer-053-llt-dynamic-regularization/Cargo.toml`, `upstream-reports/gemm-001-per-call-allocation/Cargo.toml`, `upstream-reports/gemm-x86-001-diag-negative-stride/Cargo.toml`, `upstream-reports/performance/perf-faer-001-qr-row-major/Cargo.toml`, `upstream-reports/performance/perf-faer-002-trsm-aliased-rhs/Cargo.toml`, `upstream-reports/performance/perf-gemm-001-apple-sme-unused/Cargo.toml`
+- `community` [no-cargo] sha `798f80eb698a824055eec3cef3f604a68382a870` manifests: (none)
+- `computegraph-rs` [active] sha `fae206379fac3db274877acbe57c8382d14a319c` manifests: `Cargo.toml`
+- `cpueinsum-benchmark` [no-cargo] sha `31ede10a6e8cc0aa9cc2be88bf8702744e923062` manifests: (none)
+- `cpueinsum-rs` [active] sha `b9ff16bc1ec3ee7cbab5441b98929d03adf41b60` manifests: `Cargo.toml`, `crates/cpueinsum-bench/Cargo.toml`, `crates/cpueinsum-blas/Cargo.toml`, `crates/cpueinsum-capi/Cargo.toml`, `crates/cpueinsum-replay/Cargo.toml`, `crates/cpueinsum/Cargo.toml`
+- `cubecl` [archived] sha `unknown` manifests: (none)
+- `cubek` [archived] sha `unknown` manifests: (none)
+- `docker-images` [no-cargo] sha `88d606335eea7495857bc1774d2a0e15556c61f1` manifests: (none)
+- `elem-simd-math-rs` [active] sha `691d72662c2de6646c400c695e231a823ac7a145` manifests: `Cargo.toml`
+- `hataori-rs` [active] sha `6f5a595afedc6de6a48c5b40ed4a71f360f72841` manifests: `Cargo.toml`, `adapters/tenferro/Cargo.toml`, `benchmarks/legacy-runner/Cargo.toml`, `crates/hataori-algorithms/Cargo.toml`, `crates/hataori-runtime-foundation/Cargo.toml`, `crates/hataori-runtime/Cargo.toml`
+- `hdf5-rt` [active] sha `bf09fe76a0c8584665ae5b63361096144f930304` manifests: `Cargo.toml`, `hdf5-types/Cargo.toml`, `hdf5/Cargo.toml`
+- `hostbuf-rs` [active] sha `f292eb08745875a32c47c574143ce5d58d18c517` manifests: `Cargo.toml`
+- `omeinsum-rs` [archived] sha `unknown` manifests: (none)
+- `pencil-benchmark` [active] sha `b8eeb9106855ff4d12dd9bf371c08ec90c5c40b0` manifests: `Cargo.toml`, `pbench/Cargo.toml`
+- `pencil-rs` [active] sha `26c11b0275b19c76314bd4e845537907de28d997` manifests: `Cargo.toml`, `crates/pencil-array/Cargo.toml`, `crates/pencil-fft/Cargo.toml`, `crates/pencil-fftw/Cargo.toml`, `crates/pencil-io/Cargo.toml`, `tools/downstream-check/Cargo.toml`
+- `quanticsgrids-rs` [active] sha `1eb22db6990cf70f99273a692e177c3d467cfbd4` manifests: `Cargo.toml`
+- `rsmpi-rt` [active] sha `f570422292ec9a902a24ef19588fcef47d14654b` manifests: `Cargo.toml`, `build-probe-mpi/Cargo.toml`, `derive-test/Cargo.toml`, `mpi-derive/Cargo.toml`, `mpi-native-sys/Cargo.toml`, `mpi-sys/Cargo.toml`
+- `strided-rs` [active] sha `c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f` manifests: `Cargo.toml`, `benchmarks/strided-491-mace-ab/Cargo.toml`, `strided-basic/Cargo.toml`, `strided-fused/Cargo.toml`, `strided-kernel/Cargo.toml`, `strided-multilinear/Cargo.toml`, `strided-nn/Cargo.toml`, `strided-perm/Cargo.toml`, `strided-traits/Cargo.toml`, `strided-view/Cargo.toml`
+- `strided-rs-benchmark-suite` [active] sha `f01d41d0308d17ca3b0f9f36d2ae3ee08a08ce8b` manifests: `Cargo.toml`, `benchmarks/strided_benchmarks/mace_layer1_ab/Cargo.toml`
+- `t4a-cuda-kernels` [active] sha `5a2f97a3964f29cabcdadcd7c32bfeb7c77396d9` manifests: `Cargo.toml`, `docs/benchmarks/kernel-parity/Cargo.toml`
+- `t4a-faer` [archived] sha `unknown` manifests: (none)
+- `t4a-gemm` [active] sha `38b76c330b275de77e3a685280c13058eb0e7a7e` manifests: `Cargo.toml`, `gemm-c32/Cargo.toml`, `gemm-c64/Cargo.toml`, `gemm-common/Cargo.toml`, `gemm-f16/Cargo.toml`, `gemm-f32/Cargo.toml`, `gemm-f64/Cargo.toml`, `gemm/Cargo.toml`
+- `t4a-gpu-backend` [active] sha `d9aca53fe2ba48e97e53d4c0d07ab0312b68325a` manifests: `Cargo.toml`, `crates/t4a-caching-core/Cargo.toml`, `crates/t4a-cuda-runtime/Cargo.toml`, `crates/t4a-hip-kernels/Cargo.toml`, `crates/t4a-hip-runtime/Cargo.toml`, `crates/t4a-hip-sys/Cargo.toml`, `crates/t4a-metal-runtime/Cargo.toml`, `crates/t4a-metal-sys/Cargo.toml`
+- `t4a-private-gemm-x86` [active] sha `13bb8a37824e28347d40e826bce24b8f451f689d` manifests: `Cargo.toml`
+- `tcontract-benchmark` [no-cargo] sha `f0d7836c02ab275540427854f447abfe7a839d04` manifests: (none)
+- `tcontract-rs` [active] sha `ba8d5b38c1c6db00c00627d281190533488e5266` manifests: `Cargo.toml`, `benchmarks/Cargo.toml`, `crates/t4a-cost/Cargo.toml`, `crates/t4a-desc/Cargo.toml`, `crates/tcontract-capi/Cargo.toml`, `crates/tcontract-dtype-gate/Cargo.toml`, `crates/tcontract-exec/Cargo.toml`, `crates/tcontract-kernel/Cargo.toml`, `crates/tcontract-testkit/Cargo.toml`, `crates/tcontract/Cargo.toml`, `experiments/avx512-ukr-asm/Cargo.toml`, `experiments/faer-item-width/Cargo.toml`, `experiments/faer-limit-sweep/Cargo.toml`, `experiments/neutral-dispatch/Cargo.toml`, `experiments/openblas-kernel/Cargo.toml`, `experiments/pool-close/Cargo.toml`, `experiments/rayon-entry/Cargo.toml`, `experiments/scatter-cost/Cargo.toml`, `experiments/three-engine-contract/Cargo.toml`, `experiments/unary-add/Cargo.toml`
+- `template-rs` [active] sha `97eeca242ae633cb126d956086064468a473686e` manifests: `Cargo.toml`, `crates/example/Cargo.toml`
+- `tenferro-benchmark` [active] sha `5a96e2c7a5ca2acd14e60dde2546252d89374a67` manifests: `Cargo.toml`, `mwe/cpu_followup/Cargo.toml`
+- `tenferro-einsum-benchmark` [active] sha `173805b7cb09f58bc758b8f956e8ff4236306ba6` manifests: `Cargo.toml`
+- `tenferro-examples` [active] sha `d121afaab13966be1eec85e26a0fbb778128eb40` manifests: `Cargo.toml`, `crates/sciml-kit/Cargo.toml`, `examples/deeponet/Cargo.toml`, `examples/fno-burgers/Cargo.toml`, `examples/indexed-matvec/Cargo.toml`, `examples/ipt-dmft/Cargo.toml`, `examples/kdv-pinn/Cargo.toml`, `examples/neural-ode/Cargo.toml`, `examples/nonlinear-pinn/Cargo.toml`, `examples/nqs-rbm/Cargo.toml`, `examples/pinn-gauss-newton/Cargo.toml`
+- `tenferro-paper` [no-cargo] sha `86a425bdf4f7088e3f0e84628a59d56758be7268` manifests: (none)
+- `tenferro-rs` [active] sha `de7f9bdebb37a3cd8e5e62d95e13f78b63461076` manifests: `Cargo.toml`, `crates/cbrng/Cargo.toml`, `crates/tenferro-ad/Cargo.toml`, `crates/tenferro-core-ops/Cargo.toml`, `crates/tenferro-cpu-basic/Cargo.toml`, `crates/tenferro-cpu-fused/Cargo.toml`, `crates/tenferro-cpu/Cargo.toml`, `crates/tenferro-einsum/Cargo.toml`, `crates/tenferro-fft/Cargo.toml`, `crates/tenferro-gpu/Cargo.toml`, `crates/tenferro-hdf5/Cargo.toml`, `crates/tenferro-internal-cpu-kernels/Cargo.toml`, `crates/tenferro-internal-extension-macros/Cargo.toml`, `crates/tenferro-internal-ops/Cargo.toml`, `crates/tenferro-linalg/Cargo.toml`, `crates/tenferro-mpi-capi/Cargo.toml`, `crates/tenferro-mpi/Cargo.toml`, `crates/tenferro-runtime/Cargo.toml`, `crates/tenferro-tensor-core/Cargo.toml`, `crates/tenferro-tensor/Cargo.toml`, `crates/tenferro-xla/Cargo.toml`, `docs/tutorial-code/Cargo.toml`, `ext/experiments/bf16-proof/Cargo.toml`, `ext/experiments/df64-proof/Cargo.toml`, `ext/experiments/scalar-consumer-algorithm/Cargo.toml`, `ext/experiments/scalar-consumer-application/Cargo.toml`, `ext/proofs/split-ranges/Cargo.toml`, `ext/sparse/Cargo.toml`, `ext/tropical/Cargo.toml`, `scripts/size-probe/Cargo.toml`, `tests/fixtures/extension-authoring/Cargo.toml`
+- `tenferro-sci-benchmark` [active] sha `e05d7ebf8a96ef590e17b2a6b8fda42e76498fc3` manifests: `src/arms/lambert_w/Cargo.toml`, `src/arms/libm/Cargo.toml`, `src/arms/puruspe/Cargo.toml`, `src/arms/russell_lab/Cargo.toml`, `src/arms/scirs2-special/Cargo.toml`, `src/arms/specials/Cargo.toml`, `src/harness/Cargo.toml`, `tests/mapping-controls/Cargo.toml`
+- `tenferro-sci-rs` [active] sha `cea341edbab517a41e32fdfa2a742bb18a5ecc9c` manifests: `Cargo.toml`, `crates/tenferro-gpu-smoke/Cargo.toml`, `crates/tenferro-krylov/Cargo.toml`, `crates/tenferro-special/Cargo.toml`, `crates/tsci-integrate/Cargo.toml`, `crates/tsci-interpolate/Cargo.toml`, `crates/tsci-optimize/Cargo.toml`, `crates/tsci-specials/Cargo.toml`
+- `tensor-ad-oracles` [no-cargo] sha `8a4f95cdc1dad65f2ca90ea0fd03ffbb2da3b3bc` manifests: (none)
+- `tensor4all-agent-rules` [no-cargo] sha `ec53a5d09d656958ca01564d2a34ad3932144ea8` manifests: (none)
+- `tensor4all-benchmark` [active] sha `771235a6df094e97051120b03026a6b643527e8d` manifests: `Cargo.toml`
+- `tensor4all-meta` [no-cargo] sha `cea311dd6cce61bd9e7bf9b2b5458e11b2bbdaab` manifests: (none)
+- `tensor4all-rs` [active] sha `c4045e2a07f36e4707936629e8550ac87259f773` manifests: `Cargo.toml`, `benchmarks/rust/Cargo.toml`, `crates/tensor4all-aci/Cargo.toml`, `crates/tensor4all-capi/Cargo.toml`, `crates/tensor4all-core/Cargo.toml`, `crates/tensor4all-hdf5/Cargo.toml`, `crates/tensor4all-interpolativeqtt/Cargo.toml`, `crates/tensor4all-itensorlike/Cargo.toml`, `crates/tensor4all-partitionedtreetn/Cargo.toml`, `crates/tensor4all-py/Cargo.toml`, `crates/tensor4all-quanticstci/Cargo.toml`, `crates/tensor4all-quanticstransform/Cargo.toml`, `crates/tensor4all-simplett/Cargo.toml`, `crates/tensor4all-tensorbackend/Cargo.toml`, `crates/tensor4all-tensorci/Cargo.toml`, `crates/tensor4all-treeaci/Cargo.toml`, `crates/tensor4all-treersi/Cargo.toml`, `crates/tensor4all-treetci/Cargo.toml`, `crates/tensor4all-treetn/Cargo.toml`, `docs/book-tests/Cargo.toml`, `docs/tutorial-code/Cargo.toml`, `tests/feature-configurations/core-backend-cuda/Cargo.toml`, `tests/feature-configurations/explicit-only/Cargo.toml`, `tools/api-dump/Cargo.toml`, `tools/library-panic-audit/Cargo.toml`, `xtask/Cargo.toml`
+- `tensor4all.github.io` [no-cargo] sha `f6296638cde48cbe282355282515970a7a182aaf` manifests: (none)
+- `threadteam-rs` [active] sha `daacabc56660a464811ff0c502286b122ddc46e6` manifests: `Cargo.toml`
+- `tidu-rs` [active] sha `f77654422f6a3017aaaf813b2fe4069af2248c8b` manifests: `Cargo.toml`
+- `tlinalg-benchmark` [no-cargo] sha `6ab52a29369d5fd79318a4aedb1679d66c353da9` manifests: (none)
+- `tlinalg-blas-rs` [archived] sha `unknown` manifests: (none)
+- `tlinalg-rs` [active] sha `68d84a80f7aad8f35bf326b7b29e79b778db2a58` manifests: `Cargo.toml`, `crates/tlinalg-bench/Cargo.toml`, `crates/tlinalg-blas/Cargo.toml`, `crates/tlinalg-capi/Cargo.toml`, `crates/tlinalg-gpu/Cargo.toml`, `crates/tlinalg-parity/Cargo.toml`, `crates/tlinalg-testkit/Cargo.toml`, `crates/tlinalg/Cargo.toml`
+- `xfac` [no-cargo] sha `659758a74615597b4bc4b1ef05834c1d085346e1` manifests: (none)

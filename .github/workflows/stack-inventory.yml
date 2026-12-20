@@ -1,0 +1,32 @@
+name: stack inventory
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/stack/**"
+      - "scripts/test-stack-inventory.py"
+      - "scripts/fixtures/stack/**"
+      - "scripts/single_versions/**"
+      - "stack/workspaces.json"
+      - ".github/workflows/stack-inventory.yml"
+  pull_request:
+    paths:
+      - "scripts/stack/**"
+      - "scripts/test-stack-inventory.py"
+      - "scripts/fixtures/stack/**"
+      - "scripts/single_versions/**"
+      - "stack/workspaces.json"
+      - ".github/workflows/stack-inventory.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: offline inventory tests (stdlib, fixtures, no GitHub)
+        run: python3 scripts/test-stack-inventory.py

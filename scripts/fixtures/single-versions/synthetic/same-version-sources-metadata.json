@@ -1,0 +1,89 @@
+{
+  "packages": [
+    {
+      "dependencies": [
+        {
+          "kind": null,
+          "name": "dup",
+          "path": null,
+          "rename": null,
+          "req": "^1.0"
+        },
+        {
+          "kind": null,
+          "name": "dup",
+          "path": null,
+          "rename": null,
+          "req": "*"
+        }
+      ],
+      "id": "/fx/samesource/a#a@1.0.0",
+      "manifest_path": "/fx/samesource/a/Cargo.toml",
+      "name": "a",
+      "source": null,
+      "version": "1.0.0"
+    },
+    {
+      "dependencies": [],
+      "id": "registry+https://example.invalid/index#dup@1.0.0",
+      "manifest_path": null,
+      "name": "dup",
+      "source": "registry+https://example.invalid/index",
+      "version": "1.0.0"
+    },
+    {
+      "dependencies": [],
+      "id": "git+https://example.invalid/dup#deadbeef#dup@1.0.0",
+      "manifest_path": null,
+      "name": "dup",
+      "source": "git+https://example.invalid/dup#deadbeef",
+      "version": "1.0.0"
+    }
+  ],
+  "resolve": {
+    "nodes": [
+      {
+        "dependencies": [
+          "registry+https://example.invalid/index#dup@1.0.0",
+          "git+https://example.invalid/dup#deadbeef#dup@1.0.0"
+        ],
+        "deps": [
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "dup",
+            "pkg": "registry+https://example.invalid/index#dup@1.0.0"
+          },
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "dup",
+            "pkg": "git+https://example.invalid/dup#deadbeef#dup@1.0.0"
+          }
+        ],
+        "id": "/fx/samesource/a#a@1.0.0"
+      },
+      {
+        "dependencies": [],
+        "deps": [],
+        "id": "registry+https://example.invalid/index#dup@1.0.0"
+      },
+      {
+        "dependencies": [],
+        "deps": [],
+        "id": "git+https://example.invalid/dup#deadbeef#dup@1.0.0"
+      }
+    ]
+  },
+  "workspace_members": [
+    "/fx/samesource/a#a@1.0.0"
+  ]
+}

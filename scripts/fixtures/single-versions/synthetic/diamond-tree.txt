@@ -1,0 +1,5 @@
+0a v1.0.0 (/fx/diamond/a)
+1b v1.0.0 (/fx/diamond/b)
+2d v1.0.0 (/fx/diamond/d)
+1c v1.0.0 (/fx/diamond/c)
+2d v1.0.0 (/fx/diamond/d) (*)

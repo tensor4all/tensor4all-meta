@@ -1,0 +1,89 @@
+{
+  "packages": [
+    {
+      "dependencies": [
+        {
+          "kind": null,
+          "name": "colmat",
+          "path": "/fx/alias/colmat-new",
+          "rename": "faer",
+          "req": "^0.37"
+        },
+        {
+          "kind": null,
+          "name": "colmat",
+          "path": "/fx/alias/colmat-old",
+          "rename": null,
+          "req": "^0.36"
+        }
+      ],
+      "id": "/fx/alias/a#a@1.0.0",
+      "manifest_path": "/fx/alias/a/Cargo.toml",
+      "name": "a",
+      "source": null,
+      "version": "1.0.0"
+    },
+    {
+      "dependencies": [],
+      "id": "/fx/alias/colmat-new#colmat@0.37.0",
+      "manifest_path": "/fx/alias/colmat-new/Cargo.toml",
+      "name": "colmat",
+      "source": null,
+      "version": "0.37.0"
+    },
+    {
+      "dependencies": [],
+      "id": "/fx/alias/colmat-old#colmat@0.36.0",
+      "manifest_path": "/fx/alias/colmat-old/Cargo.toml",
+      "name": "colmat",
+      "source": null,
+      "version": "0.36.0"
+    }
+  ],
+  "resolve": {
+    "nodes": [
+      {
+        "dependencies": [
+          "/fx/alias/colmat-new#colmat@0.37.0",
+          "/fx/alias/colmat-old#colmat@0.36.0"
+        ],
+        "deps": [
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "faer",
+            "pkg": "/fx/alias/colmat-new#colmat@0.37.0"
+          },
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "colmat",
+            "pkg": "/fx/alias/colmat-old#colmat@0.36.0"
+          }
+        ],
+        "id": "/fx/alias/a#a@1.0.0"
+      },
+      {
+        "dependencies": [],
+        "deps": [],
+        "id": "/fx/alias/colmat-new#colmat@0.37.0"
+      },
+      {
+        "dependencies": [],
+        "deps": [],
+        "id": "/fx/alias/colmat-old#colmat@0.36.0"
+      }
+    ]
+  },
+  "workspace_members": [
+    "/fx/alias/a#a@1.0.0"
+  ]
+}

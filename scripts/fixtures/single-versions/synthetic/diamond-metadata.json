@@ -1,0 +1,144 @@
+{
+  "packages": [
+    {
+      "dependencies": [
+        {
+          "kind": null,
+          "name": "b",
+          "path": "/fx/diamond/b",
+          "rename": null,
+          "req": "^1.0"
+        },
+        {
+          "kind": null,
+          "name": "c",
+          "path": "/fx/diamond/c",
+          "rename": null,
+          "req": "^1.0"
+        }
+      ],
+      "id": "/fx/diamond/a#a@1.0.0",
+      "manifest_path": "/fx/diamond/a/Cargo.toml",
+      "name": "a",
+      "source": null,
+      "version": "1.0.0"
+    },
+    {
+      "dependencies": [
+        {
+          "kind": null,
+          "name": "d",
+          "path": "/fx/diamond/d",
+          "rename": null,
+          "req": "^1.0"
+        }
+      ],
+      "id": "/fx/diamond/b#b@1.0.0",
+      "manifest_path": "/fx/diamond/b/Cargo.toml",
+      "name": "b",
+      "source": null,
+      "version": "1.0.0"
+    },
+    {
+      "dependencies": [
+        {
+          "kind": null,
+          "name": "d",
+          "path": "/fx/diamond/d",
+          "rename": null,
+          "req": "^1.0"
+        }
+      ],
+      "id": "/fx/diamond/c#c@1.0.0",
+      "manifest_path": "/fx/diamond/c/Cargo.toml",
+      "name": "c",
+      "source": null,
+      "version": "1.0.0"
+    },
+    {
+      "dependencies": [],
+      "id": "/fx/diamond/d#d@1.0.0",
+      "manifest_path": "/fx/diamond/d/Cargo.toml",
+      "name": "d",
+      "source": null,
+      "version": "1.0.0"
+    }
+  ],
+  "resolve": {
+    "nodes": [
+      {
+        "dependencies": [
+          "/fx/diamond/b#b@1.0.0",
+          "/fx/diamond/c#c@1.0.0"
+        ],
+        "deps": [
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "b",
+            "pkg": "/fx/diamond/b#b@1.0.0"
+          },
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "c",
+            "pkg": "/fx/diamond/c#c@1.0.0"
+          }
+        ],
+        "id": "/fx/diamond/a#a@1.0.0"
+      },
+      {
+        "dependencies": [
+          "/fx/diamond/d#d@1.0.0"
+        ],
+        "deps": [
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "d",
+            "pkg": "/fx/diamond/d#d@1.0.0"
+          }
+        ],
+        "id": "/fx/diamond/b#b@1.0.0"
+      },
+      {
+        "dependencies": [
+          "/fx/diamond/d#d@1.0.0"
+        ],
+        "deps": [
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "d",
+            "pkg": "/fx/diamond/d#d@1.0.0"
+          }
+        ],
+        "id": "/fx/diamond/c#c@1.0.0"
+      },
+      {
+        "dependencies": [],
+        "deps": [],
+        "id": "/fx/diamond/d#d@1.0.0"
+      }
+    ]
+  },
+  "workspace_members": [
+    "/fx/diamond/a#a@1.0.0"
+  ]
+}

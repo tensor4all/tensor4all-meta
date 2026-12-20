@@ -1,0 +1,4894 @@
+{
+  "ambiguous_ownership": [
+    {
+      "name": "colmat-traits",
+      "owners": [
+        {
+          "manifest": "Cargo.toml",
+          "repo": "colmat-next-rs"
+        },
+        {
+          "manifest": "Cargo.toml",
+          "repo": "colmat-rs"
+        }
+      ]
+    },
+    {
+      "name": "tenferro-einsum-benchmark",
+      "owners": [
+        {
+          "manifest": "Cargo.toml",
+          "repo": "tenferro-benchmark"
+        },
+        {
+          "manifest": "Cargo.toml",
+          "repo": "tenferro-einsum-benchmark"
+        }
+      ]
+    }
+  ],
+  "complete": true,
+  "content_digest": "sha256:74c0e4243369f165edb4522f0d4c5d06a57f46e4b1a491060ac697dcf65a334f",
+  "coverage_percent": 100,
+  "exclusions": [
+    {
+      "path": "ci/evo2/smoke/Cargo.toml",
+      "reason": "CI smoke fixture workspace",
+      "repo": "colmat-benchmark"
+    },
+    {
+      "path": "data/probes/20261018-owned-copy/Cargo.toml",
+      "reason": "historical benchmark evidence probe",
+      "repo": "colmat-benchmark"
+    },
+    {
+      "path": "driver-bench/colmat-next/Cargo.toml",
+      "reason": "benchmark driver copy workspace",
+      "repo": "colmat-benchmark"
+    },
+    {
+      "path": "driver-bench/colmat-rs/Cargo.toml",
+      "reason": "benchmark driver copy workspace",
+      "repo": "colmat-benchmark"
+    },
+    {
+      "path": "fbench/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "colmat-benchmark"
+    },
+    {
+      "path": "crates/colmat-base/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "colmat-next-rs"
+    },
+    {
+      "path": "crates/colmat-core/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "colmat-next-rs"
+    },
+    {
+      "path": "crates/colmat-kernels/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "colmat-next-rs"
+    },
+    {
+      "path": "crates/colmat-lapack/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "colmat-next-rs"
+    },
+    {
+      "path": "crates/colmat-primitives/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "colmat-next-rs"
+    },
+    {
+      "path": "crates/colmat-traits/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "colmat-next-rs"
+    },
+    {
+      "path": "parity/llt/colmat-rs/Cargo.toml",
+      "reason": "parity or benchmark probe workspace",
+      "repo": "colmat-next-rs"
+    },
+    {
+      "path": "parity/lu/colmat-rs/Cargo.toml",
+      "reason": "parity or benchmark probe workspace",
+      "repo": "colmat-next-rs"
+    },
+    {
+      "path": "probes/f2/colmat-rs/Cargo.toml",
+      "reason": "parity or benchmark probe workspace",
+      "repo": "colmat-next-rs"
+    },
+    {
+      "path": "docs/worklogs/evidence/2026-11-11-eigh-merge-phases/probe/Cargo.toml",
+      "reason": "historical work-log evidence probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "docs/worklogs/evidence/2026-11-11-eigh-secular-root-split/probe/Cargo.toml",
+      "reason": "historical work-log evidence probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "docs/worklogs/evidence/2026-11-12-eigh-mkl-evo2/probe/Cargo.toml",
+      "reason": "historical work-log evidence probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "docs/worklogs/evidence/2026-11-12-lu-mkl-evo2/probe/Cargo.toml",
+      "reason": "historical work-log evidence probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "docs/worklogs/evidence/2026-12-19-lahqr-shiftcolumn-inline-285/Cargo.toml",
+      "reason": "historical work-log evidence probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "docs/worklogs/evidence/2026-12-19-lahqr-shiftcolumn-inline-285/lahqr390/Cargo.toml",
+      "reason": "historical work-log evidence probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "eigen-bench-setup/Cargo.toml",
+      "reason": "benchmark setup probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "faer-ffi/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "faer-macros/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "faer-no-std-test/Cargo.toml",
+      "reason": "no_std test probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "faer-traits/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "faer/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-001-full-piv-lu-lane-tie/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-002-partial-svd-residual/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-003-evd-clamp-grows-with-n/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-004-svd-dc-secular-stagnation/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-005-svd-values-only-zero-subproblem/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-006-lblt-reconstruct-diag/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-007-col-piv-qr-zero-nan/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-008-norm-l2-strided-range/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-009-gevd-reused-output-buffer/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-010-partial-piv-lu-zero-column-nan/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-011-svd-lstsq-zero-singular-value-nan/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-012-svd-full-u-stale-buffer/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-013-evd-2x2-overflow/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-014-trsv-subnormal-pivot/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-015-evd-empty-scratch/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-016-pivoted-llt-rank-exit/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-017-tridiag-evd-range/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-018-lblt-stale-subdiag/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-019-pivoted-llt-zero-matrix/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-020-complex-recip-subnormal/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-021-tridiag-evd-empty-complex/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-022-svd-scratch-too-small/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-023-svd-merge-rotation-nonorthogonal-v/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-024-tridiag-qr-spectrum-accuracy/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-025-evd-norm-sum-overflow/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-026-svd-qr-two-by-two-no-convergence/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-027-qr-near-dependent-column-skip/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-028-sparse-lu-numeric-singular/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-029-evd-input-not-scaled/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-030-real-schur-aed-sort-hang/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-031-real-evd-pair-clamp/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-032-real-evd-defective-double-eigenvalue/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-033-complex-jacobi-rotg-zero-q/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-034-jacobi-right-2x2-conjugate/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-035-lsmr-abs-tolerance-ignored/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-036-gevd-hessenberg-clear-wrong-rectangle/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-037-partial-svd-small-shape/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-038-gevd-repeated-complex-pair-nan/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-039-norm-max-ignores-nan/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-040-stats-negative-output-stride/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-041-zst-capacity-panic/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-042-lu-perf-warn-row-major/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-043-fx128-simd-lanes-mix-elements/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-044-fx128-matmul-panics/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-045-self-adjoint-evd-subnormal-range/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-046-norm-l2-contiguous-range/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-047-qr-underflow-reflector/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-048-thin-svd-input-range/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-049-gevd-1x1-pair-normalization/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-050-qr-half-max-overflow/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-051-mat-resize-panic-double-drop/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-052-zip-triangular-underflow/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/faer-053-llt-dynamic-regularization/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/gemm-001-per-call-allocation/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/gemm-x86-001-diag-negative-stride/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/performance/perf-faer-001-qr-row-major/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/performance/perf-faer-002-trsm-aliased-rhs/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "upstream-reports/performance/perf-gemm-001-apple-sme-unused/Cargo.toml",
+      "reason": "historical upstream report reproduction probe",
+      "repo": "colmat-rs"
+    },
+    {
+      "path": "crates/cpueinsum-bench/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "cpueinsum-rs"
+    },
+    {
+      "path": "crates/cpueinsum-blas/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "cpueinsum-rs"
+    },
+    {
+      "path": "crates/cpueinsum-capi/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "cpueinsum-rs"
+    },
+    {
+      "path": "crates/cpueinsum-replay/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "cpueinsum-rs"
+    },
+    {
+      "path": "crates/cpueinsum/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "cpueinsum-rs"
+    },
+    {
+      "path": "adapters/tenferro/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "hataori-rs"
+    },
+    {
+      "path": "benchmarks/legacy-runner/Cargo.toml",
+      "reason": "benchmark helper or probe workspace",
+      "repo": "hataori-rs"
+    },
+    {
+      "path": "crates/hataori-algorithms/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "hataori-rs"
+    },
+    {
+      "path": "crates/hataori-runtime-foundation/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "hataori-rs"
+    },
+    {
+      "path": "crates/hataori-runtime/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "hataori-rs"
+    },
+    {
+      "path": "hdf5-types/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "hdf5-rt"
+    },
+    {
+      "path": "hdf5/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "hdf5-rt"
+    },
+    {
+      "path": "pbench/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "pencil-benchmark"
+    },
+    {
+      "path": "crates/pencil-array/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "pencil-rs"
+    },
+    {
+      "path": "crates/pencil-fft/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "pencil-rs"
+    },
+    {
+      "path": "crates/pencil-fftw/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "pencil-rs"
+    },
+    {
+      "path": "crates/pencil-io/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "pencil-rs"
+    },
+    {
+      "path": "build-probe-mpi/Cargo.toml",
+      "reason": "reviewed exclusion: metadata probe could not resolve in isolated checkout",
+      "repo": "rsmpi-rt"
+    },
+    {
+      "path": "derive-test/Cargo.toml",
+      "reason": "reviewed exclusion: metadata probe could not resolve in isolated checkout",
+      "repo": "rsmpi-rt"
+    },
+    {
+      "path": "mpi-derive/Cargo.toml",
+      "reason": "reviewed exclusion: metadata probe could not resolve in isolated checkout",
+      "repo": "rsmpi-rt"
+    },
+    {
+      "path": "mpi-native-sys/Cargo.toml",
+      "reason": "reviewed exclusion: metadata probe could not resolve in isolated checkout",
+      "repo": "rsmpi-rt"
+    },
+    {
+      "path": "mpi-sys/Cargo.toml",
+      "reason": "reviewed exclusion: metadata probe could not resolve in isolated checkout",
+      "repo": "rsmpi-rt"
+    },
+    {
+      "path": "benchmarks/strided-491-mace-ab/Cargo.toml",
+      "reason": "benchmark helper or probe workspace",
+      "repo": "strided-rs"
+    },
+    {
+      "path": "strided-basic/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "strided-rs"
+    },
+    {
+      "path": "strided-fused/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "strided-rs"
+    },
+    {
+      "path": "strided-kernel/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "strided-rs"
+    },
+    {
+      "path": "strided-multilinear/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "strided-rs"
+    },
+    {
+      "path": "strided-nn/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "strided-rs"
+    },
+    {
+      "path": "strided-perm/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "strided-rs"
+    },
+    {
+      "path": "strided-traits/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "strided-rs"
+    },
+    {
+      "path": "strided-view/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "strided-rs"
+    },
+    {
+      "path": "benchmarks/strided_benchmarks/mace_layer1_ab/Cargo.toml",
+      "reason": "benchmark helper or probe workspace",
+      "repo": "strided-rs-benchmark-suite"
+    },
+    {
+      "path": "docs/benchmarks/kernel-parity/Cargo.toml",
+      "reason": "reviewed exclusion: metadata probe could not resolve in isolated checkout",
+      "repo": "t4a-cuda-kernels"
+    },
+    {
+      "path": "gemm-c32/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gemm"
+    },
+    {
+      "path": "gemm-c64/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gemm"
+    },
+    {
+      "path": "gemm-common/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gemm"
+    },
+    {
+      "path": "gemm-f16/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gemm"
+    },
+    {
+      "path": "gemm-f32/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gemm"
+    },
+    {
+      "path": "gemm-f64/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gemm"
+    },
+    {
+      "path": "gemm/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gemm"
+    },
+    {
+      "path": "crates/t4a-caching-core/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gpu-backend"
+    },
+    {
+      "path": "crates/t4a-cuda-runtime/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gpu-backend"
+    },
+    {
+      "path": "crates/t4a-hip-kernels/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gpu-backend"
+    },
+    {
+      "path": "crates/t4a-hip-runtime/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gpu-backend"
+    },
+    {
+      "path": "crates/t4a-hip-sys/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gpu-backend"
+    },
+    {
+      "path": "crates/t4a-metal-runtime/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gpu-backend"
+    },
+    {
+      "path": "crates/t4a-metal-sys/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "t4a-gpu-backend"
+    },
+    {
+      "path": "benchmarks/Cargo.toml",
+      "reason": "benchmark helper or probe workspace",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "crates/t4a-cost/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "crates/t4a-desc/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "crates/tcontract-capi/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "crates/tcontract-dtype-gate/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "crates/tcontract-exec/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "crates/tcontract-kernel/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "crates/tcontract-testkit/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "crates/tcontract/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "experiments/avx512-ukr-asm/Cargo.toml",
+      "reason": "experiment workspace (not a product root)",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "experiments/faer-item-width/Cargo.toml",
+      "reason": "experiment workspace (not a product root)",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "experiments/faer-limit-sweep/Cargo.toml",
+      "reason": "experiment workspace (not a product root)",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "experiments/neutral-dispatch/Cargo.toml",
+      "reason": "experiment workspace (not a product root)",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "experiments/openblas-kernel/Cargo.toml",
+      "reason": "experiment workspace (not a product root)",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "experiments/pool-close/Cargo.toml",
+      "reason": "experiment workspace (not a product root)",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "experiments/rayon-entry/Cargo.toml",
+      "reason": "experiment workspace (not a product root)",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "experiments/scatter-cost/Cargo.toml",
+      "reason": "experiment workspace (not a product root)",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "experiments/three-engine-contract/Cargo.toml",
+      "reason": "experiment workspace (not a product root)",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "experiments/unary-add/Cargo.toml",
+      "reason": "experiment workspace (not a product root)",
+      "repo": "tcontract-rs"
+    },
+    {
+      "path": "crates/example/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "template-rs"
+    },
+    {
+      "path": "mwe/cpu_followup/Cargo.toml",
+      "reason": "reviewed exclusion: metadata probe could not resolve in isolated checkout",
+      "repo": "tenferro-benchmark"
+    },
+    {
+      "path": "crates/sciml-kit/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-examples"
+    },
+    {
+      "path": "examples/deeponet/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-examples"
+    },
+    {
+      "path": "examples/fno-burgers/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-examples"
+    },
+    {
+      "path": "examples/indexed-matvec/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-examples"
+    },
+    {
+      "path": "examples/ipt-dmft/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-examples"
+    },
+    {
+      "path": "examples/kdv-pinn/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-examples"
+    },
+    {
+      "path": "examples/neural-ode/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-examples"
+    },
+    {
+      "path": "examples/nonlinear-pinn/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-examples"
+    },
+    {
+      "path": "examples/nqs-rbm/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-examples"
+    },
+    {
+      "path": "examples/pinn-gauss-newton/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-examples"
+    },
+    {
+      "path": "crates/cbrng/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-ad/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-core-ops/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-cpu-basic/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-cpu-fused/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-cpu/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-einsum/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-fft/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-gpu/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-hdf5/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-internal-cpu-kernels/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-internal-extension-macros/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-internal-ops/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-linalg/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-mpi-capi/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-mpi/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-runtime/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-tensor-core/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-tensor/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "crates/tenferro-xla/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "docs/tutorial-code/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "ext/experiments/bf16-proof/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "ext/experiments/df64-proof/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "ext/experiments/scalar-consumer-algorithm/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "ext/experiments/scalar-consumer-application/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "ext/proofs/split-ranges/Cargo.toml",
+      "reason": "workspace member of root workspace",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "scripts/size-probe/Cargo.toml",
+      "reason": "size probe workspace",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "tests/fixtures/extension-authoring/Cargo.toml",
+      "reason": "generated fixture workspace",
+      "repo": "tenferro-rs"
+    },
+    {
+      "path": "src/arms/lambert_w/Cargo.toml",
+      "reason": "benchmark arm or harness workspace",
+      "repo": "tenferro-sci-benchmark"
+    },
+    {
+      "path": "src/arms/libm/Cargo.toml",
+      "reason": "benchmark arm or harness workspace",
+      "repo": "tenferro-sci-benchmark"
+    },
+    {
+      "path": "src/arms/puruspe/Cargo.toml",
+      "reason": "benchmark arm or harness workspace",
+      "repo": "tenferro-sci-benchmark"
+    },
+    {
+      "path": "src/arms/russell_lab/Cargo.toml",
+      "reason": "benchmark arm or harness workspace",
+      "repo": "tenferro-sci-benchmark"
+    },
+    {
+      "path": "src/arms/scirs2-special/Cargo.toml",
+      "reason": "benchmark arm or harness workspace",
+      "repo": "tenferro-sci-benchmark"
+    },
+    {
+      "path": "src/arms/specials/Cargo.toml",
+      "reason": "benchmark arm or harness workspace",
+      "repo": "tenferro-sci-benchmark"
+    },
+    {
+      "path": "src/harness/Cargo.toml",
+      "reason": "benchmark arm or harness workspace",
+      "repo": "tenferro-sci-benchmark"
+    },
+    {
+      "path": "tests/mapping-controls/Cargo.toml",
+      "reason": "benchmark arm or harness workspace",
+      "repo": "tenferro-sci-benchmark"
+    },
+    {
+      "path": "crates/tenferro-gpu-smoke/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-sci-rs"
+    },
+    {
+      "path": "crates/tenferro-krylov/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-sci-rs"
+    },
+    {
+      "path": "crates/tenferro-special/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-sci-rs"
+    },
+    {
+      "path": "crates/tsci-integrate/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-sci-rs"
+    },
+    {
+      "path": "crates/tsci-interpolate/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-sci-rs"
+    },
+    {
+      "path": "crates/tsci-optimize/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-sci-rs"
+    },
+    {
+      "path": "crates/tsci-specials/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tenferro-sci-rs"
+    },
+    {
+      "path": "benchmarks/rust/Cargo.toml",
+      "reason": "benchmark helper or probe workspace",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-aci/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-capi/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-core/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-hdf5/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-interpolativeqtt/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-itensorlike/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-partitionedtreetn/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-quanticstci/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-quanticstransform/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-simplett/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-tensorbackend/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-tensorci/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-treeaci/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-treersi/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-treetci/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tensor4all-treetn/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "docs/book-tests/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "docs/tutorial-code/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "tools/api-dump/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "tools/library-panic-audit/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "xtask/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tensor4all-rs"
+    },
+    {
+      "path": "crates/tlinalg-bench/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tlinalg-rs"
+    },
+    {
+      "path": "crates/tlinalg-blas/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tlinalg-rs"
+    },
+    {
+      "path": "crates/tlinalg-capi/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tlinalg-rs"
+    },
+    {
+      "path": "crates/tlinalg-gpu/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tlinalg-rs"
+    },
+    {
+      "path": "crates/tlinalg-parity/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tlinalg-rs"
+    },
+    {
+      "path": "crates/tlinalg-testkit/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tlinalg-rs"
+    },
+    {
+      "path": "crates/tlinalg/Cargo.toml",
+      "reason": "workspace member of Cargo.toml",
+      "repo": "tlinalg-rs"
+    }
+  ],
+  "historical_names": [],
+  "organization": "tensor4all",
+  "packages": [
+    {
+      "historical": false,
+      "manifest": "tools/api-dump/Cargo.toml",
+      "name": "api-dump",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "docs/book-tests/Cargo.toml",
+      "name": "book-tests",
+      "publishable": false,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "build-probe-mpi/Cargo.toml",
+      "name": "build-probe-mpi",
+      "publishable": true,
+      "repo": "rsmpi-rt",
+      "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+      "version": "0.1.6"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/cbrng/Cargo.toml",
+      "name": "cbrng",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.0"
+    },
+    {
+      "historical": false,
+      "manifest": "faer/Cargo.toml",
+      "name": "colmat",
+      "publishable": true,
+      "repo": "colmat-rs",
+      "sha": "eaa613cc0d7001742d7e2ae053f2e42dcc994712",
+      "version": "0.37.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/colmat-base/Cargo.toml",
+      "name": "colmat-base",
+      "publishable": false,
+      "repo": "colmat-next-rs",
+      "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/colmat-core/Cargo.toml",
+      "name": "colmat-core",
+      "publishable": false,
+      "repo": "colmat-next-rs",
+      "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/colmat-kernels/Cargo.toml",
+      "name": "colmat-kernels",
+      "publishable": false,
+      "repo": "colmat-next-rs",
+      "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/colmat-lapack/Cargo.toml",
+      "name": "colmat-lapack",
+      "publishable": false,
+      "repo": "colmat-next-rs",
+      "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/colmat-primitives/Cargo.toml",
+      "name": "colmat-primitives",
+      "publishable": false,
+      "repo": "colmat-next-rs",
+      "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/colmat-traits/Cargo.toml",
+      "name": "colmat-traits",
+      "publishable": false,
+      "repo": "colmat-next-rs",
+      "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "faer-traits/Cargo.toml",
+      "name": "colmat-traits",
+      "publishable": true,
+      "repo": "colmat-rs",
+      "sha": "eaa613cc0d7001742d7e2ae053f2e42dcc994712",
+      "version": "0.26.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "computegraph",
+      "publishable": true,
+      "repo": "computegraph-rs",
+      "sha": "fae206379fac3db274877acbe57c8382d14a319c",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "tests/feature-configurations/core-backend-cuda/Cargo.toml",
+      "name": "core-backend-cuda-config-check",
+      "publishable": false,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/cpueinsum/Cargo.toml",
+      "name": "cpueinsum",
+      "publishable": true,
+      "repo": "cpueinsum-rs",
+      "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60",
+      "version": "0.21.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/cpueinsum-bench/Cargo.toml",
+      "name": "cpueinsum-bench",
+      "publishable": false,
+      "repo": "cpueinsum-rs",
+      "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60",
+      "version": "0.21.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/cpueinsum-blas/Cargo.toml",
+      "name": "cpueinsum-blas",
+      "publishable": true,
+      "repo": "cpueinsum-rs",
+      "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60",
+      "version": "0.21.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/cpueinsum-capi/Cargo.toml",
+      "name": "cpueinsum-capi",
+      "publishable": false,
+      "repo": "cpueinsum-rs",
+      "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60",
+      "version": "0.21.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/cpueinsum-replay/Cargo.toml",
+      "name": "cpueinsum-replay",
+      "publishable": false,
+      "repo": "cpueinsum-rs",
+      "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60",
+      "version": "0.21.0"
+    },
+    {
+      "historical": false,
+      "manifest": "examples/deeponet/Cargo.toml",
+      "name": "deeponet",
+      "publishable": false,
+      "repo": "tenferro-examples",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "derive-test/Cargo.toml",
+      "name": "derive-test",
+      "publishable": false,
+      "repo": "rsmpi-rt",
+      "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+      "version": "0.1.1"
+    },
+    {
+      "historical": false,
+      "manifest": "tools/downstream-check/Cargo.toml",
+      "name": "downstream-check",
+      "publishable": false,
+      "repo": "pencil-rs",
+      "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "elem-simd-math",
+      "publishable": true,
+      "repo": "elem-simd-math-rs",
+      "sha": "691d72662c2de6646c400c695e231a823ac7a145",
+      "version": "0.1.3"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/example/Cargo.toml",
+      "name": "example",
+      "publishable": true,
+      "repo": "template-rs",
+      "sha": "97eeca242ae633cb126d956086064468a473686e",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "tests/feature-configurations/explicit-only/Cargo.toml",
+      "name": "explicit-only-config-check",
+      "publishable": false,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "faer-ffi/Cargo.toml",
+      "name": "faer-ffi",
+      "publishable": true,
+      "repo": "colmat-rs",
+      "sha": "eaa613cc0d7001742d7e2ae053f2e42dcc994712",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "faer-macros/Cargo.toml",
+      "name": "faer-macros",
+      "publishable": true,
+      "repo": "colmat-rs",
+      "sha": "eaa613cc0d7001742d7e2ae053f2e42dcc994712",
+      "version": "0.22.1"
+    },
+    {
+      "historical": false,
+      "manifest": "fbench/Cargo.toml",
+      "name": "fbench",
+      "publishable": false,
+      "repo": "colmat-benchmark",
+      "sha": "f840770b301118ad7b904c0fbd352a28de9d7324",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "examples/fno-burgers/Cargo.toml",
+      "name": "fno_burgers",
+      "publishable": false,
+      "repo": "tenferro-examples",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "hataori",
+      "publishable": true,
+      "repo": "hataori-rs",
+      "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/hataori-algorithms/Cargo.toml",
+      "name": "hataori-algorithms",
+      "publishable": false,
+      "repo": "hataori-rs",
+      "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/hataori-runtime/Cargo.toml",
+      "name": "hataori-runtime",
+      "publishable": false,
+      "repo": "hataori-rs",
+      "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/hataori-runtime-foundation/Cargo.toml",
+      "name": "hataori-runtime-foundation",
+      "publishable": false,
+      "repo": "hataori-rs",
+      "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "adapters/tenferro/Cargo.toml",
+      "name": "hataori-tenferro",
+      "publishable": false,
+      "repo": "hataori-rs",
+      "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "hdf5/Cargo.toml",
+      "name": "hdf5-rt",
+      "publishable": true,
+      "repo": "hdf5-rt",
+      "sha": "bf09fe76a0c8584665ae5b63361096144f930304",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "hdf5-types/Cargo.toml",
+      "name": "hdf5-rt-types",
+      "publishable": true,
+      "repo": "hdf5-rt",
+      "sha": "bf09fe76a0c8584665ae5b63361096144f930304",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "hostbuf",
+      "publishable": true,
+      "repo": "hostbuf-rs",
+      "sha": "f292eb08745875a32c47c574143ce5d58d18c517",
+      "version": "0.1.1"
+    },
+    {
+      "historical": false,
+      "manifest": "examples/indexed-matvec/Cargo.toml",
+      "name": "indexed_matvec",
+      "publishable": false,
+      "repo": "tenferro-examples",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "examples/ipt-dmft/Cargo.toml",
+      "name": "ipt_dmft",
+      "publishable": false,
+      "repo": "tenferro-examples",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "examples/kdv-pinn/Cargo.toml",
+      "name": "kdv_pinn",
+      "publishable": false,
+      "repo": "tenferro-examples",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "tools/library-panic-audit/Cargo.toml",
+      "name": "library-panic-audit",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "mpi-derive/Cargo.toml",
+      "name": "mpi-derive",
+      "publishable": true,
+      "repo": "rsmpi-rt",
+      "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+      "version": "0.1.4"
+    },
+    {
+      "historical": false,
+      "manifest": "mpi-native-sys/Cargo.toml",
+      "name": "mpi-native-sys",
+      "publishable": true,
+      "repo": "rsmpi-rt",
+      "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+      "version": "0.2.0"
+    },
+    {
+      "historical": false,
+      "manifest": "examples/neural-ode/Cargo.toml",
+      "name": "neural_ode",
+      "publishable": false,
+      "repo": "tenferro-examples",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "examples/nonlinear-pinn/Cargo.toml",
+      "name": "nonlinear_pinn",
+      "publishable": false,
+      "repo": "tenferro-examples",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "examples/nqs-rbm/Cargo.toml",
+      "name": "nqs_rbm",
+      "publishable": false,
+      "repo": "tenferro-examples",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "pbench/Cargo.toml",
+      "name": "pbench",
+      "publishable": false,
+      "repo": "pencil-benchmark",
+      "sha": "b8eeb9106855ff4d12dd9bf371c08ec90c5c40b0",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/pencil-array/Cargo.toml",
+      "name": "pencil-array",
+      "publishable": true,
+      "repo": "pencil-rs",
+      "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/pencil-fft/Cargo.toml",
+      "name": "pencil-fft",
+      "publishable": true,
+      "repo": "pencil-rs",
+      "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/pencil-fftw/Cargo.toml",
+      "name": "pencil-fftw",
+      "publishable": true,
+      "repo": "pencil-rs",
+      "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/pencil-io/Cargo.toml",
+      "name": "pencil-io",
+      "publishable": true,
+      "repo": "pencil-rs",
+      "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "examples/pinn-gauss-newton/Cargo.toml",
+      "name": "pinn_gauss_newton",
+      "publishable": false,
+      "repo": "tenferro-examples",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "quanticsgrids",
+      "publishable": true,
+      "repo": "quanticsgrids-rs",
+      "sha": "1eb22db6990cf70f99273a692e177c3d467cfbd4",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "rsmpi-rt",
+      "publishable": true,
+      "repo": "rsmpi-rt",
+      "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+      "version": "0.9.0"
+    },
+    {
+      "historical": false,
+      "manifest": "mpi-sys/Cargo.toml",
+      "name": "rsmpi-sys",
+      "publishable": true,
+      "repo": "rsmpi-rt",
+      "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+      "version": "0.2.4"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/sciml-kit/Cargo.toml",
+      "name": "sciml-kit",
+      "publishable": false,
+      "repo": "tenferro-examples",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "strided-basic/Cargo.toml",
+      "name": "strided-basic",
+      "publishable": true,
+      "repo": "strided-rs",
+      "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+      "version": "0.19.0"
+    },
+    {
+      "historical": false,
+      "manifest": "strided-fused/Cargo.toml",
+      "name": "strided-fused",
+      "publishable": true,
+      "repo": "strided-rs",
+      "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+      "version": "0.19.0"
+    },
+    {
+      "historical": false,
+      "manifest": "strided-kernel/Cargo.toml",
+      "name": "strided-kernel",
+      "publishable": true,
+      "repo": "strided-rs",
+      "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+      "version": "0.19.0"
+    },
+    {
+      "historical": false,
+      "manifest": "strided-multilinear/Cargo.toml",
+      "name": "strided-multilinear",
+      "publishable": false,
+      "repo": "strided-rs",
+      "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "strided-nn/Cargo.toml",
+      "name": "strided-nn",
+      "publishable": true,
+      "repo": "strided-rs",
+      "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+      "version": "0.19.0"
+    },
+    {
+      "historical": false,
+      "manifest": "strided-perm/Cargo.toml",
+      "name": "strided-perm",
+      "publishable": true,
+      "repo": "strided-rs",
+      "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+      "version": "0.19.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "strided-rs-benchmark-suite",
+      "publishable": true,
+      "repo": "strided-rs-benchmark-suite",
+      "sha": "f01d41d0308d17ca3b0f9f36d2ae3ee08a08ce8b",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "strided-traits/Cargo.toml",
+      "name": "strided-traits",
+      "publishable": true,
+      "repo": "strided-rs",
+      "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+      "version": "0.19.0"
+    },
+    {
+      "historical": false,
+      "manifest": "strided-view/Cargo.toml",
+      "name": "strided-view",
+      "publishable": true,
+      "repo": "strided-rs",
+      "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+      "version": "0.19.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "t4a-bench",
+      "publishable": false,
+      "repo": "tensor4all-benchmark",
+      "sha": "771235a6df094e97051120b03026a6b643527e8d",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/t4a-caching-core/Cargo.toml",
+      "name": "t4a-caching-core",
+      "publishable": true,
+      "repo": "t4a-gpu-backend",
+      "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/t4a-cost/Cargo.toml",
+      "name": "t4a-cost",
+      "publishable": true,
+      "repo": "tcontract-rs",
+      "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "t4a-cuda-kernels",
+      "publishable": true,
+      "repo": "t4a-cuda-kernels",
+      "sha": "5a2f97a3964f29cabcdadcd7c32bfeb7c77396d9",
+      "version": "0.7.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/t4a-cuda-runtime/Cargo.toml",
+      "name": "t4a-cuda-runtime",
+      "publishable": true,
+      "repo": "t4a-gpu-backend",
+      "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+      "version": "0.1.2"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/t4a-desc/Cargo.toml",
+      "name": "t4a-desc",
+      "publishable": true,
+      "repo": "tcontract-rs",
+      "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+      "version": "0.1.1"
+    },
+    {
+      "historical": false,
+      "manifest": "gemm/Cargo.toml",
+      "name": "t4a-gemm",
+      "publishable": true,
+      "repo": "t4a-gemm",
+      "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+      "version": "0.22.1"
+    },
+    {
+      "historical": false,
+      "manifest": "gemm-c32/Cargo.toml",
+      "name": "t4a-gemm-c32",
+      "publishable": true,
+      "repo": "t4a-gemm",
+      "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+      "version": "0.22.0"
+    },
+    {
+      "historical": false,
+      "manifest": "gemm-c64/Cargo.toml",
+      "name": "t4a-gemm-c64",
+      "publishable": true,
+      "repo": "t4a-gemm",
+      "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+      "version": "0.22.0"
+    },
+    {
+      "historical": false,
+      "manifest": "gemm-common/Cargo.toml",
+      "name": "t4a-gemm-common",
+      "publishable": true,
+      "repo": "t4a-gemm",
+      "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+      "version": "0.22.0"
+    },
+    {
+      "historical": false,
+      "manifest": "gemm-f16/Cargo.toml",
+      "name": "t4a-gemm-f16",
+      "publishable": true,
+      "repo": "t4a-gemm",
+      "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+      "version": "0.22.0"
+    },
+    {
+      "historical": false,
+      "manifest": "gemm-f32/Cargo.toml",
+      "name": "t4a-gemm-f32",
+      "publishable": true,
+      "repo": "t4a-gemm",
+      "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+      "version": "0.22.0"
+    },
+    {
+      "historical": false,
+      "manifest": "gemm-f64/Cargo.toml",
+      "name": "t4a-gemm-f64",
+      "publishable": true,
+      "repo": "t4a-gemm",
+      "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+      "version": "0.22.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/t4a-hip-kernels/Cargo.toml",
+      "name": "t4a-hip-kernels",
+      "publishable": true,
+      "repo": "t4a-gpu-backend",
+      "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/t4a-hip-runtime/Cargo.toml",
+      "name": "t4a-hip-runtime",
+      "publishable": true,
+      "repo": "t4a-gpu-backend",
+      "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/t4a-hip-sys/Cargo.toml",
+      "name": "t4a-hip-sys",
+      "publishable": true,
+      "repo": "t4a-gpu-backend",
+      "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/t4a-metal-runtime/Cargo.toml",
+      "name": "t4a-metal-runtime",
+      "publishable": true,
+      "repo": "t4a-gpu-backend",
+      "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+      "version": "0.1.2"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/t4a-metal-sys/Cargo.toml",
+      "name": "t4a-metal-sys",
+      "publishable": true,
+      "repo": "t4a-gpu-backend",
+      "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "t4a-private-gemm-x86",
+      "publishable": true,
+      "repo": "t4a-private-gemm-x86",
+      "sha": "13bb8a37824e28347d40e826bce24b8f451f689d",
+      "version": "0.1.34"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tcontract/Cargo.toml",
+      "name": "tcontract",
+      "publishable": true,
+      "repo": "tcontract-rs",
+      "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+      "version": "0.23.0"
+    },
+    {
+      "historical": false,
+      "manifest": "benchmarks/Cargo.toml",
+      "name": "tcontract-bench",
+      "publishable": false,
+      "repo": "tcontract-rs",
+      "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tcontract-capi/Cargo.toml",
+      "name": "tcontract-capi",
+      "publishable": false,
+      "repo": "tcontract-rs",
+      "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+      "version": "0.1.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tcontract-dtype-gate/Cargo.toml",
+      "name": "tcontract-dtype-gate",
+      "publishable": false,
+      "repo": "tcontract-rs",
+      "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tcontract-exec/Cargo.toml",
+      "name": "tcontract-exec",
+      "publishable": true,
+      "repo": "tcontract-rs",
+      "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+      "version": "0.18.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tcontract-kernel/Cargo.toml",
+      "name": "tcontract-kernel",
+      "publishable": true,
+      "repo": "tcontract-rs",
+      "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+      "version": "0.18.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tcontract-testkit/Cargo.toml",
+      "name": "tcontract-testkit",
+      "publishable": false,
+      "repo": "tcontract-rs",
+      "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-ad/Cargo.toml",
+      "name": "tenferro-ad",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "ext/experiments/bf16-proof/Cargo.toml",
+      "name": "tenferro-bf16-proof",
+      "publishable": false,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-core-ops/Cargo.toml",
+      "name": "tenferro-core-ops",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-cpu/Cargo.toml",
+      "name": "tenferro-cpu",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-cpu-basic/Cargo.toml",
+      "name": "tenferro-cpu-basic",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-cpu-fused/Cargo.toml",
+      "name": "tenferro-cpu-fused",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "ext/experiments/df64-proof/Cargo.toml",
+      "name": "tenferro-df64-proof",
+      "publishable": false,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-einsum/Cargo.toml",
+      "name": "tenferro-einsum",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "tenferro-einsum-benchmark",
+      "publishable": true,
+      "repo": "tenferro-benchmark",
+      "sha": "5a96e2c7a5ca2acd14e60dde2546252d89374a67",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "tenferro-einsum-benchmark",
+      "publishable": true,
+      "repo": "tenferro-einsum-benchmark",
+      "sha": "173805b7cb09f58bc758b8f956e8ff4236306ba6",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "ext/sparse/Cargo.toml",
+      "name": "tenferro-ext-sparse",
+      "publishable": false,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "ext/tropical/Cargo.toml",
+      "name": "tenferro-ext-tropical",
+      "publishable": false,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-fft/Cargo.toml",
+      "name": "tenferro-fft",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-gpu/Cargo.toml",
+      "name": "tenferro-gpu",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-gpu-smoke/Cargo.toml",
+      "name": "tenferro-gpu-smoke",
+      "publishable": false,
+      "repo": "tenferro-sci-rs",
+      "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-hdf5/Cargo.toml",
+      "name": "tenferro-hdf5",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-internal-cpu-kernels/Cargo.toml",
+      "name": "tenferro-internal-cpu-kernels",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-internal-extension-macros/Cargo.toml",
+      "name": "tenferro-internal-extension-macros",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-internal-ops/Cargo.toml",
+      "name": "tenferro-internal-ops",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-krylov/Cargo.toml",
+      "name": "tenferro-krylov",
+      "publishable": false,
+      "repo": "tenferro-sci-rs",
+      "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-linalg/Cargo.toml",
+      "name": "tenferro-linalg",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-mpi/Cargo.toml",
+      "name": "tenferro-mpi",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-mpi-capi/Cargo.toml",
+      "name": "tenferro-mpi-capi",
+      "publishable": false,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-runtime/Cargo.toml",
+      "name": "tenferro-runtime",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "ext/experiments/scalar-consumer-algorithm/Cargo.toml",
+      "name": "tenferro-scalar-consumer-algorithm",
+      "publishable": false,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "ext/experiments/scalar-consumer-application/Cargo.toml",
+      "name": "tenferro-scalar-consumer-application",
+      "publishable": false,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-special/Cargo.toml",
+      "name": "tenferro-special",
+      "publishable": false,
+      "repo": "tenferro-sci-rs",
+      "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-tensor/Cargo.toml",
+      "name": "tenferro-tensor",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-tensor-core/Cargo.toml",
+      "name": "tenferro-tensor-core",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "docs/tutorial-code/Cargo.toml",
+      "name": "tenferro-tutorial-code",
+      "publishable": false,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tenferro-xla/Cargo.toml",
+      "name": "tenferro-xla",
+      "publishable": true,
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "version": "0.15.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-aci/Cargo.toml",
+      "name": "tensor4all-aci",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "benchmarks/rust/Cargo.toml",
+      "name": "tensor4all-benchmarks",
+      "publishable": false,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.0.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-capi/Cargo.toml",
+      "name": "tensor4all-capi",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-core/Cargo.toml",
+      "name": "tensor4all-core",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-hdf5/Cargo.toml",
+      "name": "tensor4all-hdf5",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-interpolativeqtt/Cargo.toml",
+      "name": "tensor4all-interpolativeqtt",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-itensorlike/Cargo.toml",
+      "name": "tensor4all-itensorlike",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-partitionedtreetn/Cargo.toml",
+      "name": "tensor4all-partitionedtreetn",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-py/Cargo.toml",
+      "name": "tensor4all-py",
+      "publishable": false,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-quanticstci/Cargo.toml",
+      "name": "tensor4all-quanticstci",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-quanticstransform/Cargo.toml",
+      "name": "tensor4all-quanticstransform",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-simplett/Cargo.toml",
+      "name": "tensor4all-simplett",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-tensorbackend/Cargo.toml",
+      "name": "tensor4all-tensorbackend",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-tensorci/Cargo.toml",
+      "name": "tensor4all-tensorci",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-treeaci/Cargo.toml",
+      "name": "tensor4all-treeaci",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-treersi/Cargo.toml",
+      "name": "tensor4all-treersi",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-treetci/Cargo.toml",
+      "name": "tensor4all-treetci",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tensor4all-treetn/Cargo.toml",
+      "name": "tensor4all-treetn",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "docs/tutorial-code/Cargo.toml",
+      "name": "tensor4all-tutorial-code",
+      "publishable": true,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "threadteam",
+      "publishable": true,
+      "repo": "threadteam-rs",
+      "sha": "daacabc56660a464811ff0c502286b122ddc46e6",
+      "version": "0.7.4"
+    },
+    {
+      "historical": false,
+      "manifest": "Cargo.toml",
+      "name": "tidu",
+      "publishable": true,
+      "repo": "tidu-rs",
+      "sha": "f77654422f6a3017aaaf813b2fe4069af2248c8b",
+      "version": "0.3.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tlinalg/Cargo.toml",
+      "name": "tlinalg",
+      "publishable": true,
+      "repo": "tlinalg-rs",
+      "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+      "version": "0.17.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tlinalg-bench/Cargo.toml",
+      "name": "tlinalg-bench",
+      "publishable": false,
+      "repo": "tlinalg-rs",
+      "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+      "version": "0.4.3"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tlinalg-blas/Cargo.toml",
+      "name": "tlinalg-blas",
+      "publishable": true,
+      "repo": "tlinalg-rs",
+      "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+      "version": "0.9.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tlinalg-capi/Cargo.toml",
+      "name": "tlinalg-capi",
+      "publishable": false,
+      "repo": "tlinalg-rs",
+      "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+      "version": "0.4.3"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tlinalg-gpu/Cargo.toml",
+      "name": "tlinalg-gpu",
+      "publishable": true,
+      "repo": "tlinalg-rs",
+      "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+      "version": "0.1.1"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tlinalg-parity/Cargo.toml",
+      "name": "tlinalg-parity",
+      "publishable": false,
+      "repo": "tlinalg-rs",
+      "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+      "version": "0.4.3"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tlinalg-testkit/Cargo.toml",
+      "name": "tlinalg-testkit",
+      "publishable": false,
+      "repo": "tlinalg-rs",
+      "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+      "version": "0.4.3"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tsci-integrate/Cargo.toml",
+      "name": "tsci-integrate",
+      "publishable": false,
+      "repo": "tenferro-sci-rs",
+      "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tsci-interpolate/Cargo.toml",
+      "name": "tsci-interpolate",
+      "publishable": false,
+      "repo": "tenferro-sci-rs",
+      "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tsci-optimize/Cargo.toml",
+      "name": "tsci-optimize",
+      "publishable": false,
+      "repo": "tenferro-sci-rs",
+      "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "crates/tsci-specials/Cargo.toml",
+      "name": "tsci-specials",
+      "publishable": false,
+      "repo": "tenferro-sci-rs",
+      "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+      "version": "0.1.0"
+    },
+    {
+      "historical": false,
+      "manifest": "xtask/Cargo.toml",
+      "name": "xtask",
+      "publishable": false,
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "version": "0.1.0"
+    }
+  ],
+  "phase": "generate",
+  "preserved_previous_names": [],
+  "roots": [
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "fbench/Cargo.toml",
+          "name": "fbench",
+          "publishable": false,
+          "repo": "colmat-benchmark",
+          "sha": "f840770b301118ad7b904c0fbd352a28de9d7324",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "colmat-benchmark",
+      "role": "consumer",
+      "sha": "f840770b301118ad7b904c0fbd352a28de9d7324",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "crates/colmat-base/Cargo.toml",
+          "name": "colmat-base",
+          "publishable": false,
+          "repo": "colmat-next-rs",
+          "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/colmat-core/Cargo.toml",
+          "name": "colmat-core",
+          "publishable": false,
+          "repo": "colmat-next-rs",
+          "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/colmat-kernels/Cargo.toml",
+          "name": "colmat-kernels",
+          "publishable": false,
+          "repo": "colmat-next-rs",
+          "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/colmat-lapack/Cargo.toml",
+          "name": "colmat-lapack",
+          "publishable": false,
+          "repo": "colmat-next-rs",
+          "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/colmat-primitives/Cargo.toml",
+          "name": "colmat-primitives",
+          "publishable": false,
+          "repo": "colmat-next-rs",
+          "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/colmat-traits/Cargo.toml",
+          "name": "colmat-traits",
+          "publishable": false,
+          "repo": "colmat-next-rs",
+          "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "colmat-next-rs",
+      "role": "both",
+      "sha": "00e48c9575e272853510a1635369df6f6c271ddd",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "faer/Cargo.toml",
+          "name": "colmat",
+          "publishable": true,
+          "repo": "colmat-rs",
+          "sha": "eaa613cc0d7001742d7e2ae053f2e42dcc994712",
+          "version": "0.37.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "faer-traits/Cargo.toml",
+          "name": "colmat-traits",
+          "publishable": true,
+          "repo": "colmat-rs",
+          "sha": "eaa613cc0d7001742d7e2ae053f2e42dcc994712",
+          "version": "0.26.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "faer-ffi/Cargo.toml",
+          "name": "faer-ffi",
+          "publishable": true,
+          "repo": "colmat-rs",
+          "sha": "eaa613cc0d7001742d7e2ae053f2e42dcc994712",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "faer-macros/Cargo.toml",
+          "name": "faer-macros",
+          "publishable": true,
+          "repo": "colmat-rs",
+          "sha": "eaa613cc0d7001742d7e2ae053f2e42dcc994712",
+          "version": "0.22.1",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "colmat-rs",
+      "role": "both",
+      "sha": "eaa613cc0d7001742d7e2ae053f2e42dcc994712",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "ephemeral",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "computegraph",
+          "publishable": true,
+          "repo": "computegraph-rs",
+          "sha": "fae206379fac3db274877acbe57c8382d14a319c",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "computegraph-rs",
+      "role": "both",
+      "sha": "fae206379fac3db274877acbe57c8382d14a319c",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "crates/cpueinsum/Cargo.toml",
+          "name": "cpueinsum",
+          "publishable": true,
+          "repo": "cpueinsum-rs",
+          "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60",
+          "version": "0.21.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/cpueinsum-bench/Cargo.toml",
+          "name": "cpueinsum-bench",
+          "publishable": false,
+          "repo": "cpueinsum-rs",
+          "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60",
+          "version": "0.21.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/cpueinsum-blas/Cargo.toml",
+          "name": "cpueinsum-blas",
+          "publishable": true,
+          "repo": "cpueinsum-rs",
+          "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60",
+          "version": "0.21.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/cpueinsum-capi/Cargo.toml",
+          "name": "cpueinsum-capi",
+          "publishable": false,
+          "repo": "cpueinsum-rs",
+          "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60",
+          "version": "0.21.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/cpueinsum-replay/Cargo.toml",
+          "name": "cpueinsum-replay",
+          "publishable": false,
+          "repo": "cpueinsum-rs",
+          "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60",
+          "version": "0.21.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "cpueinsum-rs",
+      "role": "both",
+      "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "elem-simd-math",
+          "publishable": true,
+          "repo": "elem-simd-math-rs",
+          "sha": "691d72662c2de6646c400c695e231a823ac7a145",
+          "version": "0.1.3",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "elem-simd-math-rs",
+      "role": "both",
+      "sha": "691d72662c2de6646c400c695e231a823ac7a145",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "hataori",
+          "publishable": true,
+          "repo": "hataori-rs",
+          "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/hataori-algorithms/Cargo.toml",
+          "name": "hataori-algorithms",
+          "publishable": false,
+          "repo": "hataori-rs",
+          "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/hataori-runtime/Cargo.toml",
+          "name": "hataori-runtime",
+          "publishable": false,
+          "repo": "hataori-rs",
+          "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/hataori-runtime-foundation/Cargo.toml",
+          "name": "hataori-runtime-foundation",
+          "publishable": false,
+          "repo": "hataori-rs",
+          "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "adapters/tenferro/Cargo.toml",
+          "name": "hataori-tenferro",
+          "publishable": false,
+          "repo": "hataori-rs",
+          "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "hataori-rs",
+      "role": "both",
+      "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "ephemeral",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "hdf5/Cargo.toml",
+          "name": "hdf5-rt",
+          "publishable": true,
+          "repo": "hdf5-rt",
+          "sha": "bf09fe76a0c8584665ae5b63361096144f930304",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "hdf5-types/Cargo.toml",
+          "name": "hdf5-rt-types",
+          "publishable": true,
+          "repo": "hdf5-rt",
+          "sha": "bf09fe76a0c8584665ae5b63361096144f930304",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "hdf5-rt",
+      "role": "both",
+      "sha": "bf09fe76a0c8584665ae5b63361096144f930304",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "ephemeral",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "hostbuf",
+          "publishable": true,
+          "repo": "hostbuf-rs",
+          "sha": "f292eb08745875a32c47c574143ce5d58d18c517",
+          "version": "0.1.1",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "hostbuf-rs",
+      "role": "both",
+      "sha": "f292eb08745875a32c47c574143ce5d58d18c517",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "pbench/Cargo.toml",
+          "name": "pbench",
+          "publishable": false,
+          "repo": "pencil-benchmark",
+          "sha": "b8eeb9106855ff4d12dd9bf371c08ec90c5c40b0",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "pencil-benchmark",
+      "role": "consumer",
+      "sha": "b8eeb9106855ff4d12dd9bf371c08ec90c5c40b0",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "crates/pencil-array/Cargo.toml",
+          "name": "pencil-array",
+          "publishable": true,
+          "repo": "pencil-rs",
+          "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/pencil-fft/Cargo.toml",
+          "name": "pencil-fft",
+          "publishable": true,
+          "repo": "pencil-rs",
+          "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/pencil-fftw/Cargo.toml",
+          "name": "pencil-fftw",
+          "publishable": true,
+          "repo": "pencil-rs",
+          "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/pencil-io/Cargo.toml",
+          "name": "pencil-io",
+          "publishable": true,
+          "repo": "pencil-rs",
+          "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "pencil-rs",
+      "role": "both",
+      "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "tools/downstream-check/Cargo.toml",
+      "members": [
+        {
+          "manifest": "tools/downstream-check/Cargo.toml",
+          "name": "downstream-check",
+          "publishable": false,
+          "repo": "pencil-rs",
+          "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+          "version": "0.0.0",
+          "workspace_manifest": "tools/downstream-check/Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "pencil-rs",
+      "role": "both",
+      "sha": "26c11b0275b19c76314bd4e845537907de28d997",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "ephemeral",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "quanticsgrids",
+          "publishable": true,
+          "repo": "quanticsgrids-rs",
+          "sha": "1eb22db6990cf70f99273a692e177c3d467cfbd4",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "quanticsgrids-rs",
+      "role": "both",
+      "sha": "1eb22db6990cf70f99273a692e177c3d467cfbd4",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "build-probe-mpi/Cargo.toml",
+          "name": "build-probe-mpi",
+          "publishable": true,
+          "repo": "rsmpi-rt",
+          "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+          "version": "0.1.6",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "derive-test/Cargo.toml",
+          "name": "derive-test",
+          "publishable": false,
+          "repo": "rsmpi-rt",
+          "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+          "version": "0.1.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "mpi-derive/Cargo.toml",
+          "name": "mpi-derive",
+          "publishable": true,
+          "repo": "rsmpi-rt",
+          "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+          "version": "0.1.4",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "mpi-native-sys/Cargo.toml",
+          "name": "mpi-native-sys",
+          "publishable": true,
+          "repo": "rsmpi-rt",
+          "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+          "version": "0.2.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "Cargo.toml",
+          "name": "rsmpi-rt",
+          "publishable": true,
+          "repo": "rsmpi-rt",
+          "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+          "version": "0.9.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "mpi-sys/Cargo.toml",
+          "name": "rsmpi-sys",
+          "publishable": true,
+          "repo": "rsmpi-rt",
+          "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+          "version": "0.2.4",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "rsmpi-rt",
+      "role": "both",
+      "sha": "f570422292ec9a902a24ef19588fcef47d14654b",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "strided-basic/Cargo.toml",
+          "name": "strided-basic",
+          "publishable": true,
+          "repo": "strided-rs",
+          "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+          "version": "0.19.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "strided-fused/Cargo.toml",
+          "name": "strided-fused",
+          "publishable": true,
+          "repo": "strided-rs",
+          "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+          "version": "0.19.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "strided-kernel/Cargo.toml",
+          "name": "strided-kernel",
+          "publishable": true,
+          "repo": "strided-rs",
+          "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+          "version": "0.19.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "strided-multilinear/Cargo.toml",
+          "name": "strided-multilinear",
+          "publishable": false,
+          "repo": "strided-rs",
+          "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "strided-nn/Cargo.toml",
+          "name": "strided-nn",
+          "publishable": true,
+          "repo": "strided-rs",
+          "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+          "version": "0.19.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "strided-perm/Cargo.toml",
+          "name": "strided-perm",
+          "publishable": true,
+          "repo": "strided-rs",
+          "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+          "version": "0.19.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "strided-traits/Cargo.toml",
+          "name": "strided-traits",
+          "publishable": true,
+          "repo": "strided-rs",
+          "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+          "version": "0.19.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "strided-view/Cargo.toml",
+          "name": "strided-view",
+          "publishable": true,
+          "repo": "strided-rs",
+          "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+          "version": "0.19.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "strided-rs",
+      "role": "both",
+      "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "strided-rs-benchmark-suite",
+          "publishable": true,
+          "repo": "strided-rs-benchmark-suite",
+          "sha": "f01d41d0308d17ca3b0f9f36d2ae3ee08a08ce8b",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "strided-rs-benchmark-suite",
+      "role": "consumer",
+      "sha": "f01d41d0308d17ca3b0f9f36d2ae3ee08a08ce8b",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "t4a-cuda-kernels",
+          "publishable": true,
+          "repo": "t4a-cuda-kernels",
+          "sha": "5a2f97a3964f29cabcdadcd7c32bfeb7c77396d9",
+          "version": "0.7.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "t4a-cuda-kernels",
+      "role": "both",
+      "sha": "5a2f97a3964f29cabcdadcd7c32bfeb7c77396d9",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "ephemeral",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "gemm/Cargo.toml",
+          "name": "t4a-gemm",
+          "publishable": true,
+          "repo": "t4a-gemm",
+          "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+          "version": "0.22.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "gemm-c32/Cargo.toml",
+          "name": "t4a-gemm-c32",
+          "publishable": true,
+          "repo": "t4a-gemm",
+          "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+          "version": "0.22.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "gemm-c64/Cargo.toml",
+          "name": "t4a-gemm-c64",
+          "publishable": true,
+          "repo": "t4a-gemm",
+          "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+          "version": "0.22.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "gemm-common/Cargo.toml",
+          "name": "t4a-gemm-common",
+          "publishable": true,
+          "repo": "t4a-gemm",
+          "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+          "version": "0.22.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "gemm-f16/Cargo.toml",
+          "name": "t4a-gemm-f16",
+          "publishable": true,
+          "repo": "t4a-gemm",
+          "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+          "version": "0.22.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "gemm-f32/Cargo.toml",
+          "name": "t4a-gemm-f32",
+          "publishable": true,
+          "repo": "t4a-gemm",
+          "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+          "version": "0.22.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "gemm-f64/Cargo.toml",
+          "name": "t4a-gemm-f64",
+          "publishable": true,
+          "repo": "t4a-gemm",
+          "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+          "version": "0.22.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "t4a-gemm",
+      "role": "both",
+      "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "crates/t4a-caching-core/Cargo.toml",
+          "name": "t4a-caching-core",
+          "publishable": true,
+          "repo": "t4a-gpu-backend",
+          "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/t4a-cuda-runtime/Cargo.toml",
+          "name": "t4a-cuda-runtime",
+          "publishable": true,
+          "repo": "t4a-gpu-backend",
+          "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+          "version": "0.1.2",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/t4a-hip-kernels/Cargo.toml",
+          "name": "t4a-hip-kernels",
+          "publishable": true,
+          "repo": "t4a-gpu-backend",
+          "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/t4a-hip-runtime/Cargo.toml",
+          "name": "t4a-hip-runtime",
+          "publishable": true,
+          "repo": "t4a-gpu-backend",
+          "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/t4a-hip-sys/Cargo.toml",
+          "name": "t4a-hip-sys",
+          "publishable": true,
+          "repo": "t4a-gpu-backend",
+          "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/t4a-metal-runtime/Cargo.toml",
+          "name": "t4a-metal-runtime",
+          "publishable": true,
+          "repo": "t4a-gpu-backend",
+          "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+          "version": "0.1.2",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/t4a-metal-sys/Cargo.toml",
+          "name": "t4a-metal-sys",
+          "publishable": true,
+          "repo": "t4a-gpu-backend",
+          "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "t4a-gpu-backend",
+      "role": "both",
+      "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "t4a-private-gemm-x86",
+          "publishable": true,
+          "repo": "t4a-private-gemm-x86",
+          "sha": "13bb8a37824e28347d40e826bce24b8f451f689d",
+          "version": "0.1.34",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "t4a-private-gemm-x86",
+      "role": "both",
+      "sha": "13bb8a37824e28347d40e826bce24b8f451f689d",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "crates/t4a-cost/Cargo.toml",
+          "name": "t4a-cost",
+          "publishable": true,
+          "repo": "tcontract-rs",
+          "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/t4a-desc/Cargo.toml",
+          "name": "t4a-desc",
+          "publishable": true,
+          "repo": "tcontract-rs",
+          "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+          "version": "0.1.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tcontract/Cargo.toml",
+          "name": "tcontract",
+          "publishable": true,
+          "repo": "tcontract-rs",
+          "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+          "version": "0.23.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "benchmarks/Cargo.toml",
+          "name": "tcontract-bench",
+          "publishable": false,
+          "repo": "tcontract-rs",
+          "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tcontract-capi/Cargo.toml",
+          "name": "tcontract-capi",
+          "publishable": false,
+          "repo": "tcontract-rs",
+          "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+          "version": "0.1.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tcontract-dtype-gate/Cargo.toml",
+          "name": "tcontract-dtype-gate",
+          "publishable": false,
+          "repo": "tcontract-rs",
+          "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tcontract-exec/Cargo.toml",
+          "name": "tcontract-exec",
+          "publishable": true,
+          "repo": "tcontract-rs",
+          "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+          "version": "0.18.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tcontract-kernel/Cargo.toml",
+          "name": "tcontract-kernel",
+          "publishable": true,
+          "repo": "tcontract-rs",
+          "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+          "version": "0.18.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tcontract-testkit/Cargo.toml",
+          "name": "tcontract-testkit",
+          "publishable": false,
+          "repo": "tcontract-rs",
+          "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tcontract-rs",
+      "role": "both",
+      "sha": "ba8d5b38c1c6db00c00627d281190533488e5266",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "ephemeral",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "crates/example/Cargo.toml",
+          "name": "example",
+          "publishable": true,
+          "repo": "template-rs",
+          "sha": "97eeca242ae633cb126d956086064468a473686e",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "template-rs",
+      "role": "both",
+      "sha": "97eeca242ae633cb126d956086064468a473686e",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "tenferro-einsum-benchmark",
+          "publishable": true,
+          "repo": "tenferro-benchmark",
+          "sha": "5a96e2c7a5ca2acd14e60dde2546252d89374a67",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tenferro-benchmark",
+      "role": "consumer",
+      "sha": "5a96e2c7a5ca2acd14e60dde2546252d89374a67",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "tenferro-einsum-benchmark",
+          "publishable": true,
+          "repo": "tenferro-einsum-benchmark",
+          "sha": "173805b7cb09f58bc758b8f956e8ff4236306ba6",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tenferro-einsum-benchmark",
+      "role": "consumer",
+      "sha": "173805b7cb09f58bc758b8f956e8ff4236306ba6",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "examples/deeponet/Cargo.toml",
+          "name": "deeponet",
+          "publishable": false,
+          "repo": "tenferro-examples",
+          "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "examples/fno-burgers/Cargo.toml",
+          "name": "fno_burgers",
+          "publishable": false,
+          "repo": "tenferro-examples",
+          "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "examples/indexed-matvec/Cargo.toml",
+          "name": "indexed_matvec",
+          "publishable": false,
+          "repo": "tenferro-examples",
+          "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "examples/ipt-dmft/Cargo.toml",
+          "name": "ipt_dmft",
+          "publishable": false,
+          "repo": "tenferro-examples",
+          "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "examples/kdv-pinn/Cargo.toml",
+          "name": "kdv_pinn",
+          "publishable": false,
+          "repo": "tenferro-examples",
+          "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "examples/neural-ode/Cargo.toml",
+          "name": "neural_ode",
+          "publishable": false,
+          "repo": "tenferro-examples",
+          "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "examples/nonlinear-pinn/Cargo.toml",
+          "name": "nonlinear_pinn",
+          "publishable": false,
+          "repo": "tenferro-examples",
+          "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "examples/nqs-rbm/Cargo.toml",
+          "name": "nqs_rbm",
+          "publishable": false,
+          "repo": "tenferro-examples",
+          "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "examples/pinn-gauss-newton/Cargo.toml",
+          "name": "pinn_gauss_newton",
+          "publishable": false,
+          "repo": "tenferro-examples",
+          "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/sciml-kit/Cargo.toml",
+          "name": "sciml-kit",
+          "publishable": false,
+          "repo": "tenferro-examples",
+          "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tenferro-examples",
+      "role": "consumer",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [
+        "scripts/check-single-versions.sh"
+      ],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "crates/cbrng/Cargo.toml",
+          "name": "cbrng",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-ad/Cargo.toml",
+          "name": "tenferro-ad",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "ext/experiments/bf16-proof/Cargo.toml",
+          "name": "tenferro-bf16-proof",
+          "publishable": false,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-core-ops/Cargo.toml",
+          "name": "tenferro-core-ops",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-cpu/Cargo.toml",
+          "name": "tenferro-cpu",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-cpu-basic/Cargo.toml",
+          "name": "tenferro-cpu-basic",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-cpu-fused/Cargo.toml",
+          "name": "tenferro-cpu-fused",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "ext/experiments/df64-proof/Cargo.toml",
+          "name": "tenferro-df64-proof",
+          "publishable": false,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-einsum/Cargo.toml",
+          "name": "tenferro-einsum",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-fft/Cargo.toml",
+          "name": "tenferro-fft",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-gpu/Cargo.toml",
+          "name": "tenferro-gpu",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-hdf5/Cargo.toml",
+          "name": "tenferro-hdf5",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-internal-cpu-kernels/Cargo.toml",
+          "name": "tenferro-internal-cpu-kernels",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-internal-extension-macros/Cargo.toml",
+          "name": "tenferro-internal-extension-macros",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-internal-ops/Cargo.toml",
+          "name": "tenferro-internal-ops",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-linalg/Cargo.toml",
+          "name": "tenferro-linalg",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-mpi/Cargo.toml",
+          "name": "tenferro-mpi",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-mpi-capi/Cargo.toml",
+          "name": "tenferro-mpi-capi",
+          "publishable": false,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-runtime/Cargo.toml",
+          "name": "tenferro-runtime",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "ext/experiments/scalar-consumer-algorithm/Cargo.toml",
+          "name": "tenferro-scalar-consumer-algorithm",
+          "publishable": false,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "ext/experiments/scalar-consumer-application/Cargo.toml",
+          "name": "tenferro-scalar-consumer-application",
+          "publishable": false,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-tensor/Cargo.toml",
+          "name": "tenferro-tensor",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-tensor-core/Cargo.toml",
+          "name": "tenferro-tensor-core",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "docs/tutorial-code/Cargo.toml",
+          "name": "tenferro-tutorial-code",
+          "publishable": false,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-xla/Cargo.toml",
+          "name": "tenferro-xla",
+          "publishable": true,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.15.1",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tenferro-rs",
+      "role": "both",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "ext/sparse/Cargo.toml",
+      "members": [
+        {
+          "manifest": "ext/sparse/Cargo.toml",
+          "name": "tenferro-ext-sparse",
+          "publishable": false,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.1.0",
+          "workspace_manifest": "ext/sparse/Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tenferro-rs",
+      "role": "both",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "ext/tropical/Cargo.toml",
+      "members": [
+        {
+          "manifest": "ext/tropical/Cargo.toml",
+          "name": "tenferro-ext-tropical",
+          "publishable": false,
+          "repo": "tenferro-rs",
+          "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+          "version": "0.1.0",
+          "workspace_manifest": "ext/tropical/Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tenferro-rs",
+      "role": "both",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "crates/tenferro-gpu-smoke/Cargo.toml",
+          "name": "tenferro-gpu-smoke",
+          "publishable": false,
+          "repo": "tenferro-sci-rs",
+          "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-krylov/Cargo.toml",
+          "name": "tenferro-krylov",
+          "publishable": false,
+          "repo": "tenferro-sci-rs",
+          "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tenferro-special/Cargo.toml",
+          "name": "tenferro-special",
+          "publishable": false,
+          "repo": "tenferro-sci-rs",
+          "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tsci-integrate/Cargo.toml",
+          "name": "tsci-integrate",
+          "publishable": false,
+          "repo": "tenferro-sci-rs",
+          "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tsci-interpolate/Cargo.toml",
+          "name": "tsci-interpolate",
+          "publishable": false,
+          "repo": "tenferro-sci-rs",
+          "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tsci-optimize/Cargo.toml",
+          "name": "tsci-optimize",
+          "publishable": false,
+          "repo": "tenferro-sci-rs",
+          "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tsci-specials/Cargo.toml",
+          "name": "tsci-specials",
+          "publishable": false,
+          "repo": "tenferro-sci-rs",
+          "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tenferro-sci-rs",
+      "role": "both",
+      "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "t4a-bench",
+          "publishable": false,
+          "repo": "tensor4all-benchmark",
+          "sha": "771235a6df094e97051120b03026a6b643527e8d",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tensor4all-benchmark",
+      "role": "consumer",
+      "sha": "771235a6df094e97051120b03026a6b643527e8d",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [
+        "scripts/check-single-versions.sh"
+      ],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "tools/api-dump/Cargo.toml",
+          "name": "api-dump",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "docs/book-tests/Cargo.toml",
+          "name": "book-tests",
+          "publishable": false,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "tools/library-panic-audit/Cargo.toml",
+          "name": "library-panic-audit",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-aci/Cargo.toml",
+          "name": "tensor4all-aci",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "benchmarks/rust/Cargo.toml",
+          "name": "tensor4all-benchmarks",
+          "publishable": false,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.0.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-capi/Cargo.toml",
+          "name": "tensor4all-capi",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-core/Cargo.toml",
+          "name": "tensor4all-core",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-hdf5/Cargo.toml",
+          "name": "tensor4all-hdf5",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-interpolativeqtt/Cargo.toml",
+          "name": "tensor4all-interpolativeqtt",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-itensorlike/Cargo.toml",
+          "name": "tensor4all-itensorlike",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-partitionedtreetn/Cargo.toml",
+          "name": "tensor4all-partitionedtreetn",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-quanticstci/Cargo.toml",
+          "name": "tensor4all-quanticstci",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-quanticstransform/Cargo.toml",
+          "name": "tensor4all-quanticstransform",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-simplett/Cargo.toml",
+          "name": "tensor4all-simplett",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-tensorbackend/Cargo.toml",
+          "name": "tensor4all-tensorbackend",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-tensorci/Cargo.toml",
+          "name": "tensor4all-tensorci",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-treeaci/Cargo.toml",
+          "name": "tensor4all-treeaci",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-treersi/Cargo.toml",
+          "name": "tensor4all-treersi",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-treetci/Cargo.toml",
+          "name": "tensor4all-treetci",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tensor4all-treetn/Cargo.toml",
+          "name": "tensor4all-treetn",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "docs/tutorial-code/Cargo.toml",
+          "name": "tensor4all-tutorial-code",
+          "publishable": true,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "xtask/Cargo.toml",
+          "name": "xtask",
+          "publishable": false,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.1.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tensor4all-rs",
+      "role": "both",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "crates/tensor4all-py/Cargo.toml",
+      "members": [
+        {
+          "manifest": "crates/tensor4all-py/Cargo.toml",
+          "name": "tensor4all-py",
+          "publishable": false,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.3.0",
+          "workspace_manifest": "crates/tensor4all-py/Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tensor4all-rs",
+      "role": "both",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "tests/feature-configurations/core-backend-cuda/Cargo.toml",
+      "members": [
+        {
+          "manifest": "tests/feature-configurations/core-backend-cuda/Cargo.toml",
+          "name": "core-backend-cuda-config-check",
+          "publishable": false,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.0.0",
+          "workspace_manifest": "tests/feature-configurations/core-backend-cuda/Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tensor4all-rs",
+      "role": "consumer",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "tests/feature-configurations/explicit-only/Cargo.toml",
+      "members": [
+        {
+          "manifest": "tests/feature-configurations/explicit-only/Cargo.toml",
+          "name": "explicit-only-config-check",
+          "publishable": false,
+          "repo": "tensor4all-rs",
+          "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+          "version": "0.0.0",
+          "workspace_manifest": "tests/feature-configurations/explicit-only/Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tensor4all-rs",
+      "role": "consumer",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "threadteam",
+          "publishable": true,
+          "repo": "threadteam-rs",
+          "sha": "daacabc56660a464811ff0c502286b122ddc46e6",
+          "version": "0.7.4",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "threadteam-rs",
+      "role": "both",
+      "sha": "daacabc56660a464811ff0c502286b122ddc46e6",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "ephemeral",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "Cargo.toml",
+          "name": "tidu",
+          "publishable": true,
+          "repo": "tidu-rs",
+          "sha": "f77654422f6a3017aaaf813b2fe4069af2248c8b",
+          "version": "0.3.0",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tidu-rs",
+      "role": "both",
+      "sha": "f77654422f6a3017aaaf813b2fe4069af2248c8b",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    },
+    {
+      "existing_checks": [],
+      "lock_policy": "tracked",
+      "manifest": "Cargo.toml",
+      "members": [
+        {
+          "manifest": "crates/tlinalg/Cargo.toml",
+          "name": "tlinalg",
+          "publishable": true,
+          "repo": "tlinalg-rs",
+          "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+          "version": "0.17.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tlinalg-bench/Cargo.toml",
+          "name": "tlinalg-bench",
+          "publishable": false,
+          "repo": "tlinalg-rs",
+          "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+          "version": "0.4.3",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tlinalg-blas/Cargo.toml",
+          "name": "tlinalg-blas",
+          "publishable": true,
+          "repo": "tlinalg-rs",
+          "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+          "version": "0.9.0",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tlinalg-capi/Cargo.toml",
+          "name": "tlinalg-capi",
+          "publishable": false,
+          "repo": "tlinalg-rs",
+          "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+          "version": "0.4.3",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tlinalg-gpu/Cargo.toml",
+          "name": "tlinalg-gpu",
+          "publishable": true,
+          "repo": "tlinalg-rs",
+          "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+          "version": "0.1.1",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tlinalg-parity/Cargo.toml",
+          "name": "tlinalg-parity",
+          "publishable": false,
+          "repo": "tlinalg-rs",
+          "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+          "version": "0.4.3",
+          "workspace_manifest": "Cargo.toml"
+        },
+        {
+          "manifest": "crates/tlinalg-testkit/Cargo.toml",
+          "name": "tlinalg-testkit",
+          "publishable": false,
+          "repo": "tlinalg-rs",
+          "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+          "version": "0.4.3",
+          "workspace_manifest": "Cargo.toml"
+        }
+      ],
+      "owner": "shinaoka",
+      "repo": "tlinalg-rs",
+      "role": "both",
+      "sha": "35e2fa00d6755c70de004a89652c2c9f18086889",
+      "status": "scanned",
+      "supported_configurations": [
+        {
+          "default_features": true,
+          "features": [],
+          "id": "manifest-default",
+          "target": "x86_64-unknown-linux-gnu"
+        }
+      ]
+    }
+  ],
+  "schema": 1,
+  "sources": [
+    {
+      "repo": "colmat-benchmark",
+      "sha": "f840770b301118ad7b904c0fbd352a28de9d7324"
+    },
+    {
+      "repo": "colmat-next-rs",
+      "sha": "00e48c9575e272853510a1635369df6f6c271ddd"
+    },
+    {
+      "repo": "colmat-rs",
+      "sha": "eaa613cc0d7001742d7e2ae053f2e42dcc994712"
+    },
+    {
+      "repo": "computegraph-rs",
+      "sha": "fae206379fac3db274877acbe57c8382d14a319c"
+    },
+    {
+      "repo": "cpueinsum-rs",
+      "sha": "b9ff16bc1ec3ee7cbab5441b98929d03adf41b60"
+    },
+    {
+      "repo": "elem-simd-math-rs",
+      "sha": "691d72662c2de6646c400c695e231a823ac7a145"
+    },
+    {
+      "repo": "hataori-rs",
+      "sha": "6f5a595afedc6de6a48c5b40ed4a71f360f72841"
+    },
+    {
+      "repo": "hdf5-rt",
+      "sha": "bf09fe76a0c8584665ae5b63361096144f930304"
+    },
+    {
+      "repo": "hostbuf-rs",
+      "sha": "f292eb08745875a32c47c574143ce5d58d18c517"
+    },
+    {
+      "repo": "pencil-benchmark",
+      "sha": "b8eeb9106855ff4d12dd9bf371c08ec90c5c40b0"
+    },
+    {
+      "repo": "pencil-rs",
+      "sha": "26c11b0275b19c76314bd4e845537907de28d997"
+    },
+    {
+      "repo": "quanticsgrids-rs",
+      "sha": "1eb22db6990cf70f99273a692e177c3d467cfbd4"
+    },
+    {
+      "repo": "rsmpi-rt",
+      "sha": "f570422292ec9a902a24ef19588fcef47d14654b"
+    },
+    {
+      "repo": "strided-rs",
+      "sha": "c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f"
+    },
+    {
+      "repo": "strided-rs-benchmark-suite",
+      "sha": "f01d41d0308d17ca3b0f9f36d2ae3ee08a08ce8b"
+    },
+    {
+      "repo": "t4a-cuda-kernels",
+      "sha": "5a2f97a3964f29cabcdadcd7c32bfeb7c77396d9"
+    },
+    {
+      "repo": "t4a-gemm",
+      "sha": "38b76c330b275de77e3a685280c13058eb0e7a7e"
+    },
+    {
+      "repo": "t4a-gpu-backend",
+      "sha": "d9aca53fe2ba48e97e53d4c0d07ab0312b68325a"
+    },
+    {
+      "repo": "t4a-private-gemm-x86",
+      "sha": "13bb8a37824e28347d40e826bce24b8f451f689d"
+    },
+    {
+      "repo": "tcontract-rs",
+      "sha": "ba8d5b38c1c6db00c00627d281190533488e5266"
+    },
+    {
+      "repo": "template-rs",
+      "sha": "97eeca242ae633cb126d956086064468a473686e"
+    },
+    {
+      "repo": "tenferro-benchmark",
+      "sha": "5a96e2c7a5ca2acd14e60dde2546252d89374a67"
+    },
+    {
+      "repo": "tenferro-einsum-benchmark",
+      "sha": "173805b7cb09f58bc758b8f956e8ff4236306ba6"
+    },
+    {
+      "repo": "tenferro-examples",
+      "sha": "d121afaab13966be1eec85e26a0fbb778128eb40"
+    },
+    {
+      "repo": "tenferro-rs",
+      "sha": "de7f9bdebb37a3cd8e5e62d95e13f78b63461076"
+    },
+    {
+      "repo": "tenferro-sci-rs",
+      "sha": "cea341edbab517a41e32fdfa2a742bb18a5ecc9c"
+    },
+    {
+      "repo": "tensor4all-benchmark",
+      "sha": "771235a6df094e97051120b03026a6b643527e8d"
+    },
+    {
+      "repo": "tensor4all-rs",
+      "sha": "c4045e2a07f36e4707936629e8550ac87259f773"
+    },
+    {
+      "repo": "threadteam-rs",
+      "sha": "daacabc56660a464811ff0c502286b122ddc46e6"
+    },
+    {
+      "repo": "tidu-rs",
+      "sha": "f77654422f6a3017aaaf813b2fe4069af2248c8b"
+    },
+    {
+      "repo": "tlinalg-rs",
+      "sha": "35e2fa00d6755c70de004a89652c2c9f18086889"
+    }
+  ],
+  "status": "complete",
+  "summary": {
+    "ambiguous_ownership": 2,
+    "exclusions": 234,
+    "historical_names": 0,
+    "packages_publishable": 97,
+    "packages_scanned_members": 155,
+    "packages_total": 153,
+    "packages_unpublished": 58,
+    "preserved_previous_names": 0,
+    "repositories_denominator": 81,
+    "repositories_scanned": 31,
+    "repositories_unresolved": 0,
+    "repositories_with_roots": 31,
+    "roots_scanned": 37,
+    "roots_total": 37,
+    "roots_unresolved": 0
+  },
+  "unresolved": [],
+  "visibility": "public"
+}
