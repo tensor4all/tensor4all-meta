@@ -180,7 +180,7 @@ def _trim_diag(text: str, limit: int = 800) -> str:
 
 
 TREE_LINE_RE = re.compile(r"^(\d+)(\S.*)$")
-TREE_PKG_RE = re.compile(r"^(\S+) v([^\s()]+)(?: \((.*)\))?$")
+TREE_PKG_RE = re.compile(r"^(\S+) v([^\s()]+)(?: \((proc-macro)\))?(?: \((.*)\))?$")
 
 
 def parse_tree(text: str) -> List[dict]:
@@ -223,7 +223,7 @@ def parse_tree(text: str) -> List[dict]:
                 "depth": depth,
                 "name": pkg_match.group(1),
                 "version": pkg_match.group(2),
-                "hint": pkg_match.group(3),
+                "hint": pkg_match.group(4),
                 "repeated": repeated,
             }
         )
@@ -250,7 +250,18 @@ def _hint_matches(pkg: dict, hint: Optional[str]) -> bool:
         return hint is None
     if hint is None:
         return False
-    return hint == source
+    if hint == source:
+        return True
+    if source.startswith("git+") and "?" in source:
+        source_url = source[len("git+"):]
+        if source_url == hint:
+            return True
+        if "#" in source_url and "#" in hint:
+            source_base, source_rev = source_url.rsplit("#", 1)
+            hint_base, hint_rev = hint.rsplit("#", 1)
+            if source_base == hint_base and len(hint_rev) >= 7 and source_rev.startswith(hint_rev):
+                return True
+    return False
 
 
 def _resolve_packages(data: dict) -> Tuple[Dict[str, dict], Dict[str, dict], Dict[str, dict]]:
@@ -303,15 +314,29 @@ def _edge_requirements(parent_pkg: dict, child_pkg: dict, aliases: Sequence[str]
     """Return the matching normal manifest declarations for one tree edge."""
     child_name = child_pkg.get("name")
     normalized_aliases = {_normalize_alias(alias) for alias in aliases}
+    candidates = [
+        decl
+        for decl in parent_pkg.get("dependencies", [])
+        if decl.get("name") == child_name and decl.get("kind") in (None, "normal")
+    ]
+    matched = [
+        decl
+        for decl in candidates
+        if _normalize_alias(decl.get("rename") or decl.get("name") or "")
+        in normalized_aliases
+    ]
+    if not matched and len(candidates) == 1:
+        # A library target name may differ from the package name, so cargo's
+        # resolve dep name need not equal either the package name or the rename.
+        matched = candidates
+    if not matched:
+        raise CheckError(
+            "cannot map tree edge {} -> {} to a normal manifest requirement".format(
+                parent_pkg.get("id"), child_pkg.get("id")
+            )
+        )
     labels = []
-    for decl in parent_pkg.get("dependencies", []):
-        if decl.get("name") != child_name:
-            continue
-        if decl.get("kind") not in (None, "normal"):
-            continue
-        dep_name = _normalize_alias(decl.get("rename") or decl.get("name") or "")
-        if normalized_aliases and dep_name not in normalized_aliases:
-            continue
+    for decl in matched:
         req = decl.get("req")
         if not isinstance(req, str):
             continue

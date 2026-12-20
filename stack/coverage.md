@@ -1,0 +1,335 @@
+# Stack inventory coverage
+
+- Visibility: `public`
+- Organization: `tensor4all`
+- Status: `complete`
+- Coverage: 100% (complete)
+- Content digest: `sha256:a2542f386709325afd081d2af7a943f2272131d6ee505566976de6a30e45473b`
+- Repositories (denominator): 101
+- Repositories with roots: 32
+- Repositories scanned: 32
+- Repositories unresolved: 0
+- Workspace roots: 38 scanned / 38 total
+- Packages: 154 total, 98 publishable, 58 unpublished
+- Exclusions: 234
+- Historical names: 0
+- Preserved previous names: 0
+- Ambiguous ownership: 2
+
+## Reviewed exclusions
+
+- `colmat-benchmark` `ci/evo2/smoke/Cargo.toml`: CI smoke fixture workspace
+- `colmat-benchmark` `data/probes/20261018-owned-copy/Cargo.toml`: historical benchmark evidence probe
+- `colmat-benchmark` `driver-bench/colmat-next/Cargo.toml`: benchmark driver copy workspace
+- `colmat-benchmark` `driver-bench/colmat-rs/Cargo.toml`: benchmark driver copy workspace
+- `colmat-benchmark` `fbench/Cargo.toml`: workspace member of Cargo.toml
+- `colmat-next-rs` `crates/colmat-base/Cargo.toml`: workspace member of Cargo.toml
+- `colmat-next-rs` `crates/colmat-core/Cargo.toml`: workspace member of Cargo.toml
+- `colmat-next-rs` `crates/colmat-kernels/Cargo.toml`: workspace member of Cargo.toml
+- `colmat-next-rs` `crates/colmat-lapack/Cargo.toml`: workspace member of Cargo.toml
+- `colmat-next-rs` `crates/colmat-primitives/Cargo.toml`: workspace member of Cargo.toml
+- `colmat-next-rs` `crates/colmat-traits/Cargo.toml`: workspace member of Cargo.toml
+- `colmat-next-rs` `parity/llt/colmat-rs/Cargo.toml`: parity or benchmark probe workspace
+- `colmat-next-rs` `parity/lu/colmat-rs/Cargo.toml`: parity or benchmark probe workspace
+- `colmat-next-rs` `probes/f2/colmat-rs/Cargo.toml`: parity or benchmark probe workspace
+- `colmat-rs` `docs/worklogs/evidence/2026-11-11-eigh-merge-phases/probe/Cargo.toml`: historical work-log evidence probe
+- `colmat-rs` `docs/worklogs/evidence/2026-11-11-eigh-secular-root-split/probe/Cargo.toml`: historical work-log evidence probe
+- `colmat-rs` `docs/worklogs/evidence/2026-11-12-eigh-mkl-evo2/probe/Cargo.toml`: historical work-log evidence probe
+- `colmat-rs` `docs/worklogs/evidence/2026-11-12-lu-mkl-evo2/probe/Cargo.toml`: historical work-log evidence probe
+- `colmat-rs` `docs/worklogs/evidence/2026-12-19-lahqr-shiftcolumn-inline-285/Cargo.toml`: historical work-log evidence probe
+- `colmat-rs` `docs/worklogs/evidence/2026-12-19-lahqr-shiftcolumn-inline-285/lahqr390/Cargo.toml`: historical work-log evidence probe
+- `colmat-rs` `eigen-bench-setup/Cargo.toml`: benchmark setup probe
+- `colmat-rs` `faer-ffi/Cargo.toml`: workspace member of Cargo.toml
+- `colmat-rs` `faer-macros/Cargo.toml`: workspace member of Cargo.toml
+- `colmat-rs` `faer-no-std-test/Cargo.toml`: no_std test probe
+- `colmat-rs` `faer-traits/Cargo.toml`: workspace member of Cargo.toml
+- `colmat-rs` `faer/Cargo.toml`: workspace member of Cargo.toml
+- `colmat-rs` `upstream-reports/faer-001-full-piv-lu-lane-tie/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-002-partial-svd-residual/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-003-evd-clamp-grows-with-n/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-004-svd-dc-secular-stagnation/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-005-svd-values-only-zero-subproblem/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-006-lblt-reconstruct-diag/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-007-col-piv-qr-zero-nan/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-008-norm-l2-strided-range/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-009-gevd-reused-output-buffer/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-010-partial-piv-lu-zero-column-nan/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-011-svd-lstsq-zero-singular-value-nan/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-012-svd-full-u-stale-buffer/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-013-evd-2x2-overflow/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-014-trsv-subnormal-pivot/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-015-evd-empty-scratch/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-016-pivoted-llt-rank-exit/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-017-tridiag-evd-range/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-018-lblt-stale-subdiag/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-019-pivoted-llt-zero-matrix/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-020-complex-recip-subnormal/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-021-tridiag-evd-empty-complex/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-022-svd-scratch-too-small/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-023-svd-merge-rotation-nonorthogonal-v/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-024-tridiag-qr-spectrum-accuracy/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-025-evd-norm-sum-overflow/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-026-svd-qr-two-by-two-no-convergence/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-027-qr-near-dependent-column-skip/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-028-sparse-lu-numeric-singular/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-029-evd-input-not-scaled/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-030-real-schur-aed-sort-hang/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-031-real-evd-pair-clamp/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-032-real-evd-defective-double-eigenvalue/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-033-complex-jacobi-rotg-zero-q/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-034-jacobi-right-2x2-conjugate/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-035-lsmr-abs-tolerance-ignored/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-036-gevd-hessenberg-clear-wrong-rectangle/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-037-partial-svd-small-shape/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-038-gevd-repeated-complex-pair-nan/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-039-norm-max-ignores-nan/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-040-stats-negative-output-stride/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-041-zst-capacity-panic/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-042-lu-perf-warn-row-major/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-043-fx128-simd-lanes-mix-elements/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-044-fx128-matmul-panics/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-045-self-adjoint-evd-subnormal-range/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-046-norm-l2-contiguous-range/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-047-qr-underflow-reflector/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-048-thin-svd-input-range/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-049-gevd-1x1-pair-normalization/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-050-qr-half-max-overflow/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-051-mat-resize-panic-double-drop/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-052-zip-triangular-underflow/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/faer-053-llt-dynamic-regularization/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/gemm-001-per-call-allocation/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/gemm-x86-001-diag-negative-stride/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/performance/perf-faer-001-qr-row-major/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/performance/perf-faer-002-trsm-aliased-rhs/Cargo.toml`: historical upstream report reproduction probe
+- `colmat-rs` `upstream-reports/performance/perf-gemm-001-apple-sme-unused/Cargo.toml`: historical upstream report reproduction probe
+- `cpueinsum-rs` `crates/cpueinsum-bench/Cargo.toml`: workspace member of Cargo.toml
+- `cpueinsum-rs` `crates/cpueinsum-blas/Cargo.toml`: workspace member of Cargo.toml
+- `cpueinsum-rs` `crates/cpueinsum-capi/Cargo.toml`: workspace member of Cargo.toml
+- `cpueinsum-rs` `crates/cpueinsum-replay/Cargo.toml`: workspace member of Cargo.toml
+- `cpueinsum-rs` `crates/cpueinsum/Cargo.toml`: workspace member of Cargo.toml
+- `hataori-rs` `adapters/tenferro/Cargo.toml`: workspace member of Cargo.toml
+- `hataori-rs` `benchmarks/legacy-runner/Cargo.toml`: benchmark helper or probe workspace
+- `hataori-rs` `crates/hataori-algorithms/Cargo.toml`: workspace member of Cargo.toml
+- `hataori-rs` `crates/hataori-runtime-foundation/Cargo.toml`: workspace member of Cargo.toml
+- `hataori-rs` `crates/hataori-runtime/Cargo.toml`: workspace member of Cargo.toml
+- `hdf5-rt` `hdf5-types/Cargo.toml`: workspace member of Cargo.toml
+- `hdf5-rt` `hdf5/Cargo.toml`: workspace member of Cargo.toml
+- `pencil-benchmark` `pbench/Cargo.toml`: workspace member of Cargo.toml
+- `pencil-rs` `crates/pencil-array/Cargo.toml`: workspace member of Cargo.toml
+- `pencil-rs` `crates/pencil-fft/Cargo.toml`: workspace member of Cargo.toml
+- `pencil-rs` `crates/pencil-fftw/Cargo.toml`: workspace member of Cargo.toml
+- `pencil-rs` `crates/pencil-io/Cargo.toml`: workspace member of Cargo.toml
+- `rsmpi-rt` `build-probe-mpi/Cargo.toml`: reviewed exclusion: metadata probe could not resolve in isolated checkout
+- `rsmpi-rt` `derive-test/Cargo.toml`: reviewed exclusion: metadata probe could not resolve in isolated checkout
+- `rsmpi-rt` `mpi-derive/Cargo.toml`: reviewed exclusion: metadata probe could not resolve in isolated checkout
+- `rsmpi-rt` `mpi-native-sys/Cargo.toml`: reviewed exclusion: metadata probe could not resolve in isolated checkout
+- `rsmpi-rt` `mpi-sys/Cargo.toml`: reviewed exclusion: metadata probe could not resolve in isolated checkout
+- `strided-rs` `benchmarks/strided-491-mace-ab/Cargo.toml`: benchmark helper or probe workspace
+- `strided-rs` `strided-basic/Cargo.toml`: workspace member of Cargo.toml
+- `strided-rs` `strided-fused/Cargo.toml`: workspace member of Cargo.toml
+- `strided-rs` `strided-kernel/Cargo.toml`: workspace member of Cargo.toml
+- `strided-rs` `strided-multilinear/Cargo.toml`: workspace member of Cargo.toml
+- `strided-rs` `strided-nn/Cargo.toml`: workspace member of Cargo.toml
+- `strided-rs` `strided-perm/Cargo.toml`: workspace member of Cargo.toml
+- `strided-rs` `strided-traits/Cargo.toml`: workspace member of Cargo.toml
+- `strided-rs` `strided-view/Cargo.toml`: workspace member of Cargo.toml
+- `strided-rs-benchmark-suite` `benchmarks/strided_benchmarks/mace_layer1_ab/Cargo.toml`: benchmark helper or probe workspace
+- `t4a-cuda-kernels` `docs/benchmarks/kernel-parity/Cargo.toml`: reviewed exclusion: metadata probe could not resolve in isolated checkout
+- `t4a-gemm` `gemm-c32/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gemm` `gemm-c64/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gemm` `gemm-common/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gemm` `gemm-f16/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gemm` `gemm-f32/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gemm` `gemm-f64/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gemm` `gemm/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gpu-backend` `crates/t4a-caching-core/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gpu-backend` `crates/t4a-cuda-runtime/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gpu-backend` `crates/t4a-hip-kernels/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gpu-backend` `crates/t4a-hip-runtime/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gpu-backend` `crates/t4a-hip-sys/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gpu-backend` `crates/t4a-metal-runtime/Cargo.toml`: workspace member of Cargo.toml
+- `t4a-gpu-backend` `crates/t4a-metal-sys/Cargo.toml`: workspace member of Cargo.toml
+- `tcontract-rs` `benchmarks/Cargo.toml`: benchmark helper or probe workspace
+- `tcontract-rs` `crates/t4a-cost/Cargo.toml`: workspace member of Cargo.toml
+- `tcontract-rs` `crates/t4a-desc/Cargo.toml`: workspace member of Cargo.toml
+- `tcontract-rs` `crates/tcontract-capi/Cargo.toml`: workspace member of Cargo.toml
+- `tcontract-rs` `crates/tcontract-dtype-gate/Cargo.toml`: workspace member of Cargo.toml
+- `tcontract-rs` `crates/tcontract-exec/Cargo.toml`: workspace member of Cargo.toml
+- `tcontract-rs` `crates/tcontract-kernel/Cargo.toml`: workspace member of Cargo.toml
+- `tcontract-rs` `crates/tcontract-testkit/Cargo.toml`: workspace member of Cargo.toml
+- `tcontract-rs` `crates/tcontract/Cargo.toml`: workspace member of Cargo.toml
+- `tcontract-rs` `experiments/avx512-ukr-asm/Cargo.toml`: experiment workspace (not a product root)
+- `tcontract-rs` `experiments/faer-item-width/Cargo.toml`: experiment workspace (not a product root)
+- `tcontract-rs` `experiments/faer-limit-sweep/Cargo.toml`: experiment workspace (not a product root)
+- `tcontract-rs` `experiments/neutral-dispatch/Cargo.toml`: experiment workspace (not a product root)
+- `tcontract-rs` `experiments/openblas-kernel/Cargo.toml`: experiment workspace (not a product root)
+- `tcontract-rs` `experiments/pool-close/Cargo.toml`: experiment workspace (not a product root)
+- `tcontract-rs` `experiments/rayon-entry/Cargo.toml`: experiment workspace (not a product root)
+- `tcontract-rs` `experiments/scatter-cost/Cargo.toml`: experiment workspace (not a product root)
+- `tcontract-rs` `experiments/three-engine-contract/Cargo.toml`: experiment workspace (not a product root)
+- `tcontract-rs` `experiments/unary-add/Cargo.toml`: experiment workspace (not a product root)
+- `template-rs` `crates/example/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-benchmark` `mwe/cpu_followup/Cargo.toml`: reviewed exclusion: metadata probe could not resolve in isolated checkout
+- `tenferro-examples` `crates/sciml-kit/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-examples` `examples/deeponet/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-examples` `examples/fno-burgers/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-examples` `examples/indexed-matvec/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-examples` `examples/ipt-dmft/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-examples` `examples/kdv-pinn/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-examples` `examples/neural-ode/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-examples` `examples/nonlinear-pinn/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-examples` `examples/nqs-rbm/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-examples` `examples/pinn-gauss-newton/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/cbrng/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-ad/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-core-ops/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-cpu-basic/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-cpu-fused/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-cpu/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-einsum/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-fft/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-gpu/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-hdf5/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-internal-cpu-kernels/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-internal-extension-macros/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-internal-ops/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-linalg/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-mpi-capi/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-mpi/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-runtime/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-tensor-core/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-tensor/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `crates/tenferro-xla/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `docs/tutorial-code/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `ext/experiments/bf16-proof/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `ext/experiments/df64-proof/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `ext/experiments/scalar-consumer-algorithm/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `ext/experiments/scalar-consumer-application/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-rs` `ext/proofs/split-ranges/Cargo.toml`: workspace member of root workspace
+- `tenferro-rs` `scripts/size-probe/Cargo.toml`: size probe workspace
+- `tenferro-rs` `tests/fixtures/extension-authoring/Cargo.toml`: generated fixture workspace
+- `tenferro-sci-benchmark` `src/arms/lambert_w/Cargo.toml`: benchmark arm or harness workspace
+- `tenferro-sci-benchmark` `src/arms/libm/Cargo.toml`: benchmark arm or harness workspace
+- `tenferro-sci-benchmark` `src/arms/puruspe/Cargo.toml`: benchmark arm or harness workspace
+- `tenferro-sci-benchmark` `src/arms/russell_lab/Cargo.toml`: benchmark arm or harness workspace
+- `tenferro-sci-benchmark` `src/arms/scirs2-special/Cargo.toml`: benchmark arm or harness workspace
+- `tenferro-sci-benchmark` `src/arms/specials/Cargo.toml`: benchmark arm or harness workspace
+- `tenferro-sci-benchmark` `src/harness/Cargo.toml`: benchmark arm or harness workspace
+- `tenferro-sci-benchmark` `tests/mapping-controls/Cargo.toml`: benchmark arm or harness workspace
+- `tenferro-sci-rs` `crates/tenferro-gpu-smoke/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-sci-rs` `crates/tenferro-krylov/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-sci-rs` `crates/tenferro-special/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-sci-rs` `crates/tsci-integrate/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-sci-rs` `crates/tsci-interpolate/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-sci-rs` `crates/tsci-optimize/Cargo.toml`: workspace member of Cargo.toml
+- `tenferro-sci-rs` `crates/tsci-specials/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `benchmarks/rust/Cargo.toml`: benchmark helper or probe workspace
+- `tensor4all-rs` `crates/tensor4all-aci/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-capi/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-core/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-hdf5/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-interpolativeqtt/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-itensorlike/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-partitionedtreetn/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-quanticstci/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-quanticstransform/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-simplett/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-tensorbackend/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-tensorci/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-treeaci/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-treersi/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-treetci/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `crates/tensor4all-treetn/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `docs/book-tests/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `docs/tutorial-code/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `tools/api-dump/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `tools/library-panic-audit/Cargo.toml`: workspace member of Cargo.toml
+- `tensor4all-rs` `xtask/Cargo.toml`: workspace member of Cargo.toml
+- `tlinalg-rs` `crates/tlinalg-bench/Cargo.toml`: workspace member of Cargo.toml
+- `tlinalg-rs` `crates/tlinalg-blas/Cargo.toml`: workspace member of Cargo.toml
+- `tlinalg-rs` `crates/tlinalg-capi/Cargo.toml`: workspace member of Cargo.toml
+- `tlinalg-rs` `crates/tlinalg-gpu/Cargo.toml`: workspace member of Cargo.toml
+- `tlinalg-rs` `crates/tlinalg-parity/Cargo.toml`: workspace member of Cargo.toml
+- `tlinalg-rs` `crates/tlinalg-testkit/Cargo.toml`: workspace member of Cargo.toml
+- `tlinalg-rs` `crates/tlinalg/Cargo.toml`: workspace member of Cargo.toml
+
+## Ambiguous ownership
+
+- `colmat-traits`: `colmat-next-rs/Cargo.toml`, `colmat-rs/Cargo.toml`
+- `tenferro-einsum-benchmark`: `tenferro-benchmark/Cargo.toml`, `tenferro-einsum-benchmark/Cargo.toml`
+
+## Source revisions
+
+- `colmat-benchmark` at `f840770b301118ad7b904c0fbd352a28de9d7324`
+- `colmat-next-rs` at `00e48c9575e272853510a1635369df6f6c271ddd`
+- `colmat-rs` at `eaa613cc0d7001742d7e2ae053f2e42dcc994712`
+- `computegraph-rs` at `fae206379fac3db274877acbe57c8382d14a319c`
+- `cpueinsum-rs` at `b9ff16bc1ec3ee7cbab5441b98929d03adf41b60`
+- `elem-simd-math-rs` at `691d72662c2de6646c400c695e231a823ac7a145`
+- `hataori-rs` at `6f5a595afedc6de6a48c5b40ed4a71f360f72841`
+- `hdf5-rt` at `bf09fe76a0c8584665ae5b63361096144f930304`
+- `hello-world-runpod` at `3fd3e3fceb9bf05a88fda69e2092e3a0daf11648`
+- `hostbuf-rs` at `f292eb08745875a32c47c574143ce5d58d18c517`
+- `pencil-benchmark` at `b8eeb9106855ff4d12dd9bf371c08ec90c5c40b0`
+- `pencil-rs` at `26c11b0275b19c76314bd4e845537907de28d997`
+- `quanticsgrids-rs` at `1eb22db6990cf70f99273a692e177c3d467cfbd4`
+- `rsmpi-rt` at `f570422292ec9a902a24ef19588fcef47d14654b`
+- `strided-rs` at `c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f`
+- `strided-rs-benchmark-suite` at `f01d41d0308d17ca3b0f9f36d2ae3ee08a08ce8b`
+- `t4a-cuda-kernels` at `5a2f97a3964f29cabcdadcd7c32bfeb7c77396d9`
+- `t4a-gemm` at `38b76c330b275de77e3a685280c13058eb0e7a7e`
+- `t4a-gpu-backend` at `d9aca53fe2ba48e97e53d4c0d07ab0312b68325a`
+- `t4a-private-gemm-x86` at `13bb8a37824e28347d40e826bce24b8f451f689d`
+- `tcontract-rs` at `ba8d5b38c1c6db00c00627d281190533488e5266`
+- `template-rs` at `97eeca242ae633cb126d956086064468a473686e`
+- `tenferro-benchmark` at `5a96e2c7a5ca2acd14e60dde2546252d89374a67`
+- `tenferro-einsum-benchmark` at `173805b7cb09f58bc758b8f956e8ff4236306ba6`
+- `tenferro-examples` at `d121afaab13966be1eec85e26a0fbb778128eb40`
+- `tenferro-rs` at `de7f9bdebb37a3cd8e5e62d95e13f78b63461076`
+- `tenferro-sci-rs` at `cea341edbab517a41e32fdfa2a742bb18a5ecc9c`
+- `tensor4all-benchmark` at `771235a6df094e97051120b03026a6b643527e8d`
+- `tensor4all-rs` at `c4045e2a07f36e4707936629e8550ac87259f773`
+- `threadteam-rs` at `daacabc56660a464811ff0c502286b122ddc46e6`
+- `tidu-rs` at `f77654422f6a3017aaaf813b2fe4069af2248c8b`
+- `tlinalg-rs` at `35e2fa00d6755c70de004a89652c2c9f18086889`
+
+## Scanned workspace roots
+
+- `colmat-benchmark` `Cargo.toml` [scanned]: sha `f840770b301118ad7b904c0fbd352a28de9d7324`; members: fbench
+- `colmat-next-rs` `Cargo.toml` [scanned]: sha `00e48c9575e272853510a1635369df6f6c271ddd`; members: colmat-base, colmat-core, colmat-kernels, colmat-lapack, colmat-primitives, colmat-traits
+- `colmat-rs` `Cargo.toml` [scanned]: sha `eaa613cc0d7001742d7e2ae053f2e42dcc994712`; members: colmat, colmat-traits, faer-ffi, faer-macros
+- `computegraph-rs` `Cargo.toml` [scanned]: sha `fae206379fac3db274877acbe57c8382d14a319c`; members: computegraph
+- `cpueinsum-rs` `Cargo.toml` [scanned]: sha `b9ff16bc1ec3ee7cbab5441b98929d03adf41b60`; members: cpueinsum, cpueinsum-bench, cpueinsum-blas, cpueinsum-capi, cpueinsum-replay
+- `elem-simd-math-rs` `Cargo.toml` [scanned]: sha `691d72662c2de6646c400c695e231a823ac7a145`; members: elem-simd-math
+- `hataori-rs` `Cargo.toml` [scanned]: sha `6f5a595afedc6de6a48c5b40ed4a71f360f72841`; members: hataori, hataori-algorithms, hataori-runtime, hataori-runtime-foundation, hataori-tenferro
+- `hdf5-rt` `Cargo.toml` [scanned]: sha `bf09fe76a0c8584665ae5b63361096144f930304`; members: hdf5-rt, hdf5-rt-types
+- `hello-world-runpod` `Cargo.toml` [scanned]: sha `3fd3e3fceb9bf05a88fda69e2092e3a0daf11648`; members: hello_world_runpod
+- `hostbuf-rs` `Cargo.toml` [scanned]: sha `f292eb08745875a32c47c574143ce5d58d18c517`; members: hostbuf
+- `pencil-benchmark` `Cargo.toml` [scanned]: sha `b8eeb9106855ff4d12dd9bf371c08ec90c5c40b0`; members: pbench
+- `pencil-rs` `Cargo.toml` [scanned]: sha `26c11b0275b19c76314bd4e845537907de28d997`; members: pencil-array, pencil-fft, pencil-fftw, pencil-io
+- `pencil-rs` `tools/downstream-check/Cargo.toml` [scanned]: sha `26c11b0275b19c76314bd4e845537907de28d997`; members: downstream-check
+- `quanticsgrids-rs` `Cargo.toml` [scanned]: sha `1eb22db6990cf70f99273a692e177c3d467cfbd4`; members: quanticsgrids
+- `rsmpi-rt` `Cargo.toml` [scanned]: sha `f570422292ec9a902a24ef19588fcef47d14654b`; members: build-probe-mpi, derive-test, mpi-derive, mpi-native-sys, rsmpi-rt, rsmpi-sys
+- `strided-rs` `Cargo.toml` [scanned]: sha `c10b86911f65ee24a3e68cc0b61d2fdf1a5eda4f`; members: strided-basic, strided-fused, strided-kernel, strided-multilinear, strided-nn, strided-perm, strided-traits, strided-view
+- `strided-rs-benchmark-suite` `Cargo.toml` [scanned]: sha `f01d41d0308d17ca3b0f9f36d2ae3ee08a08ce8b`; members: strided-rs-benchmark-suite
+- `t4a-cuda-kernels` `Cargo.toml` [scanned]: sha `5a2f97a3964f29cabcdadcd7c32bfeb7c77396d9`; members: t4a-cuda-kernels
+- `t4a-gemm` `Cargo.toml` [scanned]: sha `38b76c330b275de77e3a685280c13058eb0e7a7e`; members: t4a-gemm, t4a-gemm-c32, t4a-gemm-c64, t4a-gemm-common, t4a-gemm-f16, t4a-gemm-f32, t4a-gemm-f64
+- `t4a-gpu-backend` `Cargo.toml` [scanned]: sha `d9aca53fe2ba48e97e53d4c0d07ab0312b68325a`; members: t4a-caching-core, t4a-cuda-runtime, t4a-hip-kernels, t4a-hip-runtime, t4a-hip-sys, t4a-metal-runtime, t4a-metal-sys
+- `t4a-private-gemm-x86` `Cargo.toml` [scanned]: sha `13bb8a37824e28347d40e826bce24b8f451f689d`; members: t4a-private-gemm-x86
+- `tcontract-rs` `Cargo.toml` [scanned]: sha `ba8d5b38c1c6db00c00627d281190533488e5266`; members: t4a-cost, t4a-desc, tcontract, tcontract-bench, tcontract-capi, tcontract-dtype-gate, tcontract-exec, tcontract-kernel, tcontract-testkit
+- `template-rs` `Cargo.toml` [scanned]: sha `97eeca242ae633cb126d956086064468a473686e`; members: example
+- `tenferro-benchmark` `Cargo.toml` [scanned]: sha `5a96e2c7a5ca2acd14e60dde2546252d89374a67`; members: tenferro-einsum-benchmark
+- `tenferro-einsum-benchmark` `Cargo.toml` [scanned]: sha `173805b7cb09f58bc758b8f956e8ff4236306ba6`; members: tenferro-einsum-benchmark
+- `tenferro-examples` `Cargo.toml` [scanned]: sha `d121afaab13966be1eec85e26a0fbb778128eb40`; members: deeponet, fno_burgers, indexed_matvec, ipt_dmft, kdv_pinn, neural_ode, nonlinear_pinn, nqs_rbm, pinn_gauss_newton, sciml-kit
+- `tenferro-rs` `Cargo.toml` [scanned]: sha `de7f9bdebb37a3cd8e5e62d95e13f78b63461076`; members: cbrng, tenferro-ad, tenferro-bf16-proof, tenferro-core-ops, tenferro-cpu, tenferro-cpu-basic, tenferro-cpu-fused, tenferro-df64-proof, tenferro-einsum, tenferro-fft, tenferro-gpu, tenferro-hdf5, tenferro-internal-cpu-kernels, tenferro-internal-extension-macros, tenferro-internal-ops, tenferro-linalg, tenferro-mpi, tenferro-mpi-capi, tenferro-runtime, tenferro-scalar-consumer-algorithm, tenferro-scalar-consumer-application, tenferro-tensor, tenferro-tensor-core, tenferro-tutorial-code, tenferro-xla
+- `tenferro-rs` `ext/sparse/Cargo.toml` [scanned]: sha `de7f9bdebb37a3cd8e5e62d95e13f78b63461076`; members: tenferro-ext-sparse
+- `tenferro-rs` `ext/tropical/Cargo.toml` [scanned]: sha `de7f9bdebb37a3cd8e5e62d95e13f78b63461076`; members: tenferro-ext-tropical
+- `tenferro-sci-rs` `Cargo.toml` [scanned]: sha `cea341edbab517a41e32fdfa2a742bb18a5ecc9c`; members: tenferro-gpu-smoke, tenferro-krylov, tenferro-special, tsci-integrate, tsci-interpolate, tsci-optimize, tsci-specials
+- `tensor4all-benchmark` `Cargo.toml` [scanned]: sha `771235a6df094e97051120b03026a6b643527e8d`; members: t4a-bench
+- `tensor4all-rs` `Cargo.toml` [scanned]: sha `c4045e2a07f36e4707936629e8550ac87259f773`; members: api-dump, book-tests, library-panic-audit, tensor4all-aci, tensor4all-benchmarks, tensor4all-capi, tensor4all-core, tensor4all-hdf5, tensor4all-interpolativeqtt, tensor4all-itensorlike, tensor4all-partitionedtreetn, tensor4all-quanticstci, tensor4all-quanticstransform, tensor4all-simplett, tensor4all-tensorbackend, tensor4all-tensorci, tensor4all-treeaci, tensor4all-treersi, tensor4all-treetci, tensor4all-treetn, tensor4all-tutorial-code, xtask
+- `tensor4all-rs` `crates/tensor4all-py/Cargo.toml` [scanned]: sha `c4045e2a07f36e4707936629e8550ac87259f773`; members: tensor4all-py
+- `tensor4all-rs` `tests/feature-configurations/core-backend-cuda/Cargo.toml` [scanned]: sha `c4045e2a07f36e4707936629e8550ac87259f773`; members: core-backend-cuda-config-check
+- `tensor4all-rs` `tests/feature-configurations/explicit-only/Cargo.toml` [scanned]: sha `c4045e2a07f36e4707936629e8550ac87259f773`; members: explicit-only-config-check
+- `threadteam-rs` `Cargo.toml` [scanned]: sha `daacabc56660a464811ff0c502286b122ddc46e6`; members: threadteam
+- `tidu-rs` `Cargo.toml` [scanned]: sha `f77654422f6a3017aaaf813b2fe4069af2248c8b`; members: tidu
+- `tlinalg-rs` `Cargo.toml` [scanned]: sha `35e2fa00d6755c70de004a89652c2c9f18086889`; members: tlinalg, tlinalg-bench, tlinalg-blas, tlinalg-capi, tlinalg-gpu, tlinalg-parity, tlinalg-testkit

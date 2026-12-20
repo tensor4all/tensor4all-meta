@@ -1,0 +1,30 @@
+name: single-version checker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/check-single-versions.py"
+      - "scripts/single_versions/**"
+      - "scripts/test-single-versions.py"
+      - "scripts/fixtures/single-versions/**"
+      - ".github/workflows/single-versions.yml"
+  pull_request:
+    paths:
+      - "scripts/check-single-versions.py"
+      - "scripts/single_versions/**"
+      - "scripts/test-single-versions.py"
+      - "scripts/fixtures/single-versions/**"
+      - ".github/workflows/single-versions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: offline checker tests (stdlib only, empty Cargo home)
+        run: python3 scripts/test-single-versions.py

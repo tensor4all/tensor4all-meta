@@ -220,6 +220,32 @@ class CheckedInFixtureTests(FixtureCase):
         self.run_cli(manifest, bad_inventory, expect=2)
         self.assertEqual(before, digest_tree(files))
 
+    def test_tree_parser_strips_proc_macro_marker(self):
+        entries = checker.parse_tree(
+            "0app v0.1.0 (/tmp/app)\n"
+            "1helper v1.0.0 (proc-macro)\n"
+            "1pathhelper v1.0.0 (proc-macro) (/tmp/pathhelper)\n"
+        )
+        self.assertEqual(entries[1]["name"], "helper")
+        self.assertEqual(entries[1]["version"], "1.0.0")
+        self.assertIsNone(entries[1]["hint"])
+        self.assertEqual(entries[2]["hint"], "/tmp/pathhelper")
+
+    def test_git_source_hint_accepts_abbreviated_revision(self):
+        source = "git+https://example.invalid/r.git?rev=abcdef0123456789#abcdef0123456789"
+        pkg = {
+            "name": "r",
+            "version": "1.0.0",
+            "source": source,
+            "manifest_path": None,
+        }
+        self.assertTrue(
+            checker._hint_matches(pkg, "https://example.invalid/r.git?rev=abcdef0123456789#abcdef01")
+        )
+        self.assertFalse(
+            checker._hint_matches(pkg, "https://example.invalid/r.git?rev=abcdef0123456789#deadbeef")
+        )
+
     def test_synthetic_diamond_repeated_subtree_is_clean(self):
         metadata, tree = fixture_metadata_tree("diamond")
         result = checker.evaluate(
