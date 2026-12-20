@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "enabled": false,
+  "automation_author": "github-actions[bot]",
+  "recovery": {
+    "required_clean_scans": 2,
+    "min_interval_hours": 24,
+    "scheduled_triggers": [
+      "daily",
+      "weekly",
+      "schedule",
+      "scheduled"
+    ]
+  },
+  "provenance": {
+    "agent": "stack-notifications",
+    "account": "github-actions[bot]",
+    "rendering": "deterministic-template",
+    "model": null,
+    "human_requested": false,
+    "human_reviewed": false
+  },
+  "scopes": {
+    "public": {
+      "visibility": "public",
+      "enrolled": false,
+      "destination": "tensor4all/tensor4all-meta",
+      "destination_visibility": "public",
+      "consumers": [
+        "*"
+      ],
+      "consumer_repositories": {
+        "tenferro-rs": "tensor4all/tenferro-rs",
+        "tensor4all-rs": "tensor4all/tensor4all-rs",
+        "tenferro-examples": "tensor4all/tenferro-examples"
+      },
+      "default_branches": {
+        "tensor4all/tenferro-rs": "main",
+        "tensor4all/tensor4all-rs": "main",
+        "tensor4all/tenferro-examples": "main"
+      }
+    }
+  },
+  "trackers": [
+    {
+      "id": "tenferro-rs-3117-weekly-lag",
+      "repo": "tensor4all/tenferro-rs",
+      "number": 3117,
+      "kind": "issue",
+      "role": "freshness",
+      "visibility": "public",
+      "url": "https://github.com/tensor4all/tenferro-rs/issues/3117",
+      "match": {
+        "incident_classes": [],
+        "report_only_reasons": [
+          "compatible_newer_version",
+          "single_package_hypothetical_split"
+        ],
+        "packages": [
+          "*"
+        ],
+        "consumers": [
+          "tenferro-rs"
+        ]
+      },
+      "note": "Weekly freshness/lag issue in tenferro-rs. Covers ordinary lag only; never owns an unrelated split or actionable dependency incident."
+    },
+    {
+      "id": "tenferro-rs-3003-migration-exceptions",
+      "repo": "tensor4all/tenferro-rs",
+      "number": 3003,
+      "kind": "issue",
+      "role": "migration",
+      "visibility": "public",
+      "url": "https://github.com/tensor4all/tenferro-rs/issues/3003",
+      "match": {
+        "incident_classes": [
+          "overdue_migration"
+        ],
+        "packages": [
+          "threadteam"
+        ],
+        "consumers": [
+          "tenferro-rs"
+        ]
+      },
+      "note": "Coordinated threadteam 0.6.1 -> 0.7.x CPU-stack migration exception tracker in tenferro-rs. Does not own unwaived identity splits or other consumers."
+    },
+    {
+      "id": "tenferro-rs-3252-threadteam-migration",
+      "repo": "tensor4all/tenferro-rs",
+      "number": 3252,
+      "kind": "issue",
+      "role": "migration",
+      "visibility": "public",
+      "url": "https://github.com/tensor4all/tenferro-rs/issues/3252",
+      "match": {
+        "incident_classes": [
+          "overdue_migration"
+        ],
+        "packages": [
+          "threadteam"
+        ],
+        "policy_ids": [
+          "threadteam-0.7-tenferro-pin"
+        ],
+        "consumers": [
+          "tenferro-rs"
+        ]
+      },
+      "note": "Workspace threadteam 0.7 pin migration in tenferro-rs (closed once resolved; live state is re-read before matching)."
+    }
+  ],
+  "manual_closure_resets": []
+}
