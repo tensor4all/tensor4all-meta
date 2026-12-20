@@ -794,11 +794,11 @@ def compose_issue_body(
 
     # Replace only the meta comment and the bot-owned section; preserve prefix/suffix verbatim.
     if META_MARKER_RE.search(prefix):
-        new_prefix = META_MARKER_RE.sub(meta_line, prefix, count=1)
+        new_prefix = META_MARKER_RE.sub(lambda _: meta_line, prefix, count=1)
         new_suffix = suffix
     elif META_MARKER_RE.search(suffix):
         new_prefix = prefix
-        new_suffix = META_MARKER_RE.sub(meta_line, suffix, count=1)
+        new_suffix = META_MARKER_RE.sub(lambda _: meta_line, suffix, count=1)
     else:
         new_prefix = meta_line + "\n" + prefix
         new_suffix = suffix
@@ -1105,12 +1105,18 @@ def match_reviewed_trackers(
         repo = tracker.get("repo")
         number = tracker.get("number")
         live = None
+        read_failed = False
         if repo and number is not None:
             try:
                 live = client.get_issue(repo, int(number))
             except GitHubError:
-                live = None
-        live_state = live.get("state") if isinstance(live, dict) else "unknown"
+                read_failed = True
+        if read_failed:
+            live_state = "unreadable"
+        elif isinstance(live, dict):
+            live_state = live.get("state") or "open"
+        else:
+            live_state = "not_found"
         entry = {
             "id": tracker.get("id"),
             "repo": repo,
@@ -1124,7 +1130,7 @@ def match_reviewed_trackers(
             "note": tracker.get("note", ""),
         }
         allow_closed = bool((tracker.get("match") or {}).get("allow_closed", False))
-        if live_state == "closed" and not allow_closed:
+        if live_state in ("closed", "not_found") and not allow_closed:
             closed_matches.append(entry)
             continue
         if cov == "full":
@@ -2366,7 +2372,12 @@ def reconcile(
                     for d in scoped_report.get("decisions", [])
                     if d.get("status") == "unknown"
                 }
-                missing_affected = (prev_ever_scopes | prev_ever_pub).intersection(missing_keys | unknown_keys)
+                checked_keys = {
+                    "{}:{}".format(s.get("consumer"), s.get("configuration"))
+                    for s in ((scoped_report.get("scopes") or {}).get("checked") or [])
+                }
+                disappeared = (prev_ever_scopes - checked_keys) if incomplete_run else set()
+                missing_affected = (prev_ever_scopes | prev_ever_pub).intersection(missing_keys | unknown_keys) | disappeared
                 if missing_affected:
                     actions.append(
                         {
@@ -2764,7 +2775,7 @@ def reconcile(
 
             # Verified recovery on untouched bot-owned issue -> record recovery evidence & close!
             recovery_ev = {
-                "clean_scans": streak[-req_clean_scans:] if len(streak) >= req_clean_scans else streak,
+                "clean_scans": list(streak),
                 "min_interval_hours": min_interval_hours,
                 "verified_scopes": req_locked,
                 "verified_published": req_pub,
