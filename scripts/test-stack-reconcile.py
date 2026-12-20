@@ -1487,6 +1487,81 @@ class TestStackReconcile(unittest.TestCase):
         self.assertEqual(plan_f2["actions"][0]["action"], "close")
         self.assertEqual(client.get_issue("tensor4all/tensor4all-meta", issue_num)["state"], "closed")
 
+    def test_unchanged_skipped_scope_not_dropped_from_open_issue_on_update(self):
+        client = MockGitHubClient()
+        cfg = make_enrolled_config()
+        sha1 = client.default_shas["tensor4all/tenferro-rs"]
+        sha2 = client.default_shas["tensor4all/tensor4all-rs"]
+
+        # Open a consolidated split incident affecting two scopes.
+        rep1 = make_report(
+            run_time="2026-12-20T03:00:00Z",
+            trigger="daily",
+            decisions=[
+                make_split_decision("tenferro-rs", sha1),
+                make_split_decision("tensor4all-rs", sha2),
+            ],
+            tested=[
+                {"consumer": "tenferro-rs", "configuration": "linux-x86_64", "kind": "locked", "state": "duplicate"},
+                {"consumer": "tensor4all-rs", "configuration": "linux-x86_64", "kind": "locked", "state": "duplicate"},
+                {"consumer": "tenferro-examples", "configuration": "linux-x86_64", "kind": "locked", "state": "clean"},
+            ],
+        )
+        plan1, state = reconcile_mod.reconcile(rep1, cfg, client, dry_run=False)
+        self.assertEqual(plan1["writes_executed"], 1)
+        issue_num = plan1["actions"][0]["issue_number"]
+        body1 = client.get_issue("tensor4all/tensor4all-meta", issue_num)["body"]
+        self.assertIn("tenferro-rs", body1)
+        self.assertIn("tensor4all-rs", body1)
+
+        # Daily complete=True run: tenferro-rs is re-scanned as actionable, while
+        # tensor4all-rs is still broken but skipped via scopes.unchanged with zero decisions.
+        # The open issue body MUST NOT be overwritten and tensor4all-rs MUST be kept.
+        rep_daily = make_report(
+            run_time="2026-12-21T03:00:00Z",
+            trigger="daily",
+            complete=True,
+            decisions=[make_split_decision("tenferro-rs", sha1)],
+            checked=[
+                {"consumer": "tenferro-rs", "configuration": "linux-x86_64"},
+                {"consumer": "tenferro-examples", "configuration": "linux-x86_64"},
+            ],
+            unchanged=[{"consumer": "tensor4all-rs", "configuration": "linux-x86_64"}],
+            tested=[
+                {"consumer": "tenferro-rs", "configuration": "linux-x86_64", "kind": "locked", "state": "duplicate"},
+                {"consumer": "tenferro-examples", "configuration": "linux-x86_64", "kind": "locked", "state": "clean"},
+            ],
+        )
+        plan_daily, state = reconcile_mod.reconcile(rep_daily, cfg, client, dry_run=False, state=state)
+        self.assertEqual(plan_daily["writes_executed"], 0)
+        self.assertEqual(len(client.write_log), 1)
+        self.assertEqual(plan_daily["actions"][0]["action"], "skip")
+        self.assertEqual(plan_daily["actions"][0]["reason"], "incomplete_scan_for_affected_scopes")
+        self.assertEqual(
+            plan_daily["actions"][0]["details"]["missing_affected_scopes"],
+            ["tensor4all-rs:linux-x86_64"],
+        )
+        body_after_daily = client.get_issue("tensor4all/tensor4all-meta", issue_num)["body"]
+        self.assertEqual(body_after_daily, body1)
+        self.assertIn("tensor4all-rs", body_after_daily)
+
+        # Once a full run freshly checks tensor4all-rs and confirms it is clean, update proceeds.
+        rep_weekly = make_report(
+            run_time="2026-12-22T03:00:00Z",
+            trigger="weekly",
+            complete=True,
+            decisions=[make_split_decision("tenferro-rs", sha1)],
+            tested=[
+                {"consumer": "tenferro-rs", "configuration": "linux-x86_64", "kind": "locked", "state": "duplicate"},
+                {"consumer": "tensor4all-rs", "configuration": "linux-x86_64", "kind": "locked", "state": "clean"},
+                {"consumer": "tenferro-examples", "configuration": "linux-x86_64", "kind": "locked", "state": "clean"},
+            ],
+        )
+        plan_weekly, state = reconcile_mod.reconcile(rep_weekly, cfg, client, dry_run=False, state=state)
+        self.assertEqual(plan_weekly["writes_executed"], 1)
+        self.assertEqual(plan_weekly["actions"][0]["action"], "update")
+        self.assertEqual(plan_weekly["actions"][0]["issue_number"], issue_num)
+
     # ------------------------------------------------------------------
     # 12. CLI smoke test against checked-in real #198 baseline report
 

@@ -2482,10 +2482,14 @@ def reconcile(
             if target_issue is not None and target_issue.get("state") == "open":
                 prev_ever_scopes = set((existing_meta or {}).get("ever_affected_scopes") or [])
                 prev_ever_pub = set((existing_meta or {}).get("ever_affected_published") or [])
-                # If this run is incomplete and any previously affected scope is missing, do not drop scopes!
+                # If any previously affected scope is missing, skipped as unchanged, or unknown, do not drop scopes!
                 missing_keys = {
                     "{}:{}".format(m.get("consumer"), m.get("configuration"))
                     for m in ((scoped_report.get("scopes") or {}).get("missing") or [])
+                }
+                unchanged_keys = {
+                    "{}:{}".format(u.get("consumer"), u.get("configuration"))
+                    for u in ((scoped_report.get("scopes") or {}).get("unchanged") or [])
                 }
                 unknown_keys = {
                     "{}:{}".format(d.get("consumer"), d.get("configuration"))
@@ -2497,7 +2501,12 @@ def reconcile(
                     for s in ((scoped_report.get("scopes") or {}).get("checked") or [])
                 }
                 disappeared = (prev_ever_scopes - checked_keys) if incomplete_run else set()
-                missing_affected = (prev_ever_scopes | prev_ever_pub).intersection(missing_keys | unknown_keys) | disappeared
+                missing_affected = (
+                    (prev_ever_scopes | prev_ever_pub).intersection(
+                        missing_keys | unchanged_keys | unknown_keys
+                    )
+                    | disappeared
+                )
                 if missing_affected:
                     actions.append(
                         {
