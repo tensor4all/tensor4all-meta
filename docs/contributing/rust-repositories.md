@@ -123,6 +123,12 @@ A repository may add gates; none may drop one of these without recording why in 
 - Releases are batched. Several fixes ship as one version, tagged `<crate>-v<version>`; a release every day is a
   release nobody reads.
 - Nothing is published from a workspace that has not been restored to `main` and rebuilt.
+- **One package ID per managed crate per active normal dependency graph (including source identity).** Every managed
+  `tensor4all` crate reachable through active normal edges in a supported workspace configuration must resolve to one
+  Cargo package ID — two versions, or the same version from two different sources (crates.io, git, path), are a split.
+  Compatible SemVer ranges (`^X.Y.Z` / `X.Y`) can be intentional so compatible patches lock without unnecessary
+  intermediate releases; do not impose blanket exact pins (`=X.Y.Z`) across manifests. Keep registry freshness checks
+  independent of single-version identity checks (see [`single-version-rollout.md`](../design/single-version-rollout.md)).
 
 ## 8. Provenance and automation
 
