@@ -1,0 +1,71 @@
+{
+  "packages": [
+    {
+      "dependencies": [
+        {
+          "kind": null,
+          "name": "dup",
+          "path": null,
+          "rename": null,
+          "req": "^1.0"
+        }
+      ],
+      "id": "/fx/ambig/a#a@1.0.0",
+      "manifest_path": "/fx/ambig/a/Cargo.toml",
+      "name": "a",
+      "source": null,
+      "version": "1.0.0"
+    },
+    {
+      "dependencies": [],
+      "id": "registry+https://github.com/rust-lang/crates.io-index#dup@1.0.0",
+      "manifest_path": null,
+      "name": "dup",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "version": "1.0.0"
+    },
+    {
+      "dependencies": [],
+      "id": "registry+https://github.com/rust-lang/crates.io-index#dup@1.0.0?dup",
+      "manifest_path": null,
+      "name": "dup",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "version": "1.0.0"
+    }
+  ],
+  "resolve": {
+    "nodes": [
+      {
+        "dependencies": [
+          "registry+https://github.com/rust-lang/crates.io-index#dup@1.0.0"
+        ],
+        "deps": [
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "dup",
+            "pkg": "registry+https://github.com/rust-lang/crates.io-index#dup@1.0.0"
+          }
+        ],
+        "id": "/fx/ambig/a#a@1.0.0"
+      },
+      {
+        "dependencies": [],
+        "deps": [],
+        "id": "registry+https://github.com/rust-lang/crates.io-index#dup@1.0.0"
+      },
+      {
+        "dependencies": [],
+        "deps": [],
+        "id": "registry+https://github.com/rust-lang/crates.io-index#dup@1.0.0?dup"
+      }
+    ]
+  },
+  "workspace_members": [
+    "/fx/ambig/a#a@1.0.0"
+  ]
+}

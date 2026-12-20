@@ -1,0 +1,10 @@
+[package]
+name = "consumer"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+exclude = ["vendor"]
+
+[dependencies]
+colmat = { version = "=0.37.0", path = "vendor/colmat-new" }

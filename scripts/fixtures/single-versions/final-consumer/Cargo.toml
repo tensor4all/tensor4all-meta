@@ -1,0 +1,11 @@
+[package]
+name = "final-consumer"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+exclude = ["vendor"]
+
+[dependencies]
+colmat = { version = "=0.37.0", path = "vendor/colmat-new" }
+threadteam = { version = "=0.6.1", path = "vendor/threadteam-old" }

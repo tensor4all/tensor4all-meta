@@ -1,0 +1,175 @@
+{
+  "packages": [
+    {
+      "dependencies": [
+        {
+          "kind": null,
+          "name": "b",
+          "path": "/fx/tie/b",
+          "rename": null,
+          "req": "^1.0"
+        },
+        {
+          "kind": null,
+          "name": "c",
+          "path": "/fx/tie/c",
+          "rename": null,
+          "req": "^1.0"
+        },
+        {
+          "kind": null,
+          "name": "x",
+          "path": "/fx/tie/x-new",
+          "rename": null,
+          "req": "=2.0.0"
+        }
+      ],
+      "id": "/fx/tie/a#a@1.0.0",
+      "manifest_path": "/fx/tie/a/Cargo.toml",
+      "name": "a",
+      "source": null,
+      "version": "1.0.0"
+    },
+    {
+      "dependencies": [
+        {
+          "kind": null,
+          "name": "x",
+          "path": "/fx/tie/x-old",
+          "rename": null,
+          "req": "=1.0.0"
+        }
+      ],
+      "id": "/fx/tie/b#b@1.0.0",
+      "manifest_path": "/fx/tie/b/Cargo.toml",
+      "name": "b",
+      "source": null,
+      "version": "1.0.0"
+    },
+    {
+      "dependencies": [
+        {
+          "kind": null,
+          "name": "x",
+          "path": "/fx/tie/x-old",
+          "rename": null,
+          "req": "=1.0.0"
+        }
+      ],
+      "id": "/fx/tie/c#c@1.0.0",
+      "manifest_path": "/fx/tie/c/Cargo.toml",
+      "name": "c",
+      "source": null,
+      "version": "1.0.0"
+    },
+    {
+      "dependencies": [],
+      "id": "/fx/tie/x-new#x@2.0.0",
+      "manifest_path": "/fx/tie/x-new/Cargo.toml",
+      "name": "x",
+      "source": null,
+      "version": "2.0.0"
+    },
+    {
+      "dependencies": [],
+      "id": "/fx/tie/x-old#x@1.0.0",
+      "manifest_path": "/fx/tie/x-old/Cargo.toml",
+      "name": "x",
+      "source": null,
+      "version": "1.0.0"
+    }
+  ],
+  "resolve": {
+    "nodes": [
+      {
+        "dependencies": [
+          "/fx/tie/b#b@1.0.0",
+          "/fx/tie/c#c@1.0.0",
+          "/fx/tie/x-new#x@2.0.0"
+        ],
+        "deps": [
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "b",
+            "pkg": "/fx/tie/b#b@1.0.0"
+          },
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "c",
+            "pkg": "/fx/tie/c#c@1.0.0"
+          },
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "x",
+            "pkg": "/fx/tie/x-new#x@2.0.0"
+          }
+        ],
+        "id": "/fx/tie/a#a@1.0.0"
+      },
+      {
+        "dependencies": [
+          "/fx/tie/x-old#x@1.0.0"
+        ],
+        "deps": [
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "x",
+            "pkg": "/fx/tie/x-old#x@1.0.0"
+          }
+        ],
+        "id": "/fx/tie/b#b@1.0.0"
+      },
+      {
+        "dependencies": [
+          "/fx/tie/x-old#x@1.0.0"
+        ],
+        "deps": [
+          {
+            "dep_kinds": [
+              {
+                "kind": null,
+                "target": null
+              }
+            ],
+            "name": "x",
+            "pkg": "/fx/tie/x-old#x@1.0.0"
+          }
+        ],
+        "id": "/fx/tie/c#c@1.0.0"
+      },
+      {
+        "dependencies": [],
+        "deps": [],
+        "id": "/fx/tie/x-new#x@2.0.0"
+      },
+      {
+        "dependencies": [],
+        "deps": [],
+        "id": "/fx/tie/x-old#x@1.0.0"
+      }
+    ]
+  },
+  "workspace_members": [
+    "/fx/tie/a#a@1.0.0"
+  ]
+}
