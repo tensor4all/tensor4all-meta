@@ -1,0 +1,103 @@
+{
+  "commits": {
+    "tensor4all/mixed-language": "cccccccccccccccccccccccccccccccccccccccc",
+    "tensor4all/mixed-rs": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tensor4all/upstream-fork": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "repository_pages": [
+    [
+      {
+        "archived": false,
+        "default_branch": {
+          "name": "main"
+        },
+        "isFork": false,
+        "name": "mixed-rs"
+      },
+      {
+        "archived": false,
+        "default_branch": {
+          "name": "main"
+        },
+        "isFork": true,
+        "name": "upstream-fork"
+      }
+    ],
+    [
+      {
+        "archived": true,
+        "default_branch": {
+          "name": "main"
+        },
+        "isFork": false,
+        "name": "archived-probe"
+      },
+      {
+        "archived": false,
+        "default_branch": {
+          "name": "main"
+        },
+        "isFork": false,
+        "name": "mixed-language"
+      }
+    ]
+  ],
+  "trees": {
+    "tensor4all/mixed-language@cccccccccccccccccccccccccccccccccccccccc": {
+      "recursive": {
+        "tree": [
+          {
+            "path": "Project.toml",
+            "sha": "7777777777777777777777777777777777777777",
+            "type": "blob"
+          }
+        ],
+        "truncated": false
+      }
+    },
+    "tensor4all/mixed-rs@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+      "recursive": {
+        "tree": [
+          {
+            "path": "Cargo.toml",
+            "sha": "1111111111111111111111111111111111111111",
+            "type": "blob"
+          },
+          {
+            "path": "tests/indep/Cargo.toml",
+            "sha": "2222222222222222222222222222222222222222",
+            "type": "blob"
+          },
+          {
+            "path": "vendor/vendored/Cargo.toml",
+            "sha": "3333333333333333333333333333333333333333",
+            "type": "blob"
+          },
+          {
+            "path": "archived-probe/Cargo.toml",
+            "sha": "4444444444444444444444444444444444444444",
+            "type": "blob"
+          },
+          {
+            "path": "README.md",
+            "sha": "5555555555555555555555555555555555555555",
+            "type": "blob"
+          }
+        ],
+        "truncated": false
+      }
+    },
+    "tensor4all/upstream-fork@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+      "recursive": {
+        "tree": [
+          {
+            "path": "Cargo.toml",
+            "sha": "6666666666666666666666666666666666666666",
+            "type": "blob"
+          }
+        ],
+        "truncated": false
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "commits": {
+    "tensor4all/truncated-rs": "dddddddddddddddddddddddddddddddddddddddd"
+  },
+  "repository_pages": [
+    [
+      {
+        "archived": false,
+        "default_branch": {
+          "name": "main"
+        },
+        "isFork": false,
+        "name": "truncated-rs"
+      }
+    ]
+  ],
+  "trees": {
+    "tensor4all/truncated-rs@dddddddddddddddddddddddddddddddddddddddd": {
+      "recursive": {
+        "tree": [
+          {
+            "path": "Cargo.toml",
+            "sha": "8888888888888888888888888888888888888888",
+            "type": "blob"
+          }
+        ],
+        "truncated": true
+      },
+      "tree": [
+        {
+          "path": "Cargo.toml",
+          "sha": "8888888888888888888888888888888888888888",
+          "type": "blob"
+        },
+        {
+          "path": "sub",
+          "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "type": "tree"
+        }
+      ],
+      "truncated": false
+    },
+    "tensor4all/truncated-rs@eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": {
+      "tree": [
+        {
+          "path": "Cargo.toml",
+          "sha": "9999999999999999999999999999999999999999",
+          "type": "blob"
+        }
+      ],
+      "truncated": false
+    }
+  }
+}

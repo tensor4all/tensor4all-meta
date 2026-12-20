@@ -1,0 +1,153 @@
+{
+  "organization": "tensor4all",
+  "repositories": [
+    {
+      "archived": false,
+      "classification": "mixed-language",
+      "exclusions": [
+        {
+          "path": "vendor/vendored/Cargo.toml",
+          "reason": "vendor"
+        },
+        {
+          "path": "archived-probe/Cargo.toml",
+          "reason": "archived probe excluded"
+        }
+      ],
+      "fork": false,
+      "historical_names": [
+        "old-name"
+      ],
+      "name": "mixed-rs",
+      "role": "both",
+      "roots": [
+        {
+          "existing_checks": [
+            "scripts/check-single-versions.sh"
+          ],
+          "lock_policy": "tracked",
+          "manifest": "Cargo.toml",
+          "owner": "shinaoka",
+          "role": "both",
+          "supported_configurations": [
+            {
+              "default_features": true,
+              "features": [],
+              "id": "cpu-macos",
+              "target": "aarch64-apple-darwin"
+            }
+          ]
+        },
+        {
+          "existing_checks": [
+            "scripts/check-single-versions.sh"
+          ],
+          "lock_policy": "tracked",
+          "manifest": "tests/indep/Cargo.toml",
+          "owner": "shinaoka",
+          "role": "consumer",
+          "supported_configurations": [
+            {
+              "default_features": true,
+              "features": [],
+              "id": "cpu-macos",
+              "target": "aarch64-apple-darwin"
+            }
+          ]
+        }
+      ],
+      "scope": "public",
+      "visibility": "public"
+    },
+    {
+      "archived": false,
+      "classification": "fork",
+      "exclusions": [],
+      "fork": true,
+      "historical_names": [],
+      "name": "upstream-fork",
+      "role": "producer",
+      "roots": [
+        {
+          "existing_checks": [
+            "scripts/check-single-versions.sh"
+          ],
+          "lock_policy": "tracked",
+          "manifest": "Cargo.toml",
+          "owner": "shinaoka",
+          "role": "producer",
+          "supported_configurations": [
+            {
+              "default_features": true,
+              "features": [],
+              "id": "cpu-macos",
+              "target": "aarch64-apple-darwin"
+            }
+          ]
+        }
+      ],
+      "scope": "public",
+      "visibility": "public"
+    },
+    {
+      "archived": true,
+      "classification": "archived-probe",
+      "exclusions": [],
+      "fork": false,
+      "historical_names": [],
+      "name": "archived-probe",
+      "role": "both",
+      "roots": [],
+      "scope": "public",
+      "visibility": "public"
+    },
+    {
+      "archived": false,
+      "classification": "mixed-language",
+      "exclusions": [],
+      "fork": false,
+      "historical_names": [],
+      "name": "mixed-language",
+      "role": "both",
+      "roots": [],
+      "scope": "public",
+      "visibility": "public"
+    },
+    {
+      "archived": false,
+      "classification": "product",
+      "exclusions": [],
+      "fork": false,
+      "historical_names": [
+        "private-old"
+      ],
+      "name": "private-lab",
+      "role": "both",
+      "roots": [
+        {
+          "existing_checks": [
+            "scripts/check-single-versions.sh"
+          ],
+          "lock_policy": "tracked",
+          "manifest": "Cargo.toml",
+          "owner": "shinaoka",
+          "role": "both",
+          "scope": "private",
+          "supported_configurations": [
+            {
+              "default_features": true,
+              "features": [],
+              "id": "cpu-macos",
+              "target": "aarch64-apple-darwin"
+            }
+          ]
+        }
+      ],
+      "scope": "private",
+      "visibility": "private"
+    }
+  ],
+  "schema": 1,
+  "unresolved": [],
+  "visibility": "public"
+}

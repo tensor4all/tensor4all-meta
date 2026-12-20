@@ -1,0 +1,44 @@
+{
+  "commits": {
+    "tensor4all/partial-rs": "ffffffffffffffffffffffffffffffffffffffff"
+  },
+  "repository_pages": [
+    [
+      {
+        "archived": false,
+        "default_branch": {
+          "name": "main"
+        },
+        "isFork": false,
+        "name": "partial-rs"
+      }
+    ]
+  ],
+  "trees": {
+    "tensor4all/partial-rs@ffffffffffffffffffffffffffffffffffffffff": {
+      "recursive": {
+        "tree": [
+          {
+            "path": "Cargo.toml",
+            "sha": "8888888888888888888888888888888888888888",
+            "type": "blob"
+          }
+        ],
+        "truncated": true
+      },
+      "tree": [
+        {
+          "path": "Cargo.toml",
+          "sha": "8888888888888888888888888888888888888888",
+          "type": "blob"
+        },
+        {
+          "path": "hidden",
+          "sha": "0000000000000000000000000000000000000000",
+          "type": "tree"
+        }
+      ],
+      "truncated": false
+    }
+  }
+}

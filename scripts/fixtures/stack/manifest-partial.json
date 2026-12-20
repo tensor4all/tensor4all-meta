@@ -1,0 +1,38 @@
+{
+  "organization": "tensor4all",
+  "repositories": [
+    {
+      "archived": false,
+      "classification": "product",
+      "exclusions": [],
+      "fork": false,
+      "historical_names": [],
+      "name": "partial-rs",
+      "role": "both",
+      "roots": [
+        {
+          "existing_checks": [
+            "scripts/check-single-versions.sh"
+          ],
+          "lock_policy": "tracked",
+          "manifest": "Cargo.toml",
+          "owner": "shinaoka",
+          "role": "both",
+          "supported_configurations": [
+            {
+              "default_features": true,
+              "features": [],
+              "id": "cpu-macos",
+              "target": "aarch64-apple-darwin"
+            }
+          ]
+        }
+      ],
+      "scope": "public",
+      "visibility": "public"
+    }
+  ],
+  "schema": 1,
+  "unresolved": [],
+  "visibility": "public"
+}
