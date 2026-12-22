@@ -61,6 +61,8 @@
 ]
 
 #slide[Stack: outlook for 2027][
+  #set text(size: 18pt)
+  #set list(spacing: 0.65em)
   *First half*
   - tenferro software paper (March), first tenferro-sci-rs crates, pencil-rs 0.1.0
   - Apple Metal, and CUDA + ROCm in one binary; NUMA support
@@ -70,7 +72,6 @@
   - Pfaffian and other factorizations
   - MPI-distributed Hermitian eigensolver
 
-  #v(0.6em)
   *Details:* #link("https://github.com/tensor4all/tensor4all-meta/blob/main/slides/tensor4all20261222.pdf")[ecosystem overview (3 pages)] and #link("https://tensor4all.org/tensor4all-meta/stack/")[stack guide]
 ]
 
