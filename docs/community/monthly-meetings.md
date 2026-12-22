@@ -14,7 +14,8 @@ rest on one person.
 
 1. **Set up Zoom.** Create the meeting and its link.
 2. **Announce.** Post the date, the time in several time zones and the Zoom link to the
-   [mailing list](https://groups.google.com/g/tensor4all) (`tensor4all@googlegroups.com`).
+   [mailing list](https://groups.google.com/g/tensor4all) (`tensor4all@googlegroups.com`) and to the `announcements`
+   and `all` rooms of the [Matrix space](https://tensor4all.org/matrix.html).
 3. **Prepare the agenda.** Collect topics and speakers, on the mailing list or in the
    [Matrix space](https://tensor4all.org/matrix.html).
 4. **Remind.** Start a few days before the meeting, with the agenda and the Zoom link.
@@ -29,5 +30,5 @@ rest on one person.
   - 14:00, convenient for the Americas (22:00 in Japan in winter), as on December 22, 2026.
 
   Check the other time zones for each date, because daylight saving time changes differ between regions.
-- Zoom links go to the mailing list only, never to the website or to a repository.
+- Zoom links go to the mailing list and the Matrix space, never to the website or to a repository.
 - Slides can be kept in [`slides/`](../../slides/) of this repository.
