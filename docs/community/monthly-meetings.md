@@ -24,7 +24,10 @@ rest on one person.
 
 ## Notes
 
-- The usual time is 14:00 in Vienna. Check the other time zones for each date, because daylight saving time changes
-  differ between regions.
+- The meetings alternate between two times, given in Vienna time:
+  - 09:00, convenient for Asia (17:00 in Japan in winter), as on November 24, 2026;
+  - 14:00, convenient for the Americas (22:00 in Japan in winter), as on December 22, 2026.
+
+  Check the other time zones for each date, because daylight saving time changes differ between regions.
 - Zoom links go to the mailing list only, never to the website or to a repository.
 - Slides can be kept in [`slides/`](../../slides/) of this repository.
