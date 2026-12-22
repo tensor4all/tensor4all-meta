@@ -34,24 +34,32 @@
 ]
 
 #slide[Agenda][
+  #set text(size: 18pt)
+  #set enum(spacing: 0.7em)
+  #set list(spacing: 0.4em)
   + BoF proposal for ISC 2027
+    - scope, supporters, speakers still wanted
   + The reorganized #link("https://tensor4all.org/about.html")[tensor4all.org]
-  + Software stack: status and outlook for 2027
-    (#link("https://github.com/tensor4all/tensor4all-meta/blob/main/slides/tensor4all20261222.pdf")[overview])
+    - core groups, maintainers, recent contributors
+  + Software stack: status and outlook for 2027 (#link("https://github.com/tensor4all/tensor4all-meta/blob/main/slides/tensor4all20261222.pdf")[overview])
+    - development pace, layers, releases and the tenferro paper
   + The agent swarm
-  + Workshop at RIKEN AIP, February 2027
+  + Workshop at RIKEN AIP, February 17--18, 2027
   + Organizing the monthly meetings
+    - meeting chairs, a volunteer in Europe, two alternating times
 ]
 
 #slide[BoF proposal for ISC 2027 (draft)][
-  #set text(size: 17pt)
-  #set list(spacing: 0.6em)
+  #set text(size: 16pt)
+  #set list(spacing: 0.55em)
   *Rust in Scientific Computing: Building a Software Stack for HPC*
 
   - ISC High Performance 2027, June 7--11, Hamburg
   - 60 minutes: introduction, five short talks, 30 minutes of discussion
   - Questions: What is missing for Rust in production HPC? Which interfaces and conventions should be shared? How to handle MPI, threading, GPUs and existing Fortran/C/C++ libraries? What role for AI-assisted development?
-  - I am gathering participants with *Timo Betcke* (Professor, University College London). Speakers from other communities are welcome.
+  - Support: Jan von Delft (LMU Munich), Xavier Waintal (CEA Grenoble)
+  - I am gathering participants with *Timo Betcke* (University College London). Keita Teranishi (Oak Ridge) has agreed to take part.
+  - We are still looking for speakers from other communities.
   - Submission deadline: January 21, 2027 (#link("https://isc-hpc.com/submissions/bof/")[ISC BoF page])
 ]
 
