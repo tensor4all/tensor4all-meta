@@ -317,7 +317,7 @@
     #text(size: 8.8pt, weight: "bold", fill: navy)[H1 2027 — Releases & Multi-Vendor Hardware]
     #v(2.5pt)
     #set text(size: 7.9pt, fill: rgb("#334155"))
-    • *Software Paper (Jan 2027)*: Submit #link("https://github.com/tensor4all/tenferro-paper")[tenferro-paper] and publish initial #link("https://github.com/tensor4all/tenferro-sci-rs")[tenferro-sci-rs] crates.\
+    • *Software Paper (Mar 2027)*: Submit #link("https://github.com/tensor4all/tenferro-paper")[tenferro-paper] and publish initial #link("https://github.com/tensor4all/tenferro-sci-rs")[tenferro-sci-rs] crates.\
     • *`pencil-rs 0.1.0`*: Finish `E1`–`E2` FFT deduplication, scalar narrowing (`S1`), and parallel `hdf5-rt` (`F2`).\
     • *Multi-Vendor GPU*: Complete #link("https://github.com/tensor4all/tensor4all-meta/blob/main/docs/design/metal-backend.md")[Apple Metal] (MPS + MSL), additive single-binary #link("https://github.com/tensor4all/tensor4all-meta/blob/main/docs/design/rocm-backend.md")[CUDA + ROCm], and zero-copy foreign CUDA DLPack borrowing (#link("https://github.com/tensor4all/tenferro-rs/issues/2815")[\#2815]).\
     • *NUMA & `colmat-next`*: Roll out #link("https://github.com/tensor4all/tensor4all-meta/blob/main/docs/design/numa-workspace-v1.md")[NUMA Workspace v1] and #link("https://github.com/tensor4all/colmat-next-rs")[colmat-next-rs] (`Df64` & probe calibration).
