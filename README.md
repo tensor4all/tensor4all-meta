@@ -26,6 +26,10 @@ Published at <https://tensor4all.org/tensor4all-meta/logos/> from [`site/logos/`
 - [`scripts/check-contribution.py`](scripts/check-contribution.py) reports which repositories carry the pointer.
   Forks are exempt: an upstream project's own contribution rules apply there.
 
+## Community
+
+- [Monthly online meetings](docs/community/monthly-meetings.md): the meeting chairs and what they do
+
 ## Design documents
 
 - [Cross-repository design](docs/design/): decisions that span several repositories,
