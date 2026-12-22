@@ -34,13 +34,25 @@
 ]
 
 #slide[Agenda][
+  + BoF proposal for ISC 2027
   + The reorganized #link("https://tensor4all.org/about.html")[tensor4all.org]
   + Software stack: status and outlook for 2027
     (#link("https://github.com/tensor4all/tensor4all-meta/blob/main/slides/tensor4all20261222.pdf")[overview])
   + The agent swarm
   + Workshop at RIKEN AIP, February 2027
-  + BoF proposal for ISC 2027
   + Organizing the monthly meetings
+]
+
+#slide[BoF proposal for ISC 2027 (draft)][
+  #set text(size: 17pt)
+  #set list(spacing: 0.6em)
+  *Rust in Scientific Computing: Building a Software Stack for HPC*
+
+  - ISC High Performance 2027, June 7--11, Hamburg
+  - 60 minutes: introduction, five short talks, 30 minutes of discussion
+  - Questions: What is missing for Rust in production HPC? Which interfaces and conventions should be shared? How to handle MPI, threading, GPUs and existing Fortran/C/C++ libraries? What role for AI-assisted development?
+  - I am gathering participants with *Timo Betcke* (Professor, University College London). Speakers from other communities are welcome.
+  - Submission deadline: January 21, 2027 (#link("https://isc-hpc.com/submissions/bof/")[ISC BoF page])
 ]
 
 #slide[The reorganized tensor4all.org][
@@ -82,19 +94,6 @@
   - An informal meetup: talks and plenty of discussion, about 50 people
   - Programme and registration: \
     #link("https://tensor4all.org/workshop-rikenaip-2027/")
-]
-
-#slide[BoF proposal for ISC 2027 (draft)][
-  #set text(size: 17pt)
-  #set list(spacing: 0.65em)
-  *Rust in Scientific Computing: Building a Software Stack for HPC*
-
-  - ISC High Performance 2027, June 7--11, Hamburg
-  - 60 minutes: introduction, five short talks, 30 minutes of discussion
-  - Questions: What is missing for Rust in production HPC? Which interfaces and conventions should be shared? How to handle MPI, threading, GPUs and existing Fortran/C/C++ libraries? What role for AI-assisted development?
-  - We look for speakers from other communities.
-  - Submission deadline: January 21, 2027 \
-    #link("https://isc-hpc.com/submissions/bof/")
 ]
 
 #slide[Organizing the monthly meetings][
