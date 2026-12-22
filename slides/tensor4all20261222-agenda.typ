@@ -69,7 +69,7 @@
 
 #slide[Stack: outlook for 2027][
   *First half*
-  - tenferro software paper (January), first tenferro-sci-rs crates, pencil-rs 0.1.0
+  - tenferro software paper (March), first tenferro-sci-rs crates, pencil-rs 0.1.0
   - Apple Metal, and CUDA + ROCm in one binary; NUMA support
 
   *Second half and beyond*
