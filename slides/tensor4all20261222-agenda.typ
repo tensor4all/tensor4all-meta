@@ -60,13 +60,6 @@
   #block(height: 1fr, width: 100%, image("figures/20261222/fig1_stack.svg", width: 100%, height: 100%, fit: "contain"))
 ]
 
-#slide[Stack: three flagships][
-  - *tensor4all-rs* (algorithms): TCI, QTT, tree tensor networks (DMRG, TDVP)
-  - *tenferro-rs* (runtime): tensors, einsum, linalg, FFT, automatic differentiation; CPU and CUDA, Apple Metal landing
-  - *colmat-rs* (linear algebra, formerly t4a-faer): pure Rust; faster than MKL on 85% of the Zen 5 benchmark cells
-  - Also: *pencil-rs* (MPI-distributed arrays and FFT, adopted November 2026) and *tenferro-sci-rs* (SciPy-like layer)
-]
-
 #slide[Stack: outlook for 2027][
   *First half*
   - tenferro software paper (March), first tenferro-sci-rs crates, pencil-rs 0.1.0
@@ -76,6 +69,9 @@
   - Differentiable operations from handwritten physics kernels
   - Pfaffian and other factorizations
   - MPI-distributed Hermitian eigensolver
+
+  #v(0.6em)
+  *Details:* #link("https://github.com/tensor4all/tensor4all-meta/blob/main/slides/tensor4all20261222.pdf")[ecosystem overview (3 pages)] and #link("https://tensor4all.org/tensor4all-meta/stack/")[stack guide]
 ]
 
 #slide[Workshop at RIKEN AIP][
