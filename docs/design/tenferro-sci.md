@@ -129,6 +129,17 @@ Where the material already exists:
 
 * `tenferro-krylov`: krylov-rs; tensor4all-rs also has its own GMRES, which can
   move onto krylov later.
+  Its Hermitian exponential (`hermitian_krylov_expm_multiply`, used for example
+  by TDVP) stays in tensor4all-rs (decided 2026-12-25): it works on every tensor
+  type of that crate, its error estimate and step control are sound since
+  tensor4all-rs#1898 and #1902, and after #1909 and #1920 it is about as fast as
+  krylov, so a new dependency would gain little. Reconsider this if
+  * tensor4all-rs needs what krylov has and it lacks, such as φ-functions or
+    exponentials of non-Hermitian operators;
+  * krylov is at least 1.5 times as fast in a whole application run (such as
+    TDVP), at the same true error; or
+  * the same defect has to be fixed in both again, so that keeping two versions
+    costs more than the dependency.
 * `tenferro-optimize`: tenferro-examples already has Adam (`sciml-kit`),
   L-BFGS (`nonlinear-pinn`) and Levenberg–Marquardt (`pinn-gauss-newton`).
 * `tenferro-diffsol`: the `neural-ode` example has RK4 with a checkpointed
