@@ -92,7 +92,7 @@ The other modules follow the same split when they have an independent core.
 | `tenferro-integrate` | `integrate` (quadrature part) | adaptive quadrature, integration of samples, Gauss nodes and weights | `tsci-integrate` (see Integrators) | through the integrand | many integrals at once |
 | `tenferro-diffsol` (deferred, see below) | `integrate` (`solve_ivp`, `odeint`) | ODE and DAE solvers, stiff and non-stiff | [diffsol](https://github.com/martinjrobins/diffsol) | adjoint (VJP), forward sensitivities (JVP) | many initial values or parameters |
 | `tenferro-interpolate` | `interpolate` | splines, grid interpolation, Chebyshev | `tsci-interpolate` | direct | many evaluation points |
-| `tenferro-fft` (moves here from tenferro-rs, see below) | `fft` | FFT, real FFT, DCT/DST | RustFFT, RealFFT; cuFFT on GPU | linear (transpose rules) | cuFFT |
+| `tenferro-fft` (moved here from tenferro-rs, see below) | `fft` | FFT, real FFT, DCT/DST | RustFFT, RealFFT; cuFFT on GPU | linear (transpose rules) | cuFFT |
 | `tenferro-einsum` (moves here from tenferro-rs, see below) | — (NumPy's `einsum`) | einsum, tensordot, contraction-order planning | `dot_general` of tenferro | linear in each operand | through `dot_general` |
 | `tenferro-ext-tropical` (moves here from tenferro-rs) | — | tropical semiring tensors and einsum | own kernels | tropical AD rules | none |
 | `tenferro-sparse` (deferred, see below) | `sparse` (BSR) | sector-free block-sparse tensors over a dense payload | cpueinsum's block-sparse contraction (cpueinsum-rs#81) | block-sparse contractions with exchanged patterns | cuTENSOR block-sparse (later) |
@@ -521,14 +521,14 @@ unchanged, so downstream users (tensor4all-rs, tenferro-examples) only see a
 new repository. Their GPU path needs the same GPU validation in
 tenferro-sci-rs as cuFFT.
 
-**Moving `tenferro-fft`.** After those steps, and once tenferro-sci-rs can
-validate cuFFT on a GPU (tenferro-rs's local A100 gate has no counterpart here
-yet), `tenferro-fft` moves to tenferro-sci-rs. The crate name stays, so its
-users (tenferro-examples `nonlinear-pinn` and `ipt-dmft`) only see a new
-repository; its version joins tenferro-sci-rs's single version, and the FFT
-guide moves with it. DCT/DST
-([tenferro-rs#2693](https://github.com/tensor4all/tenferro-rs/issues/2693))
-lands after the move.
+**`tenferro-fft` has moved.** Since 0.17.0 it is developed and released in
+tenferro-sci-rs
+([tenferro-sci-rs#237](https://github.com/tensor4all/tenferro-sci-rs/pull/237)).
+The crate name stayed, so its users (tenferro-examples `nonlinear-pinn` and
+`ipt-dmft`) only see a new repository; its version joined tenferro-sci-rs's
+single version, and the FFT guide moved with it. It includes DCT/DST
+([tenferro-rs#2693](https://github.com/tensor4all/tenferro-rs/issues/2693)) on
+the CPU; cuFFT has none, so on CUDA they return `Unsupported`.
 
 ## Repository and release
 
@@ -577,8 +577,8 @@ ready, both inside tenferro-sci-rs and in the layers below it.
 | The CPU stack on colmat 0.34 and threadteam 0.6 | [tenferro-rs#2597](https://github.com/tensor4all/tenferro-rs/issues/2597): publish tcontract 0.13, move tlinalg, then tenferro-rs | the first release of `tenferro-krylov` and everything after (development can start before it) | krylov already uses colmat 0.34 while tenferro-rs still pins `t4a-faer` 0.33 and threadteam 0.5.1. Two copies would build, but the stack is meant to have one faer and one threadteam, and threadteam 0.5.1 also pins every worker of a second engine on one CPU. |
 | `i0e`, `i1e`, `xlogy` in elem-simd-math (done, 0.1.3); `digamma` | [elem-simd-math-rs#17](https://github.com/tensor4all/elem-simd-math-rs/issues/17) (done); `digamma`: [elem-simd-math-rs#18](https://github.com/tensor4all/elem-simd-math-rs/issues/18) (accuracy statement on the negative axis) | the `xlogy` core op; the CPU fast path of `tenferro-special` | vectorized CPU kernels; `tenferro-special` falls back to the scalar `tsci-specials` kernels where none exists |
 | Core ops `erfc` and `xlogy` | [tenferro-rs#2692](https://github.com/tensor4all/tenferro-rs/issues/2692) | losses and distributions written on the core | cheap, AD-closed in the catalog, worth fusing; the gamma and Bessel families go to `tenferro-special` instead ([tenferro-sci-rs#118](https://github.com/tensor4all/tenferro-sci-rs/issues/118)) |
-| Extensions on the public API only; a public GPU window; then `tenferro-fft`, `tenferro-einsum` and `ext/tropical` move here | [tenferro-rs#2694](https://github.com/tensor4all/tenferro-rs/issues/2694) | every crate here (the ban), GPU paths of krylov and special (the GPU window), `tenferro-fft` and DCT/DST, `tenferro-einsum`, `tenferro-ext-tropical` | see "Public API only" |
-| DCT / DST in `tenferro-fft` (done, 0.18.0, CPU only) | [tenferro-rs#2693](https://github.com/tensor4all/tenferro-rs/issues/2693) | `tenferro-interpolate` (Chebyshev), not its core `tsci-interpolate` | Chebyshev coefficients are a DCT of the samples; the core computes them with a dense matrix |
+| Extensions on the public API only; a public GPU window; then the move of `tenferro-fft`, `tenferro-einsum` and `ext/tropical` to here (done, 0.17.0) | [tenferro-rs#2694](https://github.com/tensor4all/tenferro-rs/issues/2694) | every crate here (the ban), GPU paths of krylov and special (the GPU window), `tenferro-fft` and DCT/DST, `tenferro-einsum`, `tenferro-ext-tropical` | see "Public API only" |
+| DCT / DST in `tenferro-fft` (done, CPU only) | [tenferro-rs#2693](https://github.com/tensor4all/tenferro-rs/issues/2693) | `tenferro-interpolate` (Chebyshev), not its core `tsci-interpolate` | Chebyshev coefficients are a DCT of the samples; the core computes them with a dense matrix |
 
 ### Inside tenferro-sci-rs
 
@@ -623,8 +623,8 @@ ready, both inside tenferro-sci-rs and in the layers below it.
    "ODE solvers: tenferro-diffsol, deferred").
 5. **`tenferro-interpolate`.** Splines need only banded solves from
    `tenferro-linalg`. Chebyshev interpolation of tensors needs the DCT, which
-   `tenferro-fft` has since 0.18.0 (CPU only). The core `tsci-interpolate` does
-   not need it: its one-dimensional `ChebyshevSeries`
+   `tenferro-fft` has (CPU only). The core `tsci-interpolate` does not need it:
+   its one-dimensional `ChebyshevSeries`
    ([tenferro-sci-rs#324](https://github.com/tensor4all/tenferro-sci-rs/pull/324))
    computes the coefficients with a dense matrix.
 
