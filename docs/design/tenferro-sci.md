@@ -578,7 +578,7 @@ ready, both inside tenferro-sci-rs and in the layers below it.
 | `i0e`, `i1e`, `xlogy` in elem-simd-math (done, 0.1.3); `digamma` | [elem-simd-math-rs#17](https://github.com/tensor4all/elem-simd-math-rs/issues/17) (done); `digamma`: [elem-simd-math-rs#18](https://github.com/tensor4all/elem-simd-math-rs/issues/18) (accuracy statement on the negative axis) | the `xlogy` core op; the CPU fast path of `tenferro-special` | vectorized CPU kernels; `tenferro-special` falls back to the scalar `tsci-specials` kernels where none exists |
 | Core ops `erfc` and `xlogy` | [tenferro-rs#2692](https://github.com/tensor4all/tenferro-rs/issues/2692) | losses and distributions written on the core | cheap, AD-closed in the catalog, worth fusing; the gamma and Bessel families go to `tenferro-special` instead ([tenferro-sci-rs#118](https://github.com/tensor4all/tenferro-sci-rs/issues/118)) |
 | Extensions on the public API only; a public GPU window; then `tenferro-fft`, `tenferro-einsum` and `ext/tropical` move here | [tenferro-rs#2694](https://github.com/tensor4all/tenferro-rs/issues/2694) | every crate here (the ban), GPU paths of krylov and special (the GPU window), `tenferro-fft` and DCT/DST, `tenferro-einsum`, `tenferro-ext-tropical` | see "Public API only" |
-| DCT / DST in `tenferro-fft` | [tenferro-rs#2693](https://github.com/tensor4all/tenferro-rs/issues/2693), landing after the move | `tenferro-interpolate` (Chebyshev) | Chebyshev coefficients are a DCT of the samples; tenferro-fft has none today |
+| DCT / DST in `tenferro-fft` (done, 0.18.0, CPU only) | [tenferro-rs#2693](https://github.com/tensor4all/tenferro-rs/issues/2693) | `tenferro-interpolate` (Chebyshev), not its core `tsci-interpolate` | Chebyshev coefficients are a DCT of the samples; the core computes them with a dense matrix |
 
 ### Inside tenferro-sci-rs
 
@@ -622,7 +622,11 @@ ready, both inside tenferro-sci-rs and in the layers below it.
    The ODE solvers are not in this step: `tenferro-diffsol` is deferred (see
    "ODE solvers: tenferro-diffsol, deferred").
 5. **`tenferro-interpolate`.** Splines need only banded solves from
-   `tenferro-linalg`; Chebyshev interpolation waits for DCT in `tenferro-fft`.
+   `tenferro-linalg`. Chebyshev interpolation of tensors needs the DCT, which
+   `tenferro-fft` has since 0.18.0 (CPU only). The core `tsci-interpolate` does
+   not need it: its one-dimensional `ChebyshevSeries`
+   ([tenferro-sci-rs#324](https://github.com/tensor4all/tenferro-sci-rs/pull/324))
+   computes the coefficients with a dense matrix.
 
 Steps 1 and 3 do not depend on each other and can run in parallel with
 different owners, as can the xsf port and anything that waits only on a lower
