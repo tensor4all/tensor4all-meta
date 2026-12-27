@@ -35,6 +35,35 @@
   <h2 id="why">Why a whole stack</h2>
   <p>Rust scientific crates such as ndarray, nalgebra and faer each make their own assumptions about layout and threads, while C++ and Fortran codes share LAPACK and OpenMP as a common base. We therefore build the stack as one piece: threads (threadteam), linear algebra (colmat), tensors (tenferro) and, planned, numerical algorithms (tenferro-sci-rs). colmat already runs on par with MKL and AOCL on the hardware we have tested. What vendor libraries cannot offer is one owner of the threads through every layer, including nested calls. threadteam is usable on its own, so an outside crate that takes its threads from threadteam shares that owner with the stack. <a href="https://github.com/tensor4all/tensor4all-meta/blob/main/docs/why_pure_rust.md">Why pure Rust</a> gives the measurements.</p>
 
+  <h2 id="forces">Use our algorithms. Or write your own.</h2>
+  <p>Suppose you are developing a machine-learned interatomic potential. Your model predicts the energy <i>E</i> of a configuration of atoms. For molecular dynamics, you also need the force on each atom, <strong><i>F</i><sub>i</sub> = −∂<i>E</i>/∂<i>r</i><sub>i</sub></strong>.</p>
+  <p>While you experiment with the model, automatic differentiation (AD) lets you change the equations and get new forces without rewriting the reverse pass. Now imagine running millions of simulation steps. You notice that the reverse pass stores intermediate values for every neighboring pair of atoms. Could you process a block of pairs at a time and reuse the same memory?</p>
+
+  <figure class="figure force-paths">
+    <div class="force-routes">
+      <div>
+        <strong>Explore with AD</strong>
+        Change the energy model. Let AD connect the derivative operations.
+      </div>
+      <div>
+        <strong>Write the reverse pass</strong>
+        Choose what to save, recompute or accumulate as you go.
+      </div>
+    </div>
+    <svg viewBox="0 0 400 30" aria-hidden="true" focusable="false">
+      <path d="M100 0v7q0 5 5 5h190q5 0 5-5V0M200 12v15m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+    <div class="force-kernels">
+      <strong>Shared numerical kernels</strong>
+      Sparse Clebsch–Gordan products, their derivatives and sums over neighbors
+    </div>
+    <figcaption>Two ways to compute the same forces in a MACE model. The <a href="https://github.com/tensor4all/tensor4all-meta/blob/main/docs/design/quenloy-roadmap.md">Quenloy roadmap</a> proposes testing both with the same optimized kernels.</figcaption>
+  </figure>
+
+  <p>With a coding agent, you can try an explicit derivative and compare the forces against the AD result. You might keep AD for the parts of the model that still change. Either way, tuning sparse tensor products for AVX-512 and Arm NEON, choosing memory layouts and balancing work across CPU cores takes substantial effort. Many applications can share that work.</p>
+  <p>Our goal is to give you a working example, readable source you can adapt, and numerical tests and benchmarks you can keep using after you change the algorithm. For example, you can inspect the <a href="https://github.com/tensor4all/strided-rs/tree/main/benchmarks/strided-491-mace-ab">MACE kernel comparison</a> to see how a Rust application calls <a href="https://github.com/tensor4all/strided-rs/tree/main/strided-multilinear">strided-multilinear</a> directly, without the tenferro runtime.</p>
+  <p><strong>If you rewrite our entire application and keep using the kernels underneath, we consider that a success.</strong></p>
+
   <h2 id="others">Where it fits among other Rust crates</h2>
   <p>Many good Rust crates already exist, and for many tasks one of them is the right choice. The table says which, and how this stack relates to each. It reflects our understanding as of December 2026. If you maintain one of these projects and something here is wrong, please <a href="https://github.com/tensor4all/tensor4all-meta/issues">open an issue</a>.</p>
   <div class="table-wrap"><table>

@@ -124,6 +124,24 @@ pre code { background: none; padding: 0; font-size: inherit; }
 }
 .figure svg { display: block; width: 100%; height: auto; }
 .figure figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+.force-paths { max-width: 46em; text-align: center; }
+.force-routes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.force-routes > div, .force-kernels {
+  padding: 14px; border-radius: 8px; font-size: 15px; line-height: 1.5;
+  background: var(--accent-soft);
+}
+.force-routes > div + div { background: var(--warm-soft); }
+.force-paths strong { display: block; margin-bottom: 4px; font-size: 16px; color: var(--accent); }
+.force-routes > div + div strong { color: var(--warm); }
+.force-paths svg { color: var(--muted); }
+.force-kernels { background: var(--ok-soft); }
+.force-kernels strong { color: var(--ok); }
+.force-paths figcaption { text-align: left; }
+@media (max-width: 520px) {
+  .force-routes { gap: 6px; }
+  .force-routes > div, .force-kernels { padding: 10px 6px; font-size: 14px; }
+  .force-paths strong { font-size: 14px; }
+}
 .map-scroll { overflow-x: auto; }
 .map-scroll svg { min-width: 640px; }
 
