@@ -4,7 +4,7 @@
 - Tracking issue: https://github.com/tensor4all/tensor4all-meta/issues/197
 - Rollout complete: `false` (requires every supported root in `enforcing` or maintainer-reviewed `excluded`, with zero unknown/unresolved entries)
 - Supported root/config rows (#196 denominator): **37** (Wave 1: 7, Wave 2: 17, Wave 3: 13)
-- Status counts: `enforcing`: 0, `reporting`: 0, `unscanned`: 37, `blocked`: 0, `excluded`: 0
+- Status counts: `enforcing`: 0, `reporting`: 2, `unscanned`: 34, `blocked`: 0, `excluded`: 1
 - Unresolved #196 entries (unknown): **0**
 - Active reviewed exceptions (waivers): **0** (reported separately below)
 
@@ -23,9 +23,9 @@ Every repository in `stack/workspaces.json` (`public` scope, **81** total) is ac
 
 | Repo | Root | Config | Lock | Status | Checker/inventory rev | Evidence URL | Target workflow | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `tensor4all/tenferro-rs` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/ci.yml (tensor-core-deps)` | Dispatch Wave 1 pilot PR in reporting mode inside ci.yml (tensor-core-deps); keep scripts/check-single-versions.sh, external identities, release checks and stack-version-check.yml unchanged |
-| `tensor4all/tenferro-rs` | `ext/sparse/Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/ci.yml (tensor-core-deps)` | Dispatch Wave 1 pilot PR in reporting mode covering independent workspace ext/sparse/Cargo.toml alongside root checks |
-| `tensor4all/tenferro-rs` | `ext/tropical/Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/ci.yml (tensor-core-deps)` | Dispatch Wave 1 pilot PR in reporting mode covering independent workspace ext/tropical/Cargo.toml alongside root checks |
+| `tensor4all/tenferro-rs` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `reporting` | `305845048086` | https://github.com/tensor4all/tenferro-rs/pull/3445 (CI run: https://github.com/tensor4all/tenferro-rs/actions/runs/52166508077) | `.github/workflows/ci.yml (tensor-core-deps)` | Record clean default-branch baseline and controlled failing fixture, then promote to enforcing |
+| `tensor4all/tenferro-rs` | `ext/sparse/Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `reporting` | `305845048086` | https://github.com/tensor4all/tenferro-rs/pull/3445 (CI run: https://github.com/tensor4all/tenferro-rs/actions/runs/52166508077) | `.github/workflows/ci.yml (tensor-core-deps)` | Record clean default-branch baseline and controlled failing fixture, then promote to enforcing |
+| `tensor4all/tenferro-rs` | `ext/tropical/Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `excluded` (Manifest removed from tenferro-rs main in #3316 (commit 8e0073e6d); no longer applicable / not a Wave 1 row) | — | — | `.github/workflows/ci.yml (tensor-core-deps)` | None - removed root (manifest deleted upstream in #3316, commit 8e0073e6d); retained as reviewed #196 disposition |
 | `tensor4all/tensor4all-rs` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/CI_rs.yml (scripts)` | Dispatch Wave 1 pilot PR in reporting mode inside CI_rs.yml (scripts); keep scripts/check-single-versions.sh, external identities and nested-lock checks unchanged |
 | `tensor4all/tensor4all-rs` | `crates/tensor4all-py/Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/CI_rs.yml (scripts)` | Dispatch Wave 1 pilot PR in reporting mode covering independent workspace crates/tensor4all-py/Cargo.toml alongside root checks |
 | `tensor4all/tensor4all-rs` | `tests/feature-configurations/core-backend-cuda/Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/CI_rs.yml (scripts)` | Dispatch Wave 1 pilot PR in reporting mode covering independent workspace tests/feature-configurations/core-backend-cuda/Cargo.toml alongside root checks |
