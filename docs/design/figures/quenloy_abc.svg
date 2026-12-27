@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="353" viewBox="0 0 960 353" role="img" aria-labelledby="title desc">
+<title id="title">Three ways to compute derivatives</title><desc id="desc">A uses general operations. B and C share specialized kernels and local derivatives. Only the composition mechanism changes in the controlled comparison.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#506274"/></marker></defs>
+<rect width="960" height="353" fill="#FCFCFA"/>
+<g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#203447">
+<text x="212" y="31" font-size="15" font-weight="700" fill="#203447">NUMERICAL OPERATIONS</text>
+<text x="580" y="31" font-size="15" font-weight="700" fill="#203447">CHAIN RULE</text>
+<text x="843" y="31" font-size="15" font-weight="700" fill="#203447">CHECKS</text>
+<rect x="24" y="54" width="376" height="76" rx="10" fill="#F1EFEA" stroke="#52514A"/>
+<text x="212" y="86" font-size="18" font-weight="700" fill="#52514A">A    General tensor operations</text>
+<text x="212" y="110" font-size="16" font-weight="400" fill="#52514A">Primitive derivative rules</text>
+<rect x="24" y="152" width="376" height="174" rx="10" fill="#E0F3ED" stroke="#146657"/>
+<text x="212" y="209" font-size="18" font-weight="700" fill="#146657">B + C    Specialized kernels</text>
+<text x="212" y="233" font-size="16" font-weight="400" fill="#146657">Same local JVPs and VJPs</text>
+<text x="212" y="257" font-size="16" font-weight="400" fill="#146657">Same layouts and thread count</text>
+<text x="212" y="281" font-size="16" font-weight="400" fill="#146657">Same intermediate values</text>
+<rect x="458" y="54" width="244" height="76" rx="10" fill="#EAF1FA" stroke="#315786"/>
+<text x="580" y="86" font-size="18" font-weight="700" fill="#315786">A    Automatic</text>
+<text x="580" y="110" font-size="16" font-weight="400" fill="#315786">tenferro AD</text>
+<rect x="458" y="152" width="244" height="76" rx="10" fill="#EAF1FA" stroke="#315786"/>
+<text x="580" y="184" font-size="18" font-weight="700" fill="#315786">B    Automatic</text>
+<text x="580" y="208" font-size="16" font-weight="400" fill="#315786">tenferro AD</text>
+<rect x="458" y="250" width="244" height="76" rx="10" fill="#FDF3E1" stroke="#875B15"/>
+<text x="580" y="282" font-size="18" font-weight="700" fill="#875B15">C    Explicit</text>
+<text x="580" y="306" font-size="16" font-weight="400" fill="#875B15">Reviewed source code</text>
+<rect x="754" y="54" width="182" height="272" rx="10" fill="#F1EFEA" stroke="#52514A"/>
+<text x="845" y="136" font-size="18" font-weight="700" fill="#52514A">Same tests</text>
+<text x="845" y="160" font-size="16" font-weight="400" fill="#52514A">Outputs</text>
+<text x="845" y="184" font-size="16" font-weight="400" fill="#52514A">Derivatives</text>
+<text x="845" y="208" font-size="16" font-weight="400" fill="#52514A">Runtime</text>
+<text x="845" y="232" font-size="16" font-weight="400" fill="#52514A">Memory</text>
+<text x="845" y="256" font-size="16" font-weight="400" fill="#52514A">Change cost</text>
+<path d="M400 92H455" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M702 92H751" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M400 190H455" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M702 190H751" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M400 288H455" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M702 288H751" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+</g>
+</svg>

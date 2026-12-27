@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="354" viewBox="0 0 960 354" role="img" aria-labelledby="title desc">
+<title id="title">Two ways to use one kernel library</title><desc id="desc">During exploration AD connects changing operations. For stable workloads explicit code connects the same optimized kernels. Library maintainers handle tuning for both.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#506274"/></marker></defs>
+<rect width="960" height="354" fill="#FCFCFA"/>
+<g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#203447">
+<rect x="25" y="24" width="387" height="126" rx="10" fill="#EAF1FA" stroke="#315786"/>
+<text x="218.5" y="57" font-size="18" font-weight="700" fill="#315786">Explore with AD</text>
+<text x="218.5" y="81" font-size="16" font-weight="400" fill="#315786">Change the model or loss</text>
+<text x="218.5" y="105" font-size="16" font-weight="400" fill="#315786">Let AD connect local derivatives</text>
+<text x="218.5" y="129" font-size="16" font-weight="400" fill="#315786">Check a new idea quickly</text>
+<rect x="548" y="24" width="387" height="126" rx="10" fill="#FDF3E1" stroke="#875B15"/>
+<text x="741.5" y="57" font-size="18" font-weight="700" fill="#875B15">Compose explicit derivatives</text>
+<text x="741.5" y="81" font-size="16" font-weight="400" fill="#875B15">Choose the derivative sequence</text>
+<text x="741.5" y="105" font-size="16" font-weight="400" fill="#875B15">Control storage and recomputation</text>
+<text x="741.5" y="129" font-size="16" font-weight="400" fill="#875B15">Reuse the tuned operations</text>
+<path d="M412 87H545" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<text x="480" y="58" font-size="15" font-weight="400" fill="#203447">As models</text>
+<text x="480" y="76" font-size="15" font-weight="400" fill="#203447">stabilize</text>
+<path d="M218 222V153" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<path d="M741 222V153" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<text x="477" y="193" font-size="18" font-weight="700" fill="#203447">Both paths use the same kernels</text>
+<rect x="25" y="222" width="910" height="110" rx="10" fill="#E0F3ED" stroke="#146657"/>
+<text x="480" y="259" font-size="18" font-weight="700" fill="#146657">tenferro and the libraries beneath it</text>
+<text x="480" y="283" font-size="16" font-weight="400" fill="#146657">Forward operations  ·  Local derivatives  ·  Reusable execution plans</text>
+<text x="480" y="307" font-size="16" font-weight="400" fill="#146657">Library maintainers tune layouts, vectorization, threading and memory use</text>
+</g>
+</svg>
