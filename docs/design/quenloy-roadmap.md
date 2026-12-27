@@ -49,6 +49,39 @@ sparse, geometry-dependent operations. Coupled cluster with singles and
 doubles (CCSD) tests dense contractions under a memory limit. A general ML
 framework, model catalogue and new differentiation API are outside this plan.
 
+## From a working example to a custom implementation
+
+AI assistance makes it cheaper to rewrite an algorithm for a particular
+problem. A working implementation is still the quickest way to find out
+whether the existing solution is good enough. Give users a result they can
+measure immediately, then let them replace as little or as much as they need.
+
+Consider a researcher looking for an SVD that uses the Ozaki scheme for
+matrix products. They might first run a Rust implementation on their own
+matrices and check accuracy and time. If the result falls short, they might
+adjust the splitting strategy, substitute their own GEMM, or rewrite the
+factorization while keeping the tuned matrix products. The same residual
+and orthogonality checks should follow them through every change. This is
+a design analogy. The roadmap still covers only MACE and CCSD.
+
+| How a user starts | MACE | CCSD |
+| --- | --- | --- |
+| Run the complete example | Load weights and reproduce energy and forces on a supplied structure. | Reproduce one amplitude update from supplied integrals and amplitudes. |
+| Replace one component | Swap the radial network and its derivative while keeping the sparse CG kernel. | Change the tile schedule to fit a smaller memory budget while keeping GEMM. |
+| Write an independent application | Call the forward and reverse CG kernels from a different interaction loop. | Call the packing and matrix kernels from a different contraction schedule. |
+
+Keep the reference source short enough to follow from an equation to a
+kernel call. Document the shapes, conventions and derivative inputs at that
+call. Provide fixtures and checks that can run outside the original driver.
+A researcher or coding agent can then change one component and test it in
+isolation. Add a configuration option only when it simplifies a recurring
+change. A clear example that calls public operations directly may be enough.
+
+**A user who replaces all of Quenloy and keeps the underlying kernels is
+a successful user of the stack.** Tuning kernels across machines, validating
+numerical accuracy and maintaining regression cases are investments that
+many independent applications can share.
+
 ## Milestones
 
 | Priority | Workload | Evidence required to finish |
@@ -225,6 +258,13 @@ Report this gain separately from the controlled composition comparison.
 Allow AI assistance for all paths with the same specification, fixtures,
 validators, component access and budget. Record trial order and knowledge
 reused from earlier attempts. Charge shared work once and show it separately.
+For each workload, time the first verified run of the unchanged example.
+Then [replace one component](#from-a-working-example-to-a-custom-implementation) and check it against an
+independent reference for the modified calculation. Record which public
+operations and tests carried over, any private code copied, and whether
+the new driver can run without Quenloy. For MACE, use the two P1 callers
+to check independent reuse before introducing any new abstraction.
+
 After the first measurements, change channel counts and CG paths, then add
 the force loss to the energy-only case. For CCSD, change integral storage
 and the scratch-memory budget.
