@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="370" viewBox="0 0 960 370" role="img" aria-labelledby="title desc">
+<title id="title">MACE energy and forces</title><desc id="desc">The message kernel consumes sender features, harmonics and radial weights. Its reverse pass returns three derivatives. Both geometry branches contribute to forces.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#506274"/></marker></defs>
+<rect width="960" height="370" fill="#FCFCFA"/>
+<g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#203447">
+<text x="147" y="32" font-size="15" font-weight="700" fill="#203447">01   EDGE INPUTS</text>
+<text x="472" y="32" font-size="15" font-weight="700" fill="#203447">02   STRIDED-MULTILINEAR</text>
+<text x="803" y="32" font-size="15" font-weight="700" fill="#203447">03   MODEL OUTPUTS</text>
+<rect x="24" y="54" width="246" height="48" rx="10" fill="#EAF1FA" stroke="#315786"/>
+<text x="147" y="84" font-size="18" font-weight="700" fill="#315786">Sender features   x</text>
+<path d="M270 78 H329" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="24" y="116" width="246" height="48" rx="10" fill="#EAF1FA" stroke="#315786"/>
+<text x="147" y="146" font-size="18" font-weight="700" fill="#315786">Harmonics   Y(R)</text>
+<path d="M270 140 H329" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="24" y="178" width="246" height="48" rx="10" fill="#EAF1FA" stroke="#315786"/>
+<text x="147" y="208" font-size="18" font-weight="700" fill="#315786">Radial MLP   W(R)</text>
+<path d="M270 202 H329" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="332" y="54" width="280" height="172" rx="10" fill="#E0F3ED" stroke="#146657"/>
+<text x="472" y="110" font-size="18" font-weight="700" fill="#146657">Sparse tensor product</text>
+<text x="472" y="134" font-size="16" font-weight="400" fill="#146657">Gather senders</text>
+<text x="472" y="158" font-size="16" font-weight="400" fill="#146657">Apply nonzero CG paths</text>
+<text x="472" y="182" font-size="16" font-weight="400" fill="#146657">Sum at receivers</text>
+<path d="M612 140H671" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="674" y="54" width="262" height="172" rx="10" fill="#EAF1FA" stroke="#315786"/>
+<text x="805" y="110" font-size="18" font-weight="700" fill="#315786">Interaction blocks</text>
+<text x="805" y="134" font-size="16" font-weight="400" fill="#315786">Symmetric contraction</text>
+<text x="805" y="158" font-size="16" font-weight="400" fill="#315786">Linear maps and readout</text>
+<text x="805" y="182" font-size="16" font-weight="400" fill="#315786">Total energy   E</text>
+<path d="M805 226V264" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="674" y="267" width="262" height="78" rx="10" fill="#FDF3E1" stroke="#875B15"/>
+<text x="805" y="300" font-size="18" font-weight="700" fill="#875B15">Reverse from E</text>
+<text x="805" y="324" font-size="16" font-weight="400" fill="#875B15">Seed with 1</text>
+<path d="M674 306H615" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="332" y="267" width="280" height="78" rx="10" fill="#E0F3ED" stroke="#146657"/>
+<text x="472" y="300" font-size="18" font-weight="700" fill="#146657">Fused VJP</text>
+<text x="472" y="324" font-size="16" font-weight="400" fill="#146657">Return gradients of x, Y, W</text>
+<path d="M332 306H273" stroke="#506274" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="24" y="267" width="246" height="78" rx="10" fill="#FDF3E1" stroke="#875B15"/>
+<text x="147" y="300" font-size="18" font-weight="700" fill="#875B15">Forces   −∂E/∂R</text>
+<text x="147" y="324" font-size="16" font-weight="400" fill="#875B15">Trace all paths back to R</text>
+</g>
+</svg>
