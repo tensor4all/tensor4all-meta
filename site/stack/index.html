@@ -57,11 +57,12 @@
       <strong>Shared numerical kernels</strong>
       Sparse Clebsch–Gordan products, their derivatives and sums over neighbors
     </div>
-    <figcaption>Two ways to compute the same forces in a MACE model. The <a href="https://github.com/tensor4all/tensor4all-meta/blob/main/docs/design/quenloy-roadmap.md">Quenloy roadmap</a> proposes testing both with the same optimized kernels.</figcaption>
+    <figcaption>Two ways to compute forces in a MACE model. We plan to compare them using the same optimized kernels in <a href="https://github.com/tensor4all/tenferro-examples/tree/main/examples">tenferro-examples</a>.</figcaption>
   </figure>
 
   <p>With a coding agent, you can try an explicit derivative and compare the forces against the AD result. You might keep AD for the parts of the model that still change. Either way, tuning sparse tensor products for AVX-512 and Arm NEON, choosing memory layouts and balancing work across CPU cores takes substantial effort. Many applications can share that work.</p>
-  <p>Our goal is to give you a working example, readable source you can adapt, and numerical tests and benchmarks you can keep using after you change the algorithm. For example, you can inspect the <a href="https://github.com/tensor4all/strided-rs/tree/main/benchmarks/strided-491-mace-ab">MACE kernel comparison</a> to see how a Rust application calls <a href="https://github.com/tensor4all/strided-rs/tree/main/strided-multilinear">strided-multilinear</a> directly, without the tenferro runtime.</p>
+  <p>To see how an application calls the kernels directly, explore the <a href="https://github.com/tensor4all/strided-rs/tree/main/benchmarks/strided-491-mace-ab">MACE kernel comparison</a> in strided-rs. It uses <a href="https://github.com/tensor4all/strided-rs/tree/main/strided-multilinear">strided-multilinear</a> without the tenferro runtime.</p>
+  <p>Our <a href="https://github.com/tensor4all/tensor4all-meta/blob/main/docs/design/mace-ccsd-roadmap.md">roadmap for tenferro-examples</a> starts with MACE inference and training on forces. Next we plan to show how to fit a coupled cluster calculation (CCSD) into a limited amount of memory by contracting one block at a time. Each example will include a small numerical check you can keep using as you change the algorithm.</p>
   <p><strong>If you rewrite our entire application and keep using the kernels underneath, we consider that a success.</strong></p>
 
   <h2 id="others">Where it fits among other Rust crates</h2>
@@ -184,7 +185,7 @@
       <tr class="flagship"><td><span class="star">&#9733;</span> <a href="https://github.com/tensor4all/tensor4all-rs">tensor4all-rs</a></td><td>flagship: TT, TCI, QTT, tree tensor networks, C API</td><td><a href="https://tensor4all.org/tensor4all-rs/">user guide</a></td></tr>
       <tr class="flagship"><td><span class="star">&#9733;</span> <a href="https://github.com/tensor4all/tenferro-rs">tenferro-rs</a></td><td>flagship: tensor runtime, autodiff, CPU and CUDA backends</td><td><a href="https://tensor4all.org/tenferro-rs/">docs</a></td></tr>
       <tr><td><a href="https://github.com/tensor4all/tenferro-sci-rs">tenferro-sci-rs</a> (planned)</td><td>SciPy-like algorithms on tenferro: Krylov, optimize, special functions, integrate, interpolate</td><td><a href="https://github.com/tensor4all/tensor4all-meta/blob/main/docs/design/tenferro-sci.md">design</a></td></tr>
-      <tr><td><a href="https://github.com/tensor4all/tenferro-examples">tenferro-examples</a></td><td>runnable tenferro examples: PINN, neural ODE, DeepONet, neural-network quantum states</td><td>README</td></tr>
+      <tr><td><a href="https://github.com/tensor4all/tenferro-examples">tenferro-examples</a></td><td>Runnable examples include PINNs, neural ODEs and quantum states. <a href="#forces">MACE and CCSD are planned.</a></td><td>README</td></tr>
       <tr><td><a href="https://github.com/tensor4all/quanticsgrids-rs">quanticsgrids-rs</a></td><td>quantics grids and coordinate conversion</td><td>README</td></tr>
       <tr><td><a href="https://github.com/tensor4all/Tensor4all.jl">Tensor4all.jl</a></td><td>Julia frontend, best effort</td><td>README</td></tr>
       <tr><td><a href="https://github.com/tensor4all/cpueinsum-rs">cpueinsum-rs</a></td><td>N-ary einsum with caller-supplied order</td><td>README</td></tr>
