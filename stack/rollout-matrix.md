@@ -4,7 +4,7 @@
 - Tracking issue: https://github.com/tensor4all/tensor4all-meta/issues/197
 - Rollout complete: `false` (requires every supported root in `enforcing` or maintainer-reviewed `excluded`, with zero unknown/unresolved entries)
 - Supported root/config rows (#196 denominator): **37** (Wave 1: 7, Wave 2: 17, Wave 3: 13)
-- Status counts: `enforcing`: 0, `reporting`: 18, `unscanned`: 18, `blocked`: 0, `excluded`: 1
+- Status counts: `enforcing`: 0, `reporting`: 21, `unscanned`: 15, `blocked`: 0, `excluded`: 1
 - Unresolved #196 entries (unknown): **0**
 - Active reviewed exceptions (waivers): **0** (reported separately below)
 
@@ -58,7 +58,7 @@ Every repository in `stack/workspaces.json` (`public` scope, **81** total) is ac
 | Repo | Root | Config | Lock | Status | Checker/inventory rev | Evidence URL | Target workflow | Next action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `tensor4all/colmat-benchmark` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/ci.yml` | Dispatch Wave 3 PR in reporting mode (tracked lock unchanged, pinned tensor4all-meta SHA); record baseline before enforcing |
-| `tensor4all/hataori-rs` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/ci.yml` | Dispatch Wave 3 PR in reporting mode (tracked lock unchanged, pinned tensor4all-meta SHA); record baseline before enforcing |
+| `tensor4all/hataori-rs` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `reporting` | `305845048086` | https://github.com/tensor4all/hataori-rs/pull/68 | `.github/workflows/ci.yml` | Record clean default-branch baseline and controlled failing fixture, then promote to enforcing |
 | `tensor4all/pencil-benchmark` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/ci.yml` | Dispatch Wave 3 PR in reporting mode (tracked lock unchanged, pinned tensor4all-meta SHA); record baseline before enforcing |
 | `tensor4all/pencil-rs` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/ci.yml` | Dispatch Wave 3 PR in reporting mode (tracked lock unchanged, pinned tensor4all-meta SHA); record baseline before enforcing |
 | `tensor4all/pencil-rs` | `tools/downstream-check/Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/ci.yml` | Dispatch Wave 3 PR in reporting mode (tracked lock unchanged, pinned tensor4all-meta SHA); record baseline before enforcing |
@@ -67,8 +67,8 @@ Every repository in `stack/workspaces.json` (`public` scope, **81** total) is ac
 | `tensor4all/template-rs` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `ephemeral` | `unscanned` | — | — | `.github/workflows/ci.yml` | Dispatch Wave 3 PR in reporting mode (ephemeral disposable lock, pinned tensor4all-meta SHA); record baseline before enforcing |
 | `tensor4all/tenferro-benchmark` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/ci.yml` | Dispatch Wave 3 PR in reporting mode (tracked lock unchanged, pinned tensor4all-meta SHA); record baseline before enforcing |
 | `tensor4all/tenferro-einsum-benchmark` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/single-version-check.yml (new reusable caller)` | Dispatch Wave 3 PR in reporting mode (tracked lock unchanged, pinned tensor4all-meta SHA); record baseline before enforcing |
-| `tensor4all/tenferro-examples` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/checks.yml` | Dispatch Wave 3 PR in reporting mode (tracked lock unchanged, pinned tensor4all-meta SHA); record baseline before enforcing |
-| `tensor4all/tenferro-sci-rs` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/checks.yml` | Dispatch Wave 3 PR in reporting mode (tracked lock unchanged, pinned tensor4all-meta SHA); record baseline before enforcing |
+| `tensor4all/tenferro-examples` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `reporting` | `305845048086` | https://github.com/tensor4all/tenferro-examples/pull/39 | `.github/workflows/checks.yml` | Record clean default-branch baseline and controlled failing fixture, then promote to enforcing |
+| `tensor4all/tenferro-sci-rs` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `reporting` | `305845048086` | https://github.com/tensor4all/tenferro-sci-rs/pull/348 | `.github/workflows/checks.yml` | Record clean default-branch baseline and controlled failing fixture, then promote to enforcing |
 | `tensor4all/tensor4all-benchmark` | `Cargo.toml` | `manifest-default` (`x86_64-unknown-linux-gnu`) | `tracked` | `unscanned` | — | — | `.github/workflows/ci.yml` | Dispatch Wave 3 PR in reporting mode (tracked lock unchanged, pinned tensor4all-meta SHA); record baseline before enforcing |
 
 ## Unknown or blocked inventory entries
