@@ -80,6 +80,13 @@ context on every call, and solves its small projected problems with colmat
 3. Batched and traced use.
 4. A re-export of `krylov`, so a user depends on one crate.
 
+The iteration algorithms stay in `krylov`. A caller chooses the layer by what it
+needs ([tenferro-sci-rs#3](https://github.com/tensor4all/tenferro-sci-rs/issues/3#issuecomment-8168538154)):
+
+* `krylov` directly, when the caller supplies its own vector and basis types.
+* `tenferro-krylov`, for tenferro tensor adapters, traced solves or AD. The
+  first two are useful for forward-only callers too.
+
 The other modules follow the same split when they have an independent core.
 
 ## Modules
@@ -127,8 +134,10 @@ Placement notes:
 
 Where the material already exists:
 
-* `tenferro-krylov`: krylov-rs; tensor4all-rs also has its own GMRES, which can
-  move onto krylov later.
+* `tenferro-krylov`: krylov-rs; tensor4all-rs also has its own GMRES, CG and
+  BiCGStab over its own vector types. GMRES and CG can move onto `krylov` later,
+  used directly. Before that, check that its truncation and restart callback
+  behaviour can be kept. BiCGStab stays until `krylov` has an equivalent.
   Its Hermitian exponential (`hermitian_krylov_expm_multiply`, used for example
   by TDVP) stays in tensor4all-rs (decided 2026-12-25): it works on every tensor
   type of that crate, its error estimate and step control are sound since
