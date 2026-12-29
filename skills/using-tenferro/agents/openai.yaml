@@ -1,0 +1,4 @@
+interface:
+  display_name: "Using tenferro-rs"
+  short_description: "Implement and debug tenferro tensor operations in Rust"
+  default_prompt: "Use $using-tenferro to diagnose this tensor operation for numerical, layout, memory or performance issues and verify the fix."
