@@ -5,6 +5,7 @@ Logos of tensor4all and its libraries. All are adopted. They are shown, with dow
 | Folder | Project |
 | --- | --- |
 | [`logo/`](logo/README.md) | tensor4all, the organization |
+| [`tenkai/`](tenkai/README.md) | tenkai, the tensor network library |
 | [`tenferro/`](tenferro/README.md) | tenferro-rs, the tensor runtime |
 | [`colmat/`](colmat/README.md) | colmat, the faer fork formerly published as `t4a-faer` |
 | [`threadteam/`](threadteam/README.md) | threadteam-rs, the one owner of CPU threads |

@@ -1,4 +1,4 @@
-"""Export every tensor4all logo (tensor4all, tenferro, colmat, threadteam) from one place.
+"""Export every tensor4all logo (tensor4all, tenkai, tenferro, colmat, threadteam) from one place.
 
 usage: python3 branding/tools/export_logos.py <IBMPlexSans-SemiBold.ttf> [branding_dir]
 
@@ -185,6 +185,28 @@ def t4a_forall_box(weight=1.0):
     return (x0 - sw / 2, T4A_TOP - T4A_NODE_R * sw, x0 + T4A_W + sw / 2, T4A_BASE + sw / 2)
 
 
+# ---------------------------------------------------------------------- tenkai
+# The two vertices of 天 share a vertical edge. All other legs stay open.
+TK_STROKE = 8.2
+TK_RADIUS = 12
+
+
+def tk_box(sw=TK_STROKE):
+    half = 44 + sw / 2
+    return (-half, 0, half, 95.9 + sw / 2)
+
+
+def tk_mark(colors=None, cls=False, sw=TK_STROKE):
+    def vertex(role, y, edges):
+        paint = f'class="{role}"' if cls else f'color="{colors[role]}"'
+        return (f'<g {paint}><path d="{edges}" fill="none" stroke="currentColor" '
+                f'stroke-width="{sw}" stroke-linecap="round"/>'
+                f'<circle cx="0" cy="{y}" r="{TK_RADIUS}" fill="currentColor"/></g>')
+
+    return (vertex("ink", 12, "M-34 12H34 M0 12V49")
+            + vertex("accent", 49, "M-44 49H44 M0 49L-41 95.9 M0 49L41 95.9"))
+
+
 # -------------------------------------------------------------------- tenferro
 # A hex nut (ferro: iron, which rusts: Rust) with a tensor product as its hole.
 
@@ -333,6 +355,32 @@ def main():
     write(p, "tensor4all-icon-16.svg",
           svg(square_around(t4a_forall_box(2.0), 6), bg + t4a_mark(c, weight=2.0, forall_only=True), "tensor4all"))
 
+    # ---- tenkai
+    p = "tenkai"
+    mark = tk_box()
+    mark_h = mark[3] - mark[1]
+    size = font.size_for_xheight(XHEIGHT_PER_MARK * mark_h)
+    _, gb, _ = font.run(p, size, 0, 0)
+    dx = mark[2] + GAP_PER_MARK * mark_h - gb[0]
+    dy = (mark[1] + mark[3] - gb[1] - gb[3]) / 2
+    glyphs, gb, _ = font.run(p, size, dx, dy)
+    box = pad_box((mark[0], mark[1], gb[2], mark[3]), 6)
+    for theme in ("light", "dark"):
+        c = FAMILY[theme]
+        sfx = "" if theme == "light" else "-dark"
+        text = text_paths(glyphs, lambda i, ch: c["ink"] if i < 3 else c["accent"])
+        write(p, f"{p}-wordmark{sfx}.svg", svg(box, tk_mark(c) + text, p))
+        write(p, f"{p}-mark{sfx}.svg", svg(square_around(mark, 6), tk_mark(c), p))
+        bg = f'<rect x="-100" y="-50" width="200" height="200" fill="{c["bg"]}"/>'
+        write(p, f"{p}-avatar{sfx}.svg", svg(square_around(mark, side=145), bg + tk_mark(c), p))
+    tk_auto = auto_style(FAMILY, {"ink": ("color", "ink"), "accent": ("color", "accent")})
+    write(p, f"{p}-mark-auto.svg", svg(square_around(mark, 6), tk_mark(cls=True), p, tk_auto))
+    write(p, "favicon.svg", svg(square_around(tk_box(10), 6), tk_mark(cls=True, sw=10), p, tk_auto))
+    c = FAMILY["light"]
+    bg = f'<rect x="-100" y="-50" width="200" height="200" fill="{c["bg"]}"/>'
+    for suffix, sw in (("small", 10), ("16", 12)):
+        write(p, f"{p}-icon-{suffix}.svg", svg(square_around(tk_box(sw), 6), bg + tk_mark(c, sw=sw), p))
+
     # ---- tenferro
     p = "tenferro"
     mark_h = TF_BOX[3] - TF_BOX[1]
@@ -430,6 +478,7 @@ def main():
 
 PNG_JOBS = {
     "logo": "tensor4all",
+    "tenkai": "tenkai",
     "tenferro": "tenferro",
     "colmat": "colmat",
     "threadteam": "threadteam",
